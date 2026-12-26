@@ -59,6 +59,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install Pillow numpy
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - run: python trailer/render_trailer.py
       - run: python trailer/render_sound.py
       - run: ffmpeg -i trailer/picture.mp4 -i trailer/sound.wav -map 0:v:0 -map 1:a:0 -c:v copy -af 'loudnorm=I=-16:LRA=10:TP=-1.5' -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart DeadlyNewYear-trailer.mp4

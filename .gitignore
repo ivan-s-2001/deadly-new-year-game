@@ -12,3 +12,6 @@ trailer/sound.wav
 trailer/stills/
 trailer/storyboard.jpg
 DeadlyNewYear-trailer.mp4
+
+# Local optional avatar pack. Never commit personal portraits.
+personal-avatars/

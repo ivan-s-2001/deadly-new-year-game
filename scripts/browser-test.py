@@ -1,9 +1,16 @@
-import json,os,subprocess,time,socket,urllib.request,pathlib,shutil
+import json,os,subprocess,time,socket,urllib.request,pathlib,shutil,tempfile
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).parent.parent
 out=root/'output';out.mkdir(exist_ok=True)
 sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close()
-server=subprocess.Popen(['node','src/server.mjs'],cwd=root,env={**os.environ,'PORT':str(port)},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+# Use public assets as a synthetic optional pack; never include private portraits in CI.
+pack_tmp=tempfile.TemporaryDirectory()
+pack=pathlib.Path(pack_tmp.name)
+(pack/'manifest.json').write_text(json.dumps({'version':1,'characters':[{'id':i,'label':'Доп. герой '+str(i)} for i in range(9,14)]}),encoding='utf-8')
+for i in range(9,14):
+ for mood in ['calm','thinking','answered','happy','sad']:
+  shutil.copyfile(root/'public/art'/f'avatar-{i-8:02}-{mood}.webp',pack/f'avatar-{i:02}-{mood}.webp')
+server=subprocess.Popen(['node','src/server.mjs'],cwd=root,env={**os.environ,'PORT':str(port),'DEADLY_AVATAR_DIR':str(pack)},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 base=f'http://127.0.0.1:{port}'
 def req(path,data=None):
  r=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'content-type':'application/json'});return json.load(urllib.request.urlopen(r,timeout=4))
@@ -16,7 +23,7 @@ def check(page,phase,file=None):
  metrics=page.evaluate('''() => {let e=document.querySelector('.tv');let st=document.querySelector('.stage');let cast=document.querySelector('.cast');let de=document.documentElement;return {x:de.scrollWidth,client:de.clientWidth,stage:st?st.getBoundingClientRect().toJSON():null,cast:cast&&getComputedStyle(cast).display!=='none'?cast.getBoundingClientRect().toJSON():null,stageScroll:st?st.scrollHeight:0,stageClient:st?st.clientHeight:0,body:de.scrollHeight,height:de.clientHeight};}''')
  assert metrics['x']<=metrics['client']+1,(phase,metrics)
  if metrics['stage']:
-  numeric=page.locator('.tv-option .label').evaluate_all('''ls=>ls.filter(e=>/^[-+]?\\d+$/.test(e.textContent.trim())).map(e=>({label:e.textContent,height:e.getBoundingClientRect().height,line:parseFloat(getComputedStyle(e).lineHeight),width:e.clientWidth,scroll:e.scrollWidth}))''')
+  numeric=page.locator('.tv-option .label').evaluate_all('''ls=>ls.filter(e=>/^[-+]?\\d+$/.test(e.textContent.trim())).map(e=>({label:e.textContent,height:e.offsetHeight,line:parseFloat(getComputedStyle(e).lineHeight),width:e.clientWidth,scroll:e.scrollWidth}))''')
   assert all(x['height']<=x['line']*1.25 and x['scroll']<=x['width']+2 for x in numeric),(phase,'numeric option wraps',numeric)
  if metrics['stage']:
   assert metrics['stageScroll']<=metrics['stageClient']+3,(phase,'stage overflow',metrics)
@@ -33,10 +40,10 @@ try:
  with sync_playwright() as pw:
   exe=None if pathlib.Path(pw.chromium.executable_path).exists() else (shutil.which('chromium') or shutil.which('chromium-browser'));browser=pw.chromium.launch(headless=True,executable_path=exe,args=['--no-sandbox'] if exe else [])
   tv=browser.new_page(viewport={'width':1920,'height':1080});tv.goto(base+'/tv');tv.wait_for_selector('.lobby-stage')
-  host=browser.new_page(viewport={'width':390,'height':844});host.goto(base+'/join');host.get_by_label('Ваше имя').fill('Игрок 1');host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]');ht=host.evaluate("() => localStorage.getItem('deadly-new-year-token')")
-  phone=browser.new_page(viewport={'width':320,'height':640});phone.goto(base+'/join');phone.get_by_label('Ваше имя').fill('Игрок 2');phone.get_by_role('button',name='Присоединиться').click();phone.wait_for_selector('.joined');pt=phone.evaluate("() => localStorage.getItem('deadly-new-year-token')")
-  tokens=[ht,pt]+[req('/api/join',{'name':name})['token'] for name in ['Игрок 3','Игрок 4','Игрок 5']]
-  tv.wait_for_function("() => document.querySelectorAll('.guest').length===5");check(tv,'lobby','01-lobby-1920x1080.png');check(phone,'phone-lobby','02-phone-320.png')
+  host=browser.new_page(viewport={'width':390,'height':844});host.goto(base+'/join');host.get_by_label('Ваше имя').fill('Игрок 1');assert host.locator('[data-choose]').count()==13;host.locator('[data-choose="9"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]');ht=host.evaluate("() => localStorage.getItem('deadly-new-year-token')")
+  phone=browser.new_page(viewport={'width':320,'height':640});phone.goto(base+'/join');phone.get_by_label('Ваше имя').fill('Игрок 2');phone.locator('[data-choose="10"]').click();phone.get_by_role('button',name='Присоединиться').click();phone.wait_for_selector('.joined');pt=phone.evaluate("() => localStorage.getItem('deadly-new-year-token')")
+  tokens=[ht,pt]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(['Игрок 3','Игрок 4','Игрок 5'],11)]
+  tv.wait_for_function("() => document.querySelectorAll('.guest').length===5");assert [p['avatar'] for p in state()['players']]==[9,10,11,12,13];check(tv,'lobby','01-lobby-1920x1080.png');check(phone,'phone-lobby','02-phone-320.png')
   host.locator('#rounds').select_option('12');host.wait_for_timeout(800);host.get_by_role('button',name='Начать ночь').click();host.wait_for_selector('[data-act="next"]');host.get_by_role('button',name='Далее').click();host.wait_for_selector('[data-value]');tv.wait_for_selector('.question-stage');check(tv,'question','03-question-1920x1080.png');check(host,'phone-question','04-phone-390.png');check(phone,'phone-question-320','05-question-320.png')
   tv.set_viewport_size({'width':1920,'height':1200});check(tv,'question 16:10','06-question-1920x1200.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'question 720p','07-question-1280x720.png');tv.set_viewport_size({'width':800,'height':600});check(tv,'question 800x600','08-question-800x600.png');tv.set_viewport_size({'width':1920,'height':1080})
   first=state();host.locator('[data-value]').first.click();host.wait_for_selector('.waiting');phone.locator('[data-value]').nth(1).click();phone.wait_for_selector('.waiting');phone.reload();phone.wait_for_selector('.waiting');assert state(pt)['me']['submitted']
@@ -108,4 +115,4 @@ try:
   post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png');browser.close()
   print('Browser: 12 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:
- server.terminate();server.wait(timeout=10)
+ server.terminate();server.wait(timeout=10);pack_tmp.cleanup()

@@ -1,0 +1,255 @@
+{
+  "model": "v5_cis_base",
+  "model_url": "https://models.silero.ai/models/tts/ru/v5_cis_base.pt",
+  "model_sha256": "ba41b18f6a707ad93605a162998865e7c087153d2e010a26dd02229dab0e672a",
+  "license": "MIT",
+  "license_url": "https://raw.githubusercontent.com/snakers4/silero-models/master/LICENSE_CIS",
+  "skipped": [],
+  "clips": [
+    {
+      "id": "prologue",
+      "speaker": "ru_dmitriy",
+      "file": "prologue.ogg",
+      "seconds": 9.562,
+      "sha256": "e7306ef1b5e877b02f6efabd47b91f971b98c8300cace3f7a937f2da49c222a8"
+    },
+    {
+      "id": "prologue-rules",
+      "speaker": "ru_dmitriy",
+      "file": "prologue-rules.ogg",
+      "seconds": 8.9,
+      "sha256": "f3b8d93e92c104f5e1db0402a65e4f2023eefebafb73a16a16a4a58f53b1b45d"
+    },
+    {
+      "id": "chapter-two",
+      "speaker": "ru_ekaterina",
+      "file": "chapter-two.ogg",
+      "seconds": 8.162,
+      "sha256": "a30b2a5e9c78c02d502e0d6b303a111789a3624fb6aebbb8bf977b18ee45deb6"
+    },
+    {
+      "id": "chapter-three",
+      "speaker": "ru_dmitriy",
+      "file": "chapter-three.ogg",
+      "seconds": 11.062,
+      "sha256": "3e2cfbb9ab9f25ece07a3dd7f3a787e26752f56267eb226a8202d2cf8e4e6491"
+    },
+    {
+      "id": "question-a",
+      "speaker": "ru_dmitriy",
+      "file": "question-a.ogg",
+      "seconds": 3.888,
+      "sha256": "62ae36635c81058d6b3da156f7387002dd9b9f86f7050249a5ea99e0f6b72aaf"
+    },
+    {
+      "id": "question-b",
+      "speaker": "ru_dmitriy",
+      "file": "question-b.ogg",
+      "seconds": 4.263,
+      "sha256": "e4ea8afdd512ee065f5c654deca8e5b3c1dfd98fa357bb2c68533b3b9c71746d"
+    },
+    {
+      "id": "question-c",
+      "speaker": "ru_dmitriy",
+      "file": "question-c.ogg",
+      "seconds": 4.388,
+      "sha256": "259fc339a6b93243a0e8d0a8bdf5b0c4ec0fe140844132f3af7466882b538516"
+    },
+    {
+      "id": "room-memory",
+      "speaker": "ru_dmitriy",
+      "file": "room-memory.ogg",
+      "seconds": 9.675,
+      "sha256": "a905ace530c60044abb02aad6564706bdfb528cb1b5d193f11903562b8b8cced"
+    },
+    {
+      "id": "room-boxes",
+      "speaker": "ru_dmitriy",
+      "file": "room-boxes.ogg",
+      "seconds": 8.637,
+      "sha256": "8e62728f1a817516ca19d582c7dc48302b1587b5464228a0fd12475e043a6239"
+    },
+    {
+      "id": "room-order",
+      "speaker": "ru_dmitriy",
+      "file": "room-order.ogg",
+      "seconds": 8.037,
+      "sha256": "85745f70f2d11fea74188e1a74224eaa9fc5a9a845c4229cae7eee478ecd46c2"
+    },
+    {
+      "id": "room-word",
+      "speaker": "ru_dmitriy",
+      "file": "room-word.ogg",
+      "seconds": 7.625,
+      "sha256": "17d4aa827aeb708dc9b6fdc3d45d0cf64d851be92049ad446d792e20326013eb"
+    },
+    {
+      "id": "room-risk",
+      "speaker": "ru_dmitriy",
+      "file": "room-risk.ogg",
+      "seconds": 10.125,
+      "sha256": "e106b7ccd5eb578a7e2106bf31adca541a0077601881589485260f908647daee"
+    },
+    {
+      "id": "room-bluff",
+      "speaker": "ru_dmitriy",
+      "file": "room-bluff.ogg",
+      "seconds": 9.325,
+      "sha256": "6b608a42c3b6730c06943c1e3a80514d3fb595a2e0747a95c3723ef29daf260a"
+    },
+    {
+      "id": "room-signal",
+      "speaker": "ru_ekaterina",
+      "file": "room-signal.ogg",
+      "seconds": 6.125,
+      "sha256": "441a722ebfb2a9e2fce82e482c5840e51c46eb7dfaa5fa865d829ac5073e8f50"
+    },
+    {
+      "id": "room-auction",
+      "speaker": "ru_dmitriy",
+      "file": "room-auction.ogg",
+      "seconds": 8.75,
+      "sha256": "1a6df0ac092460dda1a156abbc266621423c151a4eb3f224912e170065b47c65"
+    },
+    {
+      "id": "room-logic",
+      "speaker": "ru_dmitriy",
+      "file": "room-logic.ogg",
+      "seconds": 8.562,
+      "sha256": "d79b19a73e09c52960389b6502789f45e907ff8ebd97aff7b24f2e9019165b29"
+    },
+    {
+      "id": "room-unique",
+      "speaker": "ru_dmitriy",
+      "file": "room-unique.ogg",
+      "seconds": 7.737,
+      "sha256": "a39309697cd386caae60255ccde4d1923b81bda65be6e1ffe45447dcb74b3f16"
+    },
+    {
+      "id": "room-estimate",
+      "speaker": "ru_dmitriy",
+      "file": "room-estimate.ogg",
+      "seconds": 7.9,
+      "sha256": "76462ea9d75b3809075997906fea1b22abe69e8b78860a7fc8866a48e26d2767"
+    },
+    {
+      "id": "room-sequence",
+      "speaker": "ru_dmitriy",
+      "file": "room-sequence.ogg",
+      "seconds": 8.625,
+      "sha256": "936016f0cf85e23c1c1f16e3e924042bf417bf2f1160a707cce479575f5ad546"
+    },
+    {
+      "id": "clue-memory",
+      "speaker": "ru_dmitriy",
+      "file": "clue-memory.ogg",
+      "seconds": 8.275,
+      "sha256": "92d89b553945c3198e775a08ca41ed086572bf654ee9844555fc768d6dfc3a39"
+    },
+    {
+      "id": "clue-boxes",
+      "speaker": "ru_dmitriy",
+      "file": "clue-boxes.ogg",
+      "seconds": 5.0,
+      "sha256": "39dfffc8f1d99ffb1871dac8d87c1ab660ed63c4d052c412bab68a2e964ee686"
+    },
+    {
+      "id": "clue-order",
+      "speaker": "ru_dmitriy",
+      "file": "clue-order.ogg",
+      "seconds": 7.862,
+      "sha256": "42ce5e5bf673bd52f4389c4039ff07112cd6977d8f3297ac63b335a465453fe0"
+    },
+    {
+      "id": "clue-word",
+      "speaker": "ru_dmitriy",
+      "file": "clue-word.ogg",
+      "seconds": 6.8,
+      "sha256": "2998efa4c9e70f20bc9ea4ae17411b5d4b2ef6ab33545b1e1dc755394e0e8ec2"
+    },
+    {
+      "id": "clue-risk",
+      "speaker": "ru_dmitriy",
+      "file": "clue-risk.ogg",
+      "seconds": 9.575,
+      "sha256": "5adc8869d26034236c38753ae96dd0f57521a10eb444b40d8fa1f3c10655a279"
+    },
+    {
+      "id": "clue-bluff",
+      "speaker": "ru_dmitriy",
+      "file": "clue-bluff.ogg",
+      "seconds": 9.225,
+      "sha256": "a3a58964934ae3a7e4430b86b94da664b8cb1ad63d6c772af9722d6e1eff7020"
+    },
+    {
+      "id": "clue-signal",
+      "speaker": "ru_ekaterina",
+      "file": "clue-signal.ogg",
+      "seconds": 6.275,
+      "sha256": "64234861b63aa86f46b2a716ee41bef923724e801ce25089cf65f79e55c043df"
+    },
+    {
+      "id": "clue-auction",
+      "speaker": "ru_dmitriy",
+      "file": "clue-auction.ogg",
+      "seconds": 6.688,
+      "sha256": "4373372469cfa7cb4e49c7d1adba96f1fcdda5e4e4bb5706754e62c1aba707d6"
+    },
+    {
+      "id": "clue-logic",
+      "speaker": "ru_dmitriy",
+      "file": "clue-logic.ogg",
+      "seconds": 7.463,
+      "sha256": "22ab679f918c9191fe442145087574e110000721b4ab83e2065bb95b344d074d"
+    },
+    {
+      "id": "clue-unique",
+      "speaker": "ru_dmitriy",
+      "file": "clue-unique.ogg",
+      "seconds": 9.025,
+      "sha256": "f5c87a2f5f4278513a8c92750065e09080cf7de87a61c16e06e9d7c30f95812b"
+    },
+    {
+      "id": "clue-estimate",
+      "speaker": "ru_dmitriy",
+      "file": "clue-estimate.ogg",
+      "seconds": 8.238,
+      "sha256": "1cf1f8c9a3664f3db838620310de0762497745d156688ed7266c05faa670f894"
+    },
+    {
+      "id": "clue-sequence",
+      "speaker": "ru_dmitriy",
+      "file": "clue-sequence.ogg",
+      "seconds": 6.875,
+      "sha256": "bda24f74a940e5df0ffd7d94ae2cf55d07ddfeccd711c49e1763d210e30ace73"
+    },
+    {
+      "id": "freeze",
+      "speaker": "ru_dmitriy",
+      "file": "freeze.ogg",
+      "seconds": 10.113,
+      "sha256": "2f3e0bcdb49b38eb847c2be4dea48671f586b61da7577adf50f0e90391c50ba3"
+    },
+    {
+      "id": "final",
+      "speaker": "ru_dmitriy",
+      "file": "final.ogg",
+      "seconds": 10.762,
+      "sha256": "30e95b41221a8e2b5d0245f71dde82fa4afaa5cfe52e5ef08e1fcafc59a276fc"
+    },
+    {
+      "id": "tie",
+      "speaker": "ru_dmitriy",
+      "file": "tie.ogg",
+      "seconds": 6.475,
+      "sha256": "1a598e6319c7cafaa282a53d7415cfa400710c1acd9817b381cbc5921c496701"
+    },
+    {
+      "id": "winner",
+      "speaker": "ru_dmitriy",
+      "file": "winner.ogg",
+      "seconds": 11.963,
+      "sha256": "0f434e0bff06da9f880704aa23b702cf57b5639f2d90b014b290e8e1126d2279"
+    }
+  ]
+}
