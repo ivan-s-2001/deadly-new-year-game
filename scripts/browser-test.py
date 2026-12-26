@@ -22,6 +22,10 @@ def check(page,phase,file=None):
  if file:page.screenshot(path=str(out/pathlib.Path(file).with_suffix('.jpg')),full_page=False,type='jpeg',quality=92)
  metrics=page.evaluate('''() => {let e=document.querySelector('.tv');let st=document.querySelector('.stage');let cast=document.querySelector('.cast');let de=document.documentElement;return {x:de.scrollWidth,client:de.clientWidth,stage:st?st.getBoundingClientRect().toJSON():null,cast:cast&&getComputedStyle(cast).display!=='none'?cast.getBoundingClientRect().toJSON():null,stageScroll:st?st.scrollHeight:0,stageClient:st?st.clientHeight:0,body:de.scrollHeight,height:de.clientHeight};}''')
  assert metrics['x']<=metrics['client']+1,(phase,metrics)
+ if page.locator('.question-stage .q-header h2').count():
+  overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return a.bottom-b.top}")
+  assert overlap<=1,(phase,'question text overlaps options',overlap)
+
  if metrics['stage']:
   numeric=page.locator('.tv-option .label').evaluate_all('''ls=>ls.filter(e=>/^[-+]?\\d+$/.test(e.textContent.trim())).map(e=>({label:e.textContent,height:e.offsetHeight,line:parseFloat(getComputedStyle(e).lineHeight),width:e.clientWidth,scroll:e.scrollWidth}))''')
   assert all(x['height']<=x['line']*1.25 and x['scroll']<=x['width']+2 for x in numeric),(phase,'numeric option wraps',numeric)
