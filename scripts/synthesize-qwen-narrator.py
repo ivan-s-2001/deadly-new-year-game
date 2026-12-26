@@ -29,7 +29,7 @@ source=json.loads((root/'narration/story-lines.json').read_text())['lines']
 lines=[l for l in source if l.get('role','concierge')!='radio' and (not a.only_rules or l['id'].startswith('rule-')) and (not a.only_adaptive or l['id'].startswith('rule-final-') or l['id']=='rule-prologue-adaptive')]
 results=[]
 # Short reflections rather than audible repeated words. No pitch shifting.
-filter_chain='highpass=f=65,equalizer=f=160:t=q:w=1:g=1.1,equalizer=f=280:t=q:w=1:g=-1,equalizer=f=2450:t=q:w=1:g=1.1,acompressor=threshold=-21dB:ratio=1.7:attack=15:release=100,aecho=0.96:0.94:23|51|87:0.07|0.045|0.025,loudnorm=I=-17:TP=-1.5:LRA=9'
+filter_chain='highpass=f=65,equalizer=f=160:t=q:w=1:g=1.1,equalizer=f=280:t=q:w=1:g=-1,equalizer=f=2450:t=q:w=1:g=1.1,acompressor=threshold=-21dB:ratio=1.7:attack=15:release=100,aecho=0.98:0.96:29|57:0.035|0.018,loudnorm=I=-17:TP=-1.5:LRA=9'
 for i,line in enumerate(lines):
  if i%a.shards!=a.shard:continue
  id=line['id'];text=line['text']
@@ -42,5 +42,5 @@ for i,line in enumerate(lines):
  subprocess.run(['ffmpeg','-v','error','-y','-i',str(tmp),'-af',filter_chain,'-ar','24000','-c:a','libvorbis','-q:a','5',str(dest)],check=True);tmp.unlink()
  sec=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(dest)]).decode().strip())
  assert .5<sec<max(12,len(text)*.19+4),f'{id}: suspicious duration {sec}'
- results.append({'id':id,'speaker':'original-qwen-concierge','profile':'haunted-room-natural','file':dest.name,'seconds':round(sec,3),'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()})
+ results.append({'id':id,'speaker':'original-qwen-concierge','profile':'director-v2-natural','file':dest.name,'seconds':round(sec,3),'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'text_sha256':hashlib.sha256(text.encode()).hexdigest()})
  (out/'manifest.json').write_text(json.dumps({'model':model_id,'revision':revision,'license':'Apache-2.0','reference_sha256':hashlib.sha256(reference.read_bytes()).hexdigest(),'reference_source':meta,'clips':results},ensure_ascii=False,indent=2))
