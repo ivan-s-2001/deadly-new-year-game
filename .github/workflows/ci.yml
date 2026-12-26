@@ -1,0 +1,90 @@
+name: Проверка и Windows-сборка
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Опубликовать проверенную сборку в Releases
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright Pillow
+      - run: python scripts/gift-geometry.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/browser-test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: output/
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run build:win
+      - run: npm run smoke:win
+      - shell: pwsh
+        run: Get-FileHash dist/DeadlyNewYear-*.exe -Algorithm SHA256 | Format-List | Out-File dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeadlyNewYear-Windows
+          path: |
+            dist/DeadlyNewYear-*.exe
+            dist/SHA256SUMS.txt
+  trailer:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow numpy
+      - run: python trailer/render_trailer.py
+      - run: python trailer/render_sound.py
+      - run: ffmpeg -i trailer/picture.mp4 -i trailer/sound.wav -map 0:v:0 -map 1:a:0 -c:v copy -af 'loudnorm=I=-16:LRA=10:TP=-1.5' -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart DeadlyNewYear-trailer.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeadlyNewYear-trailer
+          path: DeadlyNewYear-trailer.mp4
+  release:
+    needs: [windows, trailer]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-Windows
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-trailer
+          path: release
+      - name: Не перезаписывать выпущенную версию
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Версия уже существует"; exit 1; fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Оригинальная новогодняя игра: 12 комнат, собственные сцены, куклы и звуки, телефоны по LAN, тай-брейк и нативный Windows EXE. Проверки CI прошли." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-trailer.mp4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

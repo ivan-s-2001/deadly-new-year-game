@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+output/
+.env
+*.log
+
+__pycache__/
+*.pyc
+trailer/picture.mp4
+trailer/sound.wav
+trailer/stills/
+trailer/storyboard.jpg
+DeadlyNewYear-trailer.mp4

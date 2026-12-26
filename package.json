@@ -1,0 +1,43 @@
+{
+  "name": "deadly-new-year-game",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "Смертельный Новый год — оригинальная домашняя игра",
+  "author": "ivan-s-2001",
+  "main": "desktop/main.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win portable --x64 --publish never",
+    "demo": "node scripts/demo.mjs",
+    "smoke:win": "node scripts/smoke-desktop.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ru.newyear.deathparty",
+    "productName": "Смертельный Новый год",
+    "artifactName": "DeadlyNewYear-${version}.${ext}",
+    "files": [
+      "desktop/**/*",
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  }
+}
