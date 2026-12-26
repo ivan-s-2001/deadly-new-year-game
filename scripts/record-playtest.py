@@ -32,27 +32,29 @@ with tempfile.TemporaryDirectory() as tmp:
             # Observe the actual media pipeline without replacing or mixing audio in post.
             tv.add_init_script("""window.__media=[]; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this; const ret=p.call(a); window.__media.push({src:a.src,at:Date.now(),a}); return ret;};""")
             tv.goto(BASE+'/');tv.locator('.entry-play').click();tv.wait_for_selector('.lobby-stage');tv.locator('#sound-master').click()
-            tv.locator('#fullscreen').click();tv.wait_for_timeout(1200)
+            tv.locator('#fullscreen').click();tv.wait_for_timeout(1200);assert tv.evaluate('() => Array.isArray(window.__media)')
             phones=pw.chromium.launch(headless=True,args=['--no-sandbox'])
             host=phones.new_page(viewport={'width':390,'height':844});host.goto(BASE+'/join');host.get_by_label('Ваше имя').fill('Гость');host.locator('[data-choose="1"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]')
             ht=host.evaluate("localStorage.getItem('deadly-new-year-token')")
             names=['Саша','Полина','Тестостерон300х','Наташа']
             tokens=[ht]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(names,2)]
             bank=req('/api/editor/bank')['pack'];questions={q['text']:q for q in bank['quiz']+bank['final']}
-            post('config',ht,rounds=4,seed='playtest-10')
-            tv.bring_to_front();tv.wait_for_function("document.querySelectorAll('.guest').length===5")
+            post('config',ht,automatic=True,seed='adaptive-playtest-7')
+            tv.bring_to_front();tv.wait_for_function("() => document.querySelectorAll('.guest').length===5")
             logfile=(OUT/'capture.log').open('w')
             rec=subprocess.Popen(['ffmpeg','-hide_banner','-y','-thread_queue_size','1024','-f','x11grab','-draw_mouse','0','-framerate','30','-video_size','1280x720','-i',os.environ['DISPLAY'],'-thread_queue_size','1024','-f','pulse','-i','playtest.monitor','-c:v','libx264','-preset','veryfast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','alimiter=limit=0.95','-movflags','+faststart',str(OUT/'DeadlyNewYear-playtest.mp4')],stdin=subprocess.PIPE,stdout=logfile,stderr=logfile)
-            start=time.monotonic();phases=[];seen=[]
+            start=time.monotonic();phases=[];seen=[];preview_seen=[]
             def linger_voice(turn,minimum=2.2):
                 pause(minimum,tokens)
                 # Wait until audible speech naturally ends, including chained nickname/response.
-                for _ in range(110):
+                quiet=0
+                for _ in range(160):
                     active=tv.evaluate(r"""() => window.__media.some(x => /(?:\/voice\/|\/question-voice\/)/.test(x.src)&&!x.a.paused&&!x.a.ended)""")
-                    if not active:break
+                    quiet=quiet+1 if not active else 0
+                    if quiet>=3:break
                     pause(.25,tokens)
                 pause(.8,tokens)
-            pause(2,tokens);post('start',ht)
+            pause(2,tokens);assert rec.poll() is None,'FFmpeg stopped: see capture.log';post('start',ht)
             for _ in range(100):
                 s=state();p=s['phase'];turn=s['turn'];phases.append({'phase':p,'turn':turn,'second':round(time.monotonic()-start,2),'room':(s.get('challenge') or {}).get('room',{}).get('id')})
                 tv.wait_for_selector(f'.tv[data-phase="{p}"]')
@@ -63,6 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     linger_voice(turn,3.8 if p.endswith('Result') else 2.6)
                     post('next',ht);continue
                 if p=='preview':
+                    preview_seen=s['challenge']['preview']
                     while state()['phase']=='preview':pause(.25,tokens)
                     continue
                 if p in ['question','finalQuestion']:
@@ -70,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     for i,t in enumerate(tokens):
                         if state()['phase']!=p:break
                         if p=='question' and s['round']==1 and i==4:pause(max(0,(s['deadline']-state()['serverNow'])/1000-3.5),tokens)
-                        options=s['question']['options'];correct=questions[s['question']['text']]['correct'];value=next(o['id'] for o in options if o['id']!=correct) if p=='question' and s['round']==1 else options[(i+s['round'])%len(options)]['id']
+                        options=s['question']['options'];correct=questions[s['question']['text']]['correct'];good=(p=='question' and s['round']>1 and i==0) or (p=='finalQuestion' and (i==3 or i==0 and s['finalRound']==1));value=correct if good else next(o['id'] for o in options if o['id']!=correct)
                         if i==0:
                             host.wait_for_selector('[data-value]');host.locator(f'[data-value="{value}"]').click();host.wait_for_selector('.waiting')
                         else:post('answer',t,turn=turn,value=value)
@@ -86,9 +89,10 @@ with tempfile.TemporaryDirectory() as tmp:
                         now=state(t)
                         if now['phase']!=p:break
                         if p=='bluffVote':val=next(x['id'] for x in c['choices'] if x['id']!=now['challenge'].get('own'))
-                        elif rid=='memory':val=c['choices'][i%len(c['choices'])]
-                        elif rid=='boxes':val=c['choices'][i%len(c['choices'])]['id']
-                        elif rid in ['risk','unique']:val=c['choices'][i%len(c['choices'])]
+                        elif rid=='memory':val=next(x for x in c['choices'] if (x not in preview_seen)==(i==0))
+                        elif rid=='boxes':val=(max if i==0 else min)(c['choices'],key=lambda x:x['value'])['id']
+                        elif rid=='risk':val=1 if i==0 else 3
+                        elif rid=='unique':val=c['choices'][i%len(c['choices'])]
                         elif rid=='auction':val=min(i,now['challenge']['maxBid'])
                         elif rid=='order':val=c['choices']
                         elif rid=='word':val='Снег'
@@ -101,12 +105,14 @@ with tempfile.TemporaryDirectory() as tmp:
                     continue
                 raise RuntimeError(p)
             else:raise RuntimeError('Game did not finish')
-            assert len(seen)==4 and 'memory' in seen and 'boxes' in seen,seen
+            assert seen==['boxes','memory','risk'] and s['finalReason']=='one',seen
+            assert s['finalRound']<8,s['finalRound']
+            assert s['result']['entries'][0]['name']=='Тестостерон300х',s['result']
             assert len([x for x in s['result']['entries'] if x['rank']==1])==1
             media=tv.evaluate("""() => window.__media.map(x=>({src:new URL(x.src).pathname,at:x.at,seconds:x.a.duration||0,played:x.a.currentTime,ended:x.a.ended}))""")
             for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick','/art/audio/sfx-horror-']:
                 assert any(x['src'].startswith(category) and x['played']>.1 for x in media),category
-            (OUT/'playtest.json').write_text(json.dumps({'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['rank']},ensure_ascii=False,indent=2))
+            (OUT/'playtest.json').write_text(json.dumps({'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['rank'],'automatic':s['automatic'],'finalReason':s['finalReason'],'finalRounds':s['finalRound']},ensure_ascii=False,indent=2))
             rec.stdin.write(b'q\n');rec.stdin.flush();assert rec.wait(timeout=45)==0
             rec=None;logfile.close();browser.close();phones.close()
             movie=OUT/'DeadlyNewYear-playtest.mp4'

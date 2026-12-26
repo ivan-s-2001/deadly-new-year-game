@@ -8,3 +8,28 @@ if(advances.has(s.phase)){if(s.phase==='tieIntro')ties++;g.next(host);continue;}
 assert.equal(covered.size,12);assert.equal(roomsSeen,24000);assert.ok([...covered.values()].every(x=>x===2000));assert.ok(stageCalls>50000&&phoneCalls>100000&&answers>100000&&timeouts>10000&&joinAgain>1000);for(const a of assets)await fs.access(new URL('../public/art/'+a,import.meta.url));console.log(JSON.stringify({games:2000,rooms:roomsSeen,stageCalls,phoneCalls,answers,timeouts,joinAgain,ties,assetReferences:assets.size}));});
 test('все ссылки игровой разметки на изображения разрешаются локально',async()=>{const css=await fs.readFile(new URL('../public/style.css',import.meta.url),'utf8');for(const m of css.matchAll(/\/art\/([\w.-]+\.(?:webp|woff2))/g))await fs.access(new URL('../public/art/'+m[1],import.meta.url));assert.match(css,/\.gift-layer \.gift-contents\{[^}]*z-index:4/);assert.match(css,/\.gift-layer \.gift-lid\{[^}]*z-index:2/);assert.match(css,/@keyframes giftOpenPro\{[^]*?translate\(46%,10%\) rotate\(30deg\) scale\(\.72\)/);});
 test('100 принудительных ничьих: тай-брейк при разных участниках и пропусках',()=>{for(let i=0;i<100;i++){let time=1000;const g=new Game({now:()=>time,seed:'forced-tie'+i});const players=Array.from({length:2+i%7},(_,j)=>g.join({name:'Гость '+j}));g.start(players[0].token);g.players.forEach(p=>{p.race=4;p.score=0;p.correct=0});g.complete();assert.equal(g.phase,'tieIntro');for(let round=0;round<3&&g.phase!=='complete';round++){g.next(players[0].token);assert.equal(g.phase,'tieQuestion');const leaders=players.filter(p=>g.tieLeaders.includes(p.playerId));if(i%2===0){for(let j=0;j<leaders.length;j++){if(g.phase!=='tieQuestion')break;g.answer(leaders[j].token,{turn:g.turn,value:j===0?g.tieData.target:Math.min(g.tieData.max,g.tieData.target+1)});}}else{time=g.deadline+1;g.tick()}assert.equal(g.phase,'tieResult');g.next(players[0].token)}assert.equal(g.phase,'complete');assert.equal(g.result.entries.filter(x=>x.rank===1).length,1);assert.equal(g.winner,g.result.entries[0].id);}});
+test('300 адаптивных партий: длительность зависит от тепла, до финала доходят все, победитель всегда один',()=>{
+ const lengths=new Set(),finallengths=new Set(),reasons=new Set();
+ for(let i=0;i<300;i++){
+  const rng=seeded('adaptive-stress-'+i);let now=1000;const n=2+i%7,g=new Game({now:()=>now,seed:'adaptive-stress-'+i});const players=Array.from({length:n},(_,j)=>g.join({name:'Гость '+j})),host=players[0].token;
+  g.start(host);const seen=new Set();let rounds=0,guard=0;
+  while(g.phase!=='complete'){
+   assert.ok(++guard<160,'stalled '+g.phase);const s=g.publicState(),turn=g.turn;
+   if(s.phase==='challenge'){assert.ok(!seen.has(s.challenge.room.id));seen.add(s.challenge.room.id);rounds++;}
+   if(advances.has(s.phase)){if(s.phase==='challengeResult'){const alive=g.players.filter(p=>p.sparks>0).length;g.next(host);if(alive<=1||rounds===12)assert.equal(g.phase,'finalIntro');else assert.equal(g.phase,'questionIntro');}else g.next(host);continue;}
+   if(s.phase==='preview'){now=g.deadline+1;g.tick();continue;}
+   if(s.phase==='challenge'&&s.challenge.room.id==='signal'){const d=g.currentChallenge.data;now+=d.lead+d.signals.indexOf(d.target)*d.interval+150;g.tick();if(g.phase!==s.phase)continue;}
+   for(let j=0;j<n&&g.turn===turn;j++){
+    if(s.phase==='tieQuestion'&&!g.tieLeaders.includes(players[j].playerId))continue;if(rng()<.22)continue;let v;
+    if(s.phase==='question'||s.phase==='finalQuestion'){const q=s.phase==='question'?g.quizPlan[g.index]:g.finalPlan[g.finalIndex];v=rng()<.4?q.correct:pick(rng,q.options).id;}
+    else if(s.phase==='bluffVote'){const c=g.publicState(players[j].token).challenge;v=pick(rng,c.choices.filter(x=>x.id!==c.own)).id;}
+    else if(s.phase==='tieQuestion')v=int(rng,g.tieData.min,g.tieData.max);
+    else v=choice(g,g.players[j],rng,j);
+    g.answer(players[j].token,{turn,value:v});
+   }
+   if(g.turn===turn){now=g.deadline+1;g.tick();}
+  }
+  assert.equal(g.result.entries.length,n);assert.equal(g.result.entries.filter(p=>p.rank===1).length,1);assert.equal(g.roomPlan.length,rounds);assert.ok(rounds>=3&&rounds<=12);assert.ok(g.finalPlan.length>=4&&g.finalPlan.length<=8);lengths.add(rounds);finallengths.add(g.finalPlan.length);reasons.add(g.finalReason);
+ }
+ assert.ok(lengths.size>=4,Array.from(lengths));assert.ok(finallengths.size>=3,Array.from(finallengths));assert.ok(reasons.has('one')&&reasons.has('limit'));console.log('adaptive rooms',Array.from(lengths).sort((a,b)=>a-b),'final questions',Array.from(finallengths).sort((a,b)=>a-b),'reasons',Array.from(reasons));
+});

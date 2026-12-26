@@ -52,8 +52,7 @@ jobs:
             dist/SHA256SUMS.txt
   playtest:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
-    needs: test
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/adaptive-party') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +72,7 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=playtest
           pactl set-default-sink playtest
+          export PULSE_SINK=playtest
           xvfb-run -a -s '-screen 0 1280x720x24' python scripts/record-playtest.py
           ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of json playtest-output/DeadlyNewYear-playtest.mp4
           ffmpeg -v info -i playtest-output/DeadlyNewYear-playtest.mp4 -vn -af volumedetect -f null -
@@ -84,7 +84,7 @@ jobs:
   trailer:
     needs: playtest
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -101,7 +101,7 @@ jobs:
           path: DeadlyNewYear-trailer.mp4
   release:
     needs: [windows, playtest, trailer]
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -125,6 +125,6 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Версия уже существует"; exit 1; fi
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Оригинальная новогодняя игра: 12 комнат, собственные сцены, куклы и звуки, телефоны по LAN, тай-брейк и нативный Windows EXE. Проверки CI прошли." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-trailer.mp4
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Оригинальная новогодняя игра: 12 уникальных комнат, адаптивное число раундов и финальная гонка до ворот, сюжет и актёрская озвучка, куклы и звуки, телефоны по LAN, встроенный редактор вопросов, тай-брейк и нативный Windows EXE. Проверки CI прошли." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-trailer.mp4
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

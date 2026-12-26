@@ -559,6 +559,38 @@
       "sha256": "a19375291df728cd6d0a966e41ec563216e566bd069d7599d9efeed5df2f738a"
     },
     {
+      "id": "rule-final-limit",
+      "speaker": "original-qwen-concierge",
+      "profile": "haunted-room-natural",
+      "file": "rule-final-limit.ogg",
+      "seconds": 6.5,
+      "sha256": "8df594c45921d7aa9eb7cba869c7e027022f3ee22442582d2501ef3819287dee"
+    },
+    {
+      "id": "rule-final-none",
+      "speaker": "original-qwen-concierge",
+      "profile": "haunted-room-natural",
+      "file": "rule-final-none.ogg",
+      "seconds": 7.7,
+      "sha256": "42d246e6e1622751476e3659953394fccdf2c87550aaa8dae3dd7951d43f69a2"
+    },
+    {
+      "id": "rule-final-one",
+      "speaker": "original-qwen-concierge",
+      "profile": "haunted-room-natural",
+      "file": "rule-final-one.ogg",
+      "seconds": 6.7,
+      "sha256": "e9ee95846a17e9a5abc69b5602cd1fd1648f907efac4595677f070b53eddea9a"
+    },
+    {
+      "id": "rule-final-race",
+      "speaker": "original-qwen-concierge",
+      "profile": "haunted-room-natural",
+      "file": "rule-final-race.ogg",
+      "seconds": 8.8,
+      "sha256": "be51bc206f04506599d7aa6c7c0f7daf37c85da83c2332f5144c5b963918b355"
+    },
+    {
       "id": "rule-logic",
       "speaker": "original-qwen-concierge",
       "profile": "haunted-room-natural",
@@ -581,6 +613,14 @@
       "file": "rule-order.ogg",
       "seconds": 5.5,
       "sha256": "76784a2fede6d3bece37c42abde0b8684e08ab25b53768388bf457939a4a6992"
+    },
+    {
+      "id": "rule-prologue-adaptive",
+      "speaker": "original-qwen-concierge",
+      "profile": "haunted-room-natural",
+      "file": "rule-prologue-adaptive.ogg",
+      "seconds": 8.1,
+      "sha256": "23d0eaecbe214772a20a36d52e4023cc45530fb957b235a62b13a333cb1496a8"
     },
     {
       "id": "rule-risk",
