@@ -1,0 +1,60 @@
+name: Публикация проверенного 0.1.6
+on:
+  push:
+    branches: [publish-verified-016]
+    paths: ['.github/workflows/publish-verified.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проверить исходный CI и идентичность деревьев
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51957772027" --jq .head_sha)" = "d28446db8655bcd3b5685ab9be92bf707af888b3"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51957772027" --jq .conclusion)" = success
+          for sha in d28446db8655bcd3b5685ab9be92bf707af888b3 2385736975c7d641be455ed556db1247518f66ea; do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq .tree.sha)" = 69ef0ab406ff237094ece23909f9cca597d875db
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-Windows
+          path: release
+          run-id: 51957772027
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-trailer
+          path: release
+          run-id: 51957772027
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-playtest
+          path: release
+          run-id: 51957772027
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-full-15-rooms
+          path: full-release
+          run-id: 51957772027
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Проверить и опубликовать готовые файлы
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cp full-release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4
+          cd release
+          printf '%s  %s\n' 55051eb9c43b8fdfae518fb46efff434b978ef585529ebf52c9065d3b0c79ff8 DeadlyNewYear-0.1.6.exe | sha256sum -c
+          for f in DeadlyNewYear-playtest.mp4 DeadlyNewYear-all-rooms.mp4 DeadlyNewYear-trailer.mp4 SHA256SUMS.txt; do test -s "$f"; done
+          if gh release view v0.1.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Релиз уже существует. Не перезаписываем."
+            exit 0
+          fi
+          gh release create v0.1.6 --repo "$GITHUB_REPOSITORY" --target 2385736975c7d641be455ed556db1247518f66ea --title "Смертельный Новый год 0.1.6" --notes "15 комнат, 180 вариантов, 390 локальных голосовых записей. Режиссёрские переходы, тестовые игроки в лобби и выбор комнат в редакторе. Проведены обычная партия и прохождение всех 15 комнат. Телефоны по LAN, нативный Windows EXE. Опубликованы артефакты успешного CI 51957772027 с идентичным деревом исходников." DeadlyNewYear-0.1.6.exe SHA256SUMS.txt DeadlyNewYear-playtest.mp4 DeadlyNewYear-all-rooms.mp4 DeadlyNewYear-trailer.mp4
