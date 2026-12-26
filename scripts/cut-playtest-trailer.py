@@ -16,11 +16,14 @@ def choose_voice(phase,room=None,maximum=12):
     clips=[m for m in media if '/voice/' in m['src'] and m.get('phase')==phase and (room is None or m.get('room')==room) and m['seconds']<=maximum and a<=((m['at']-epoch)/1000)<b]
     if not clips:return a+.35,min(3,b-a-.35)
     c=clips[0];t=max(a,(c['at']-epoch)/1000-.12);return t,min(c['seconds']+.5,b-t)
+def shot(kind,length):
+    a=next(p['second'] for p in phases if p.get('shot')==kind); return a+.1,length
 def action(phase,room,start=0.25,length=3):
     a,b=bounds(phase,room)
     return a+start,min(length,b-a-start)
-clips=[(0,2.0),choose_voice('questionIntro',maximum=15),
-       action('preview','memory',.3,3.8),
+clips=[(0,2.0),shot('arrival',3.3),choose_voice('questionIntro',maximum=15),
+       shot('corridor',3.4),action('preview','memory',.3,3.8),
+       action('preview','dial',.3,2.8),action('challenge','route',.4,2.4),action('challengeResult','receipt',1.2,2.8),
        action('challengeResult','boxes',.8,3.1),
        action('challengeResult','risk',.6,3.2),
        action('challenge','signal',1.8,2.6),
@@ -28,7 +31,7 @@ clips=[(0,2.0),choose_voice('questionIntro',maximum=15),
        action('bluffVote','bluff',1.2,3.2),
        action('challengeResult','unique',.6,2.9),
        action('challengeResult','auction',.7,2.7),
-       action('finalQuestion',None,1.0,3.2),
+       shot('finale',3.4),action('finalQuestion',None,1.0,3.2),shot('verdict',2.4),
        choose_voice('complete',maximum=15)]
 with tempfile.TemporaryDirectory() as tmp:
     temp=pathlib.Path(tmp);files=[]
@@ -42,4 +45,4 @@ with tempfile.TemporaryDirectory() as tmp:
         files.append(out)
     listing=temp/'list.txt';listing.write_text(''.join("file '"+str(x)+"'\n" for x in files))
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy','-movflags','+faststart','DeadlyNewYear-trailer.mp4'],check=True)
-print('Trailer from real 12-room recording; no synthetic montage or overdub.')
+print('Trailer from real 15-room recording; no synthetic montage or overdub.')

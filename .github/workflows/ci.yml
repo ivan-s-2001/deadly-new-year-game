@@ -112,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DeadlyNewYear-full-12-rooms
+          name: DeadlyNewYear-full-15-rooms
           path: playtest-full-output/
   trailer:
     needs: [playtest, playtest-full]
@@ -126,7 +126,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v4
         with:
-          name: DeadlyNewYear-full-12-rooms
+          name: DeadlyNewYear-full-15-rooms
           path: full-recording
       - run: python scripts/cut-playtest-trailer.py
       - uses: actions/upload-artifact@v4
@@ -155,7 +155,7 @@ jobs:
           path: release
       - uses: actions/download-artifact@v4
         with:
-          name: DeadlyNewYear-full-12-rooms
+          name: DeadlyNewYear-full-15-rooms
           path: full-release
       - run: cp full-release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4
       - name: Проверка полноты утверждённой озвучки
@@ -164,6 +164,6 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Версия уже существует"; exit 1; fi
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Новая режиссура: 12 комнат, детективная история пансионата, 99 реплик ведущего и 53 озвученных задания, реакции по игровым событиям, паузы и раскрытия, динамическая партия. Проверены обычная партия и все 12 комнат. Телефоны по LAN, встроенный редактор и нативный Windows EXE." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4 release/DeadlyNewYear-trailer.mp4
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "15 комнат, 180 вариантов, 390 локальных голосовых записей. Режиссёрские переходы с собственной озвученной атмосферой, тестовые игроки в лобби и выбор комнат в редакторе. Проведены обычная партия и прохождение всех 15 комнат. Телефоны по LAN, нативный Windows EXE." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4 release/DeadlyNewYear-trailer.mp4
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
