@@ -1,5 +1,5 @@
 import {LINES} from './story-lines.js';
-export const ACTS=[{title:'Акт I · Последний рейс',rooms:['memory','boxes','order','word']},{title:'Акт II · Архив 1979',rooms:['risk','bluff','signal','auction']},{title:'Акт III · Последняя подпись',rooms:['logic','unique','estimate','sequence']}];
+export const ACTS=[{title:'Акт I · Последний рейс',rooms:['memory','boxes','order','word','dial']},{title:'Акт II · Архив 1979',rooms:['risk','bluff','signal','auction','receipt']},{title:'Акт III · Последняя подпись',rooms:['logic','unique','estimate','sequence','route']}];
 export function actLengths(total){const a=Math.ceil(total/3),b=Math.ceil((total-a)/2);return [a,b,total-a-b]}
 export function actFor(round,total){const [a,b]=actLengths(total);return round<=a?0:round<=a+b?1:2}
 export function storyPlan(rooms,rounds,shuffle){const lengths=actLengths(rounds);return ACTS.flatMap((act,i)=>shuffle(rooms.filter(r=>act.rooms.includes(r.id))).slice(0,lengths[i]))}

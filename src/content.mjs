@@ -233,3 +233,19 @@ export const finals=[
  q('К какой группе языков относится финский язык?',['Романской','Славянской','Германской','Финно-угорской'],3,'Финский относится к финно-угорской группе уральской языковой семьи.'),
  ].map(x=>({...x,category:'Необычное'})),
 ];
+
+// Additional room content is appended; prior question IDs and audio prompt hashes remain stable.
+import {newOrders,newWords,newLogic,newEstimates,newSequences} from './additional-prompts.mjs';
+import {EXTRA_ROOMS} from './extra-rooms.mjs';
+import {createRoomVariants} from './room-variants.mjs';
+export {makeConfiguredChallenge,DYNAMIC_VARIANTS} from './room-variants.mjs';
+export {EXTRA_ROOMS,EXTRA_VARIANTS,createExtraChallenge,validateExtraAnswer,resolveExtraChallenge,extraPublicData} from './extra-rooms.mjs';
+orders.push(...newOrders);
+words.push(...newWords);
+logic.push(...newLogic);
+estimates.push(...newEstimates);
+sequences.push(...newSequences);
+rooms.push(...EXTRA_ROOMS);
+export const ROOM_VARIANTS=createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences});
+// Public room catalog for the local editor: never include solution data.
+export function roomCatalog(){return rooms.map(({id,name,tag,criterion,intro,prop})=>({id,name,tag,criterion,intro,prop,variants:ROOM_VARIANTS[id].map(({id,label})=>({id,label}))}));}

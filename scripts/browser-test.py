@@ -48,15 +48,21 @@ try:
   phone=browser.new_page(viewport={'width':320,'height':640});phone.goto(base+'/join');phone.get_by_label('Ваше имя').fill('Игрок 2');phone.locator('[data-choose="10"]').click();phone.get_by_role('button',name='Присоединиться').click();phone.wait_for_selector('.joined');pt=phone.evaluate("() => localStorage.getItem('deadly-new-year-token')")
   tokens=[ht,pt]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(['Игрок 3','Игрок 4','Игрок 5'],11)]
   tv.wait_for_function("() => document.querySelectorAll('.guest').length===5");assert [p['avatar'] for p in state()['players']]==[9,10,11,12,13];check(tv,'lobby','01-lobby-1920x1080.png');check(phone,'phone-lobby','02-phone-320.png')
-  host.locator('#rounds').select_option('12');host.wait_for_timeout(800);host.get_by_role('button',name='Начать ночь').click();host.wait_for_selector('[data-act="next"]');host.get_by_role('button',name='Далее').click();host.wait_for_selector('[data-value]');tv.wait_for_selector('.question-stage');check(tv,'question','03-question-1920x1080.png');check(host,'phone-question','04-phone-390.png');check(phone,'phone-question-320','05-question-320.png')
+  host.locator('#rounds').select_option('15');host.wait_for_timeout(800);host.get_by_role('button',name='Начать ночь').click();host.wait_for_selector('[data-act="next"]');host.get_by_role('button',name='Далее').click();host.wait_for_selector('[data-value]');tv.wait_for_selector('.question-stage');check(tv,'question','03-question-1920x1080.png');check(host,'phone-question','04-phone-390.png');check(phone,'phone-question-320','05-question-320.png')
   tv.set_viewport_size({'width':1920,'height':1200});check(tv,'question 16:10','06-question-1920x1200.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'question 720p','07-question-1280x720.png');tv.set_viewport_size({'width':800,'height':600});check(tv,'question 800x600','08-question-800x600.png');tv.set_viewport_size({'width':1920,'height':1080})
   first=state();host.locator('[data-value]').first.click();host.wait_for_selector('.waiting');phone.locator('[data-value]').nth(1).click();phone.wait_for_selector('.waiting');phone.reload();phone.wait_for_selector('.waiting');assert state(pt)['me']['submitted']
   for p in tokens[2:]:post('answer',p,turn=first['turn'],value=first['question']['options'][0]['id'])
   tv.wait_for_selector('.result-content');check(tv,'question-result','09-result.png');check(phone,'phone-result','10-phone-result.png')
   seen=[];guard=0
   while True:
-   s=state();phase=s['phase'];guard+=1;assert guard<150,(phase,seen)
+   s=state();phase=s['phase'];guard+=1;assert guard<220,(phase,seen)
    if phase=='complete':break
+   if phase=='transition':
+    kind=s['transition']['kind'];assert s['question'] is None and s['challenge'] is None
+    tv.wait_for_selector('.tv[data-phase="transition"]',timeout=8000)
+    if kind not in ['ready','blackout']:tv.screenshot(path=str(out/('11-shot-'+kind+'.jpg')),type='jpeg',quality=90)
+    while state()['phase']=='transition':time.sleep(.12)
+    continue
    if phase in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
     if phase=='challengeIntro':
      rid=s['challenge']['room']['id'];seen.append(rid);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
@@ -111,15 +117,20 @@ try:
      elif rid=='bluff':value='Праздничная вещь '+str(i)
      elif rid in ['logic','sequence']:value=c['choices'][0]['id']
      elif rid=='estimate':value=c['min']+i
+     elif rid=='dial':value='0'*c['digits']
+     elif rid=='route':value=[c['start']]
+     elif rid=='receipt':value=[c['items'][i%len(c['items'])]['id']]
      else:raise AssertionError(rid)
      if state()['phase']==phase and not state(p)['me']['submitted']:post('answer',p,turn=s['turn'],value=value)
     if phase in ['bluffVote','challenge'] and state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
     continue
    raise AssertionError(phase)
-  assert len(seen)==12 and len(set(seen))==12,seen
+  assert len(seen)==15 and len(set(seen))==15,seen
   assert len(s['result']['entries'])==5 and len([p for p in s['result']['entries'] if p['rank']==1])==1
   tv.wait_for_selector('.winner-scene');tv.wait_for_function("() => document.querySelector('#cinema-world')?.dataset.mood==='release'");check(tv,'winner','15-winner.png');check(host,'phone winner','16-phone-winner.png')
-  post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png')
+  post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);
+  while state()['phase']=='transition':time.sleep(.12)
+  post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png')
   # Exhaust every authored logic prompt with the real TV renderer, including
   # the longest prompt that a randomized session did not always select.
   fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {logic,rooms} from './src/content.mjs';

@@ -1,0 +1,44 @@
+[
+  {
+    "file": "sfx-shot-arrival.ogg",
+    "seconds": 4.0,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-corridor.ogg",
+    "seconds": 3.65,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-return.ogg",
+    "seconds": 2.45,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-question.ogg",
+    "seconds": 1.4,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-blackout.ogg",
+    "seconds": 1.03,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-finale.ogg",
+    "seconds": 3.85,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  },
+  {
+    "file": "sfx-shot-verdict.ogg",
+    "seconds": 2.65,
+    "license": "CC0-1.0",
+    "source": "original synthetic foley"
+  }
+]
