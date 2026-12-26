@@ -97,3 +97,10 @@ body.cinema-world::before{display:none}
 @media(prefers-reduced-motion:reduce){.world-layer{transition:none!important;animation:none!important}.world-light,.world-snow{animation:none!important}.tv[data-phase$="Result"] .guest .guest-stamp,.tv[data-phase$="Result"] .guest .avatar,.tv[data-phase$="Result"] .guest-score .delta{animation:none!important}}
 .editor-link{background:#121f19;color:var(--paper);text-decoration:none;border:1px solid #9a8562;border-radius:9px;padding:.45em .7em;min-height:38px;display:inline-flex;align-items:center}
 .tv .clock.reading .time{color:#9e8261}.tv .clock.reading{filter:drop-shadow(0 0 8px #d9b78c55)}
+
+/* The puppet reaction, rather than a full-screen flash, lands with the reveal and scream. */
+.tv .guest[data-freeze="true"] .avatar{animation:puppet-freeze .95s cubic-bezier(.2,.8,.25,1) var(--react-delay,0ms) both}
+@keyframes puppet-freeze{0%{transform:translateX(0) rotate(0);filter:grayscale(.45)}15%{transform:translateX(-4px) rotate(-5deg);filter:grayscale(.8) brightness(1.18)}34%{transform:translateX(4px) rotate(5deg)}54%{transform:translateX(-2px) rotate(-2deg)}72%{transform:translateX(1px) rotate(1deg)}100%{transform:translateX(0) rotate(0);filter:grayscale(.85) saturate(.35) drop-shadow(0 0 7px #c7e9f4)}}
+.tv .guest[data-thaw="true"] .avatar{animation:puppet-thaw .85s ease-out var(--react-delay,0ms) both}
+@keyframes puppet-thaw{0%{filter:grayscale(.9) brightness(.8);transform:scale(.92)}55%{filter:saturate(1.12) drop-shadow(0 0 10px #e6a25f);transform:scale(1.04)}100%{filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.tv .guest[data-freeze="true"] .avatar,.tv .guest[data-thaw="true"] .avatar{animation:none}}

@@ -33,3 +33,12 @@ test('даже с локального соединения чужой Host не
  const s=await createServer({host:'127.0.0.1',port:0});t.after(()=>s.close());
  const status=await new Promise((ok,fail)=>{http.get({host:'127.0.0.1',port:s.port,path:'/api/editor/bank',headers:{Host:'other.invalid:'+s.port}},r=>{r.resume();ok(r.statusCode);}).on('error',fail);});assert.equal(status,403);
 });
+test('голос правила голосования не обрывается при мгновенных ответах',()=>{
+ let time=0;const g=new Game({now:()=>time,storyVoices:new Map([['rule-bluff-vote',4]])});
+ const a=g.join({name:'Первый'}),b=g.join({name:'Второй'});
+ g.start(a.token);g.currentChallenge={room:{id:'bluff'},data:{term:'Слово',truth:'Правда',note:'',votes:[],authorship:new Map()}};
+ g.answers.set(a.playerId,'Ложь первая');g.answers.set(b.playerId,'Ложь вторая');g.openBluffVote();
+ assert.equal(g.readUntil,5250);assert.equal(g.deadline,35250);
+ const trueVote=g.currentChallenge.data.trueVote;g.answer(a.token,{turn:g.turn,value:trueVote});g.answer(b.token,{turn:g.turn,value:trueVote});assert.equal(g.phase,'bluffVote');
+ time=5251;g.tick();assert.equal(g.phase,'challengeResult');
+});

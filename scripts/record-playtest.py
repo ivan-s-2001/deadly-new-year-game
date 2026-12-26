@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
             ht=host.evaluate("localStorage.getItem('deadly-new-year-token')")
             names=['Саша','Полина','Тестостерон300х','Наташа']
             tokens=[ht]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(names,2)]
+            bank=req('/api/editor/bank')['pack'];questions={q['text']:q for q in bank['quiz']+bank['final']}
             post('config',ht,rounds=4,seed='playtest-10')
             tv.bring_to_front();tv.wait_for_function("document.querySelectorAll('.guest').length===5")
             logfile=(OUT/'capture.log').open('w')
@@ -69,9 +70,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     for i,t in enumerate(tokens):
                         if state()['phase']!=p:break
                         if p=='question' and s['round']==1 and i==4:pause(max(0,(s['deadline']-state()['serverNow'])/1000-3.5),tokens)
-                        value=s['question']['options'][(i+s['round'])%len(s['question']['options'])]['id']
+                        options=s['question']['options'];correct=questions[s['question']['text']]['correct'];value=next(o['id'] for o in options if o['id']!=correct) if p=='question' and s['round']==1 else options[(i+s['round'])%len(options)]['id']
                         if i==0:
-                            host.wait_for_selector('[data-value]');host.locator('[data-value]').filter(has_text=s['question']['options'][(i+s['round'])%len(s['question']['options'])]['label']).first.click();host.wait_for_selector('.waiting')
+                            host.wait_for_selector('[data-value]');host.locator(f'[data-value="{value}"]').click();host.wait_for_selector('.waiting')
                         else:post('answer',t,turn=turn,value=value)
                         pause(.65 if i<4 else .15,tokens)
                     continue
@@ -80,7 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         if state(t)['me']['canTie'] and state()['phase']==p:post('answer',t,turn=turn,value=min(s['tie']['max'],s['tie']['min']+i))
                     continue
                 if p in ['challenge','bluffVote']:
-                    c=s['challenge'];rid=c['room']['id'];pause(2.5,tokens)
+                    c=s['challenge'];rid=c['room']['id'];pause(max(2.5,(s.get('readUntil') or s['serverNow'])/1000-s['serverNow']/1000+1.0),tokens)
                     for i,t in enumerate(tokens):
                         now=state(t)
                         if now['phase']!=p:break
@@ -103,7 +104,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert len(seen)==4 and 'memory' in seen and 'boxes' in seen,seen
             assert len([x for x in s['result']['entries'] if x['rank']==1])==1
             media=tv.evaluate("""() => window.__media.map(x=>({src:new URL(x.src).pathname,at:x.at,seconds:x.a.duration||0,played:x.a.currentTime,ended:x.a.ended}))""")
-            for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick']:
+            for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick','/art/audio/sfx-horror-']:
                 assert any(x['src'].startswith(category) and x['played']>.1 for x in media),category
             (OUT/'playtest.json').write_text(json.dumps({'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['rank']},ensure_ascii=False,indent=2))
             rec.stdin.write(b'q\n');rec.stdin.flush();assert rec.wait(timeout=45)==0

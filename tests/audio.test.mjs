@@ -18,3 +18,16 @@ test('один комментарий за ход; смена фазы отме�
  a.update(null,s);a.update(s,{...s,answered:1});assert.match(a.currentVoice.src,/banter-first/);a.currentVoice.onended();a.update({...s,answered:1},{...s,answered:0,serverNow:15000});assert.equal(clips.filter(s=>s.includes('banter')).length,1);
  a.update(s,{...s,turn:11,phase:'questionResult',result:{entries:[{good:false,answer:'Нет'},{good:false,answer:'Да'}]}});assert.match(a.currentVoice.src,/banter-allwrong/);
 });
+test('крик привязан к замерзанию, после него ведущий говорит, при переходе устаревшие эффекты не звучат',()=>{
+ const pending=[],played=[];let id=0;
+ const a=new StageAudio({makeAudio:src=>({src,volume:0,play(){played.push(src);return Promise.resolve()},pause(){}}),now:()=>0,frame:()=>{},schedule:(fn,ms)=>{const item={fn,ms,id:++id,dead:false};pending.push(item);return item.id;},cancel:i=>{const x=pending.find(x=>x.id===i);if(x)x.dead=true;}});
+ a.sfxOn=true;a.voiceOn=true;const p={turn:3,phase:'challenge',round:1,players:[{id:'p1',sparks:1}],challenge:{room:{id:'boxes'}}};
+ const s={...p,turn:4,phase:'challengeResult',players:[{id:'p1',sparks:0}],result:{entries:[{id:'p1',good:false,sparkDelta:-1,sparks:0}],meta:{room:'boxes'}}};
+ a.update(p,s);assert.equal(played.length,0);assert.equal(pending[0].ms,1300);assert.ok(pending[1].ms>pending[0].ms);
+ pending[0].fn();assert.ok(played.some(x=>x.includes('horror-scream-male')));assert.ok(!played.some(x=>x.includes('/voice/')));pending[1].fn();assert.ok(played.some(x=>x.includes('/voice/')));
+ const before=played.length;a.update(s,{...p,turn:5,phase:'questionIntro'});pending[0].fn();assert.equal(played.filter(x=>x.includes('horror-scream')).length,1);assert.ok(played.length>before);
+});
+test('все эмоциональные эффекты содержат реальные аудиофайлы с указанной лицензией и хэшем',async()=>{
+ const {readFile}=await import('node:fs/promises');const {createHash}=await import('node:crypto');const root=new URL('../public/art/audio/',import.meta.url),m=JSON.parse(await readFile(new URL('horror-manifest.json',root),'utf8'));
+ assert.equal(m.clips.length,5);for(const c of m.clips){assert.equal(c.license,'CC0-1.0');assert.ok(c.source.startsWith('https://freesound.org/'));const b=await readFile(new URL(c.file,root));assert.equal(b.subarray(0,4).toString('ascii'),'OggS');assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);}
+});

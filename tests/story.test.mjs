@@ -13,6 +13,8 @@ test('сюжет в трёх актах для любой длины, без п�
  for(let n=4;n<=12;n++){const plan=storyPlan(rooms,n,a=>a);assert.equal(plan.length,n);assert.equal(new Set(plan.map(r=>r.id)).size,n);assert.ok(ACTS.every((a,i)=>plan.filter(r=>a.rooms.includes(r.id)).length===actLengths(n)[i]));}
  assert.equal(storyFor({phase:'questionIntro',round:1,total:12}).follow,'prologue-rules');
  for(const r of rooms){for(const [phase,prefix] of [['challengeIntro','room-'],['challengeResult','clue-']])assert.equal(storyFor({phase,round:1,total:12,challenge:{room:r}}).id,prefix+r.id);}
+ for(const r of rooms)assert.equal(storyFor({phase:'challengeIntro',round:1,total:12,challenge:{room:r}}).follow,'rule-'+r.id);
+ assert.equal(storyFor({phase:'bluffVote',round:1,total:12,challenge:{room:{id:'bluff'}}}).id,'rule-bluff-vote');
  assert.equal(storyFor({phase:'complete',round:12,total:12}).id,'winner');
 });
 test('варежка защищает один раз, мандарин и ледышка меняют только очки',()=>{

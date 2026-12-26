@@ -7,7 +7,7 @@ export const EFFECTS={shield:{name:'Варежка',description:'Спасает 
 export const emptyEffects=()=>({shield:false,boost:false,frost:false,echo:false});
 export function storyFor(s){const index=actFor(s.round??1,s.total??12),chapter=ACTS[index].title;let id=null,follow=null;const room=s.challenge?.room?.id;
  if(s.phase==='questionIntro'){if(s.round===1){id='prologue';follow='prologue-rules'}else if(s.round===actLengths(s.total)[0]+1)id='chapter-two';else if(s.round===actLengths(s.total)[0]+actLengths(s.total)[1]+1)id='chapter-three';else id=['question-a','question-b','question-c'][s.round%3]}
- else if(s.phase==='challengeIntro'&&room)id='room-'+room;
+ else if(s.phase==='challengeIntro'&&room){id='room-'+room;follow='rule-'+room;}else if(s.phase==='bluffVote')id='rule-bluff-vote';
  else if(s.phase==='challengeResult'&&room){id='clue-'+room;if(s.result?.entries?.some(x=>x.sparkDelta<0&&x.sparks===0))follow='freeze'}
  else if(s.phase==='finalIntro')id='final';else if(s.phase==='tieIntro')id='tie';else if(s.phase==='complete')id='winner';
  return {id:LINES[id]?id:null,follow:LINES[follow]?follow:null,text:LINES[id]??'',chapter};}
