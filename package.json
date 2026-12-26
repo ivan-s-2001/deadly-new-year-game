@@ -1,6 +1,6 @@
 {
   "name": "deadly-new-year-game",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "Смертельный Новый год — оригинальная домашняя игра",
@@ -32,6 +32,8 @@
       "desktop/**/*",
       "src/**/*",
       "public/**/*",
+      "narration/qwen-reference.mp3",
+      "narration/qwen-reference.json",
       "package.json"
     ],
     "win": {

@@ -1,0 +1,33 @@
+name: Пробы русского голоса
+on:
+  push:
+    branches: [story-audio]
+    paths:
+      - scripts/synthesize-narration.py
+      - narration/**
+      - .github/workflows/narration.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install numpy
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python scripts/synthesize-narration.py --audition
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-auditions
+          path: output/voice-audition/
+      - run: python scripts/synthesize-narration.py --manifest narration/story-lines.json --out output/story-voices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-voices
+          path: output/story-voices/

@@ -1,0 +1,7 @@
+{
+  "source": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "license": "Apache-2.0",
+  "description": "Original synthetic voice designed for the fictional presenter; no real actor recording used.",
+  "text": "Добро пожаловать! Последний автобус ушёл. Водитель тоже. Приятного отдыха. Ха!"
+}

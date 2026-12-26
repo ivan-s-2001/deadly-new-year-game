@@ -1,0 +1,70 @@
+{
+  "license": "CC0-1.0",
+  "clips": [
+    {
+      "name": "scream-male",
+      "source": "https://freesound.org/people/Dinsfire/sounds/169628/",
+      "author": "Dinsfire",
+      "title": "Man screaming 2",
+      "license": "CC0-1.0",
+      "repository": "mayerwin/halloween-soundboard",
+      "path": "src/sounds/sfx/screams/man-screaming-2.mp3",
+      "blob": "65b161926619ac6995a1bcfcd130e7ae96b06899",
+      "file": "sfx-horror-scream-male.ogg",
+      "sha256": "9b01202c16b05f3f7352535fe2778681c5a49236d3be9f69cfe8a82df2a8e785",
+      "modification": "Короткий фрагмент, плавные края, фильтр, небольшое отражение и нормализация громкости"
+    },
+    {
+      "name": "scream-demon",
+      "source": "https://freesound.org/people/nick121087/sounds/333832/",
+      "author": "nick121087",
+      "title": "Woman screaming 2",
+      "license": "CC0-1.0",
+      "repository": "mayerwin/halloween-soundboard",
+      "path": "src/sounds/sfx/screams/woman-screaming-2.mp3",
+      "blob": "d2e587f20d7a5dfb7a19cb405e41625a1dc3bb7e",
+      "file": "sfx-horror-scream-demon.ogg",
+      "sha256": "38101c0f15ebdcbd94ca1b437e1e0bf9e1d923a379e71fe0a74a72a70dab2e61",
+      "modification": "Короткий фрагмент, плавные края, фильтр, небольшое отражение и нормализация громкости"
+    },
+    {
+      "name": "gasp",
+      "source": "https://freesound.org/people/Dvideoguy/sounds/207779/",
+      "author": "Dvideoguy",
+      "title": "Gasp 2",
+      "license": "CC0-1.0",
+      "repository": "mayerwin/halloween-soundboard",
+      "path": "src/sounds/sfx/heartbeat-breath/gasp-2.mp3",
+      "blob": "97ab0cf9e0df800f757b8b4e5762d9940e346d5b",
+      "file": "sfx-horror-gasp.ogg",
+      "sha256": "c1014561f11e2662b7350c214ed79a6a967e4ae4332ce75b63e2af2fb46e0104",
+      "modification": "Короткий фрагмент, плавные края, фильтр, небольшое отражение и нормализация громкости"
+    },
+    {
+      "name": "laugh",
+      "source": "https://freesound.org/people/craiggroshek/sounds/179924/",
+      "author": "craiggroshek",
+      "title": "Maniacal laugh",
+      "license": "CC0-1.0",
+      "repository": "mayerwin/halloween-soundboard",
+      "path": "src/sounds/sfx/laughs/maniacal-laugh.mp3",
+      "blob": "c64e4cabd42cd9c45245bcc1c68dbc6df1353633",
+      "file": "sfx-horror-laugh.ogg",
+      "sha256": "8687bbfa825e5de27e2006cd3808ce3a87551a0d9a1ba9c5ab8d2b55a3e3278a",
+      "modification": "Короткий фрагмент, плавные края, фильтр, небольшое отражение и нормализация громкости"
+    },
+    {
+      "name": "scream-female",
+      "source": "https://freesound.org/people/DanJFilms/sounds/845164/",
+      "author": "DanJFilms",
+      "title": "Woman Screaming",
+      "license": "CC0-1.0",
+      "repository": "Danilo-Guedes/sued-rs",
+      "path": "assets/scream.ogg",
+      "blob": "c1cfb6b7dbe1810f51aebce51355d0d7a43b0bfd",
+      "file": "sfx-horror-scream-female.ogg",
+      "sha256": "3414f92508ccfe246e361eac30f2143ea16317ac145edaa22309b3ccd4247da6",
+      "modification": "Короткий фрагмент, плавные края, фильтр, небольшое отражение и нормализация громкости"
+    }
+  ]
+}

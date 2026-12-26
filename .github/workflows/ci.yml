@@ -50,7 +50,39 @@ jobs:
           path: |
             dist/DeadlyNewYear-*.exe
             dist/SHA256SUMS.txt
+  playtest:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    needs: test
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/verify-voice-release.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y xvfb ffmpeg pulseaudio pulseaudio-utils
+      - name: Запись живого игрового процесса со звуком
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=playtest
+          pactl set-default-sink playtest
+          xvfb-run -a -s '-screen 0 1280x720x24' python scripts/record-playtest.py
+          ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of json playtest-output/DeadlyNewYear-playtest.mp4
+          ffmpeg -v info -i playtest-output/DeadlyNewYear-playtest.mp4 -vn -af volumedetect -f null -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DeadlyNewYear-playtest
+          path: playtest-output/
   trailer:
+    needs: playtest
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release
     steps:
@@ -68,7 +100,7 @@ jobs:
           name: DeadlyNewYear-trailer
           path: DeadlyNewYear-trailer.mp4
   release:
-    needs: [windows, trailer]
+    needs: [windows, playtest, trailer]
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release
     runs-on: ubuntu-latest
     permissions:
@@ -83,10 +115,16 @@ jobs:
         with:
           name: DeadlyNewYear-trailer
           path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-playtest
+          path: release
+      - name: Проверка полноты утверждённой озвучки
+        run: node scripts/verify-voice-release.mjs
       - name: Не перезаписывать выпущенную версию
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Версия уже существует"; exit 1; fi
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Оригинальная новогодняя игра: 12 комнат, собственные сцены, куклы и звуки, телефоны по LAN, тай-брейк и нативный Windows EXE. Проверки CI прошли." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-trailer.mp4
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "Оригинальная новогодняя игра: 12 комнат, собственные сцены, куклы и звуки, телефоны по LAN, тай-брейк и нативный Windows EXE. Проверки CI прошли." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-trailer.mp4
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
