@@ -1,0 +1,10 @@
+{
+  "model": "v5_cis_base",
+  "source": "https://github.com/snakers4/silero-models#v5-cis-base-models",
+  "license": "MIT (LICENSE_CIS)",
+  "candidates": ["ru_bel_dmitriy", "ru_bel_anatoliy", "ru_udm_bogdan", "ru_erz_alexandr", "ru_bel_larisa"],
+  "lines": [
+    {"id":"welcome","text":"Добро пожаловать в пансионат «Метель». Последний автобус ушёл. Водитель тоже.","ssml":"<speak>Добр+о пож+аловать в пансион+ат Мет+ель. <break time=\"400ms\"/> Посл+едний авт+обус ушёл. <break time=\"500ms\"/> Вод+итель т+оже.</speak>"},
+    {"id":"joke","text":"Оливье хватит всем. С отоплением, как видите, не всё так прекрасно.","ssml":"<speak>Оливь+е хв+атит всем. <break time=\"400ms\"/> С отопл+ением, как в+идите, не всё так прекр+асно.</speak>"}
+  ]
+}
