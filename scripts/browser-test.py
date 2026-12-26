@@ -12,9 +12,12 @@ def post(path,token,**data):return req('/api/'+path,{'token':token,**data})
 def check(page,phase,file=None):
  page.wait_for_function("() => document.body.innerText.length>10")
  page.wait_for_timeout(800)
- if file:page.screenshot(path=str(out/file),full_page=False)
+ if file:page.screenshot(path=str(out/pathlib.Path(file).with_suffix('.jpg')),full_page=False,type='jpeg',quality=92)
  metrics=page.evaluate('''() => {let e=document.querySelector('.tv');let st=document.querySelector('.stage');let cast=document.querySelector('.cast');let de=document.documentElement;return {x:de.scrollWidth,client:de.clientWidth,stage:st?st.getBoundingClientRect().toJSON():null,cast:cast&&getComputedStyle(cast).display!=='none'?cast.getBoundingClientRect().toJSON():null,stageScroll:st?st.scrollHeight:0,stageClient:st?st.clientHeight:0,body:de.scrollHeight,height:de.clientHeight};}''')
  assert metrics['x']<=metrics['client']+1,(phase,metrics)
+ if metrics['stage']:
+  numeric=page.locator('.tv-option .label').evaluate_all('''ls=>ls.filter(e=>/^[-+]?\\d+$/.test(e.textContent.trim())).map(e=>({label:e.textContent,height:e.getBoundingClientRect().height,line:parseFloat(getComputedStyle(e).lineHeight),width:e.clientWidth,scroll:e.scrollWidth}))''')
+  assert all(x['height']<=x['line']*1.25 and x['scroll']<=x['width']+2 for x in numeric),(phase,'numeric option wraps',numeric)
  if metrics['stage']:
   assert metrics['stageScroll']<=metrics['stageClient']+3,(phase,'stage overflow',metrics)
   assert metrics['stage']['bottom']<=metrics['height']+2,(phase,'stage bottom',metrics)
@@ -55,7 +58,7 @@ try:
       assert all(x['gap']>=-1 and float(x['content'])>.99 and x['closed']=='hidden' for x in geometry),geometry
       tv.screenshot(path=str(out/'13-result-boxes-open.png'))
      for width,height in [(1920,1200),(1280,720)]:
-      tv.set_viewport_size({'width':width,'height':height});check(tv,phase+' '+str(width)+'x'+str(height),'13-result-'+rid+'-'+str(width)+'x'+str(height)+'.png')
+      tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'13-result-'+rid+'-'+str(width)+'x'+str(height)+'.png')
      tv.set_viewport_size({'width':1920,'height':1080})
     post('next',ht);continue
    if phase=='preview':
@@ -71,7 +74,7 @@ try:
     c=s['challenge'];rid=c['room']['id'];tv.wait_for_selector('[data-phase="'+phase+'"]');check(tv,phase,'12-'+rid+'-'+phase+'.png');phone.wait_for_timeout(400);check(phone,'phone-'+rid,'14-phone-'+rid+'-'+phase+'.png')
     if rid!='signal':
      for width,height in [(1920,1200),(1280,720)]:
-      tv.set_viewport_size({'width':width,'height':height});check(tv,phase+' '+str(width)+'x'+str(height),'12-'+rid+'-'+phase+'-'+str(width)+'x'+str(height)+'.png')
+      tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'12-'+rid+'-'+phase+'-'+str(width)+'x'+str(height)+'.png')
      tv.set_viewport_size({'width':1920,'height':1080})
     if rid=='signal':
      phone.wait_for_selector('.signal-button'); assert phone.locator('.signal-button').is_enabled()
