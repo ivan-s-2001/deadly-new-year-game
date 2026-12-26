@@ -64,16 +64,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright
+      - run: pip install playwright Pillow
       - run: python -m playwright install --with-deps chromium
-      - run: sudo apt-get update -qq && sudo apt-get install -y xvfb ffmpeg pulseaudio pulseaudio-utils
+      - run: sudo apt-get update -qq && sudo apt-get install -y xvfb openbox ffmpeg pulseaudio pulseaudio-utils
       - name: Запись живого игрового процесса со звуком
         run: |
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=playtest
           pactl set-default-sink playtest
           export PULSE_SINK=playtest
-          xvfb-run -a -s '-screen 0 1280x720x24' python scripts/record-playtest.py
+          xvfb-run -a -s '-screen 0 1280x720x24' bash -c 'openbox >/tmp/playtest-wm.log 2>&1 & sleep 1; python scripts/record-playtest.py'
           ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of json playtest-output/DeadlyNewYear-playtest.mp4
           ffmpeg -v info -i playtest-output/DeadlyNewYear-playtest.mp4 -vn -af volumedetect -f null -
       - uses: actions/upload-artifact@v4

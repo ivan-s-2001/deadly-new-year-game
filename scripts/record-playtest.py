@@ -28,11 +28,17 @@ with tempfile.TemporaryDirectory() as tmp:
         else:raise RuntimeError('No server')
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=False,args=['--no-sandbox','--kiosk','--window-position=0,0','--window-size=1280,720','--autoplay-policy=no-user-gesture-required'])
-            tv=browser.new_page(viewport={'width':1280,'height':720})
+            tv=browser.new_page(no_viewport=True)
+            window=tv.context.new_cdp_session(tv)
+            bounds=window.send('Browser.getWindowForTarget')
+            window.send('Browser.setWindowBounds',{'windowId':bounds['windowId'],'bounds':{'windowState':'fullscreen'}})
             # Observe the actual media pipeline without replacing or mixing audio in post.
             tv.add_init_script("""window.__media=[]; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this; const ret=p.call(a); window.__media.push({src:a.src,at:Date.now(),a}); return ret;};""")
             tv.goto(BASE+'/');tv.locator('.entry-play').click();tv.wait_for_selector('.lobby-stage');tv.locator('#sound-master').click()
-            tv.locator('#fullscreen').click();tv.wait_for_timeout(1200);assert tv.evaluate('() => Array.isArray(window.__media)')
+            if not tv.evaluate('() => Boolean(document.fullscreenElement)'):tv.locator('#fullscreen').click()
+            tv.wait_for_function('() => innerWidth===1280 && innerHeight===720 && outerWidth===1280 && outerHeight===720 && screenX===0 && screenY===0',timeout=15000)
+            assert tv.evaluate('() => Array.isArray(window.__media)')
+            print('Actual fullscreen geometry:',tv.evaluate('() => ({innerWidth,innerHeight,outerWidth,outerHeight,screenX,screenY,full:!!document.fullscreenElement})'),flush=True)
             phones=pw.chromium.launch(headless=True,args=['--no-sandbox'])
             host=phones.new_page(viewport={'width':390,'height':844});host.goto(BASE+'/join');host.get_by_label('Ваше имя').fill('Гость');host.locator('[data-choose="1"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]')
             ht=host.evaluate("localStorage.getItem('deadly-new-year-token')")
@@ -41,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
             bank=req('/api/editor/bank')['pack'];questions={q['text']:q for q in bank['quiz']+bank['final']}
             post('config',ht,automatic=True,seed='adaptive-playtest-7')
             tv.bring_to_front();tv.wait_for_function("() => document.querySelectorAll('.guest').length===5")
+            tv.screenshot(path=str(OUT/'expected-lobby.png'));
             logfile=(OUT/'capture.log').open('w')
             rec=subprocess.Popen(['ffmpeg','-hide_banner','-y','-thread_queue_size','1024','-f','x11grab','-draw_mouse','0','-framerate','30','-video_size','1280x720','-i',os.environ['DISPLAY'],'-thread_queue_size','1024','-f','pulse','-i','playtest.monitor','-c:v','libx264','-preset','veryfast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','alimiter=limit=0.95','-movflags','+faststart',str(OUT/'DeadlyNewYear-playtest.mp4')],stdin=subprocess.PIPE,stdout=logfile,stderr=logfile)
             start=time.monotonic();phases=[];seen=[];preview_seen=[]
@@ -122,6 +129,17 @@ with tempfile.TemporaryDirectory() as tmp:
             import re
             mean=re.search(r'mean_volume: (-?[0-9.]+) dB',logs)
             assert mean and float(mean.group(1))>-45,logs[-1000:]
+            # A real desktop capture must match the browser's visible content, not
+            # include chrome or clip the row of scores at the bottom of the screen.
+            from PIL import Image,ImageChops,ImageStat
+            first=OUT/'captured-lobby.png'
+            subprocess.run(['ffmpeg','-v','error','-y','-ss','1','-i',str(movie),'-frames:v','1',str(first)],check=True)
+            expected=Image.open(OUT/'expected-lobby.png').convert('RGB');actual=Image.open(first).convert('RGB')
+            assert expected.size==actual.size==(1280,720),(expected.size,actual.size)
+            for box in [(0,0,1280,55),(0,665,1280,720)]:
+                diff=ImageStat.Stat(ImageChops.difference(expected.crop(box),actual.crop(box))).mean
+                assert sum(diff)/3<24,('browser chrome or cropped screen detected',box,diff)
+            print('Fullscreen recording edges verified.',flush=True)
 
     finally:
         if rec is not None:
