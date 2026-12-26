@@ -103,11 +103,19 @@ with tempfile.TemporaryDirectory() as tmp:
             assert len(seen)==4 and 'memory' in seen and 'boxes' in seen,seen
             assert len([x for x in s['result']['entries'] if x['rank']==1])==1
             media=tv.evaluate("""() => window.__media.map(x=>({src:new URL(x.src).pathname,at:x.at,seconds:x.a.duration||0,played:x.a.currentTime,ended:x.a.ended}))""")
-            for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/audio/sfx-tick']:
+            for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick']:
                 assert any(x['src'].startswith(category) and x['played']>.1 for x in media),category
             (OUT/'playtest.json').write_text(json.dumps({'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['rank']},ensure_ascii=False,indent=2))
             rec.stdin.write(b'q\n');rec.stdin.flush();assert rec.wait(timeout=45)==0
             rec=None;logfile.close();browser.close();phones.close()
+            movie=OUT/'DeadlyNewYear-playtest.mp4'
+            probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,duration','-of','json',str(movie)]))
+            assert {x['codec_type'] for x in probe['streams']}=={'audio','video'},probe
+            logs=subprocess.run(['ffmpeg','-hide_banner','-i',str(movie),'-vn','-af','volumedetect','-f','null','-'],capture_output=True,text=True,check=True).stderr
+            import re
+            mean=re.search(r'mean_volume: (-?[0-9.]+) dB',logs)
+            assert mean and float(mean.group(1))>-45,logs[-1000:]
+
     finally:
         if rec is not None:
             rec.send_signal(signal.SIGINT);rec.wait(timeout=30)

@@ -26,8 +26,8 @@ test('редактор проверяет реальные обычные и ф�
 test('ведущий читает вопрос, время ответа не уменьшается, быстрые игроки не обрывают реплику',()=>{
  let time=1000;const pack=builtinPack(),q=pack.quiz[0],id=voiceId(q.text),url='/art/question-voice/'+id+'.ogg',g=new Game({now:()=>time,questionVoices:new Map([[id,{url,seconds:4}],[nameVoiceId('Саша'),{url:'/art/question-voice/'+nameVoiceId('Саша')+'.ogg'}]])});
  const a=g.join({name:'Саша'}),b=g.join({name:'Второй'});g.start(a.token);g.quizPlan[0]=g.shuffledQuestion(q);g.next(a.token);
- const state=g.publicState();assert.equal(state.question.voice,url);assert.equal(state.readUntil,time+4000);assert.equal(state.deadline,time+39000);assert.ok(state.players[0].nameVoice);
- g.answer(a.token,{turn:g.turn,value:q.correct});g.answer(b.token,{turn:g.turn,value:q.correct});assert.equal(g.phase,'question');time+=4001;g.tick();assert.equal(g.phase,'questionResult');
+ const state=g.publicState();assert.equal(state.question.voice,url);assert.equal(state.readUntil,time+5250);assert.equal(state.deadline,time+40250);assert.ok(state.players[0].nameVoice);
+ g.answer(a.token,{turn:g.turn,value:q.correct});g.answer(b.token,{turn:g.turn,value:q.correct});assert.equal(g.phase,'question');time+=5251;g.tick();assert.equal(g.phase,'questionResult');
 });
 test('даже с локального соединения чужой Host не получит ответы редактора',async t=>{
  const s=await createServer({host:'127.0.0.1',port:0});t.after(()=>s.close());
