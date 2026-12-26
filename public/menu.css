@@ -21,3 +21,13 @@ body.entrance:after{z-index:0;pointer-events:none;background:radial-gradient(ell
 @media(max-width:600px){.entry{padding:18px}.entry-content{max-width:100%;padding-left:0}.entry-title h1{font-size:clamp(39px,10.6vw,65px)}.entry-top{letter-spacing:.05em}.entry-offline{font-size:11px}}
 @media(max-height:650px){.entry{padding-block:16px}.entry-content{gap:15px;padding-block:0}.entry-title h1{font-size:clamp(38px,min(7.5vw,13.2vh),95px)}.entry-title>p:first-child{margin-bottom:6px}.entry-sub{margin-top:12px}.entry-play{padding:12px 20px}.entry-choices{gap:3px}}
 @media(prefers-reduced-motion:reduce){.entry-choices{animation:none}.entry-play{transition:none}}
+/* Fit TV 720p as a complete stage rather than producing a vertical scrollbar. */
+@media(min-width:601px) and (max-height:800px){
+ .entry{padding-block:20px;gap:8px}
+ .entry-content{gap:18px;padding-block:0}
+ .entry-title h1{font-size:clamp(38px,min(7.5vw,12vh),105px)}
+ .entry-title>p:first-child{margin-bottom:8px}
+ .entry-sub{margin-top:12px;font-size:clamp(16px,min(2.1vw,3.8vh),28px)}
+ .entry-play{padding:12px 20px}
+ .entry-choices{gap:4px}
+}
