@@ -5,7 +5,8 @@ Run in Xvfb 1280x720 with a PulseAudio null sink named playtest.
 import json, os, pathlib, signal, socket, subprocess, time, urllib.request, tempfile
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-OUT=ROOT/'playtest-output'; OUT.mkdir(exist_ok=True)
+FULL=os.getenv('DEADLY_PLAYTEST_FULL')=='1'
+OUT=ROOT/('playtest-full-output' if FULL else 'playtest-output'); OUT.mkdir(exist_ok=True)
 sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close()
 BASE=f'http://127.0.0.1:{port}'
 def req(p,d=None):
@@ -33,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
             bounds=window.send('Browser.getWindowForTarget')
             window.send('Browser.setWindowBounds',{'windowId':bounds['windowId'],'bounds':{'windowState':'fullscreen'}})
             # Observe the actual media pipeline without replacing or mixing audio in post.
-            tv.add_init_script("""window.__media=[]; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this; const ret=p.call(a); window.__media.push({src:a.src,at:Date.now(),a}); return ret;};""")
+            tv.add_init_script("""window.__media=[];window.__voiceOverlaps=[]; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this,src=a.src,voice=/(?:\\/voice\\/|\\/question-voice\\/)/.test(src);if(voice&&window.__media.some(x=>x.a!==a&&/(?:\\/voice\\/|\\/question-voice\\/)/.test(x.src)&&!x.a.paused&&!x.a.ended))window.__voiceOverlaps.push(src);const ret=p.call(a);window.__media.push({src,at:Date.now(),a,phase:document.querySelector('.tv')?.dataset.phase,room:document.querySelector('.stage')?.dataset.room});return ret;};""")
             tv.goto(BASE+'/');tv.locator('.entry-play').click();tv.wait_for_selector('.lobby-stage');tv.locator('#sound-master').click()
             if not tv.evaluate('() => Boolean(document.fullscreenElement)'):tv.locator('#fullscreen').click()
             tv.wait_for_function('() => innerWidth===1280 && innerHeight===720 && outerWidth===1280 && outerHeight===720 && screenX===0 && screenY===0',timeout=15000)
@@ -42,15 +43,16 @@ with tempfile.TemporaryDirectory() as tmp:
             phones=pw.chromium.launch(headless=True,args=['--no-sandbox'])
             host=phones.new_page(viewport={'width':390,'height':844});host.goto(BASE+'/join');host.get_by_label('Ваше имя').fill('Гость');host.locator('[data-choose="1"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]')
             ht=host.evaluate("localStorage.getItem('deadly-new-year-token')")
-            names=['Саша','Полина','Тестостерон300х','Наташа']
+            names=['Миша','Дима','Женя','Маша']
             tokens=[ht]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(names,2)]
             bank=req('/api/editor/bank')['pack'];questions={q['text']:q for q in bank['quiz']+bank['final']}
-            post('config',ht,automatic=True,seed='adaptive-playtest-7')
+            post('config',ht,automatic=not FULL,seed='director-full' if FULL else 'adaptive-playtest-7',**({'rounds':12} if FULL else {}))
+            room_bank=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {orders,words,bluffs,logic,sequences,estimates} from './src/content.mjs';console.log(JSON.stringify({orders,words,bluffs,logic,sequences,estimates}));"],cwd=ROOT))
             tv.bring_to_front();tv.wait_for_function("() => document.querySelectorAll('.guest').length===5")
             tv.screenshot(path=str(OUT/'expected-lobby.png'));
             logfile=(OUT/'capture.log').open('w')
             rec=subprocess.Popen(['ffmpeg','-hide_banner','-y','-thread_queue_size','1024','-f','x11grab','-draw_mouse','0','-framerate','30','-video_size','1280x720','-i',os.environ['DISPLAY'],'-thread_queue_size','1024','-f','pulse','-i','playtest.monitor','-c:v','libx264','-preset','veryfast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','alimiter=limit=0.95','-movflags','+faststart',str(OUT/'DeadlyNewYear-playtest.mp4')],stdin=subprocess.PIPE,stdout=logfile,stderr=logfile)
-            start=time.monotonic();phases=[];seen=[];preview_seen=[]
+            start=time.monotonic();epoch=round(time.time()*1000);phases=[];seen=[];preview_seen=[];expected_prompt_voices=[]
             def linger_voice(turn,minimum=2.2):
                 pause(minimum,tokens)
                 # Wait until audible speech naturally ends, including chained nickname/response.
@@ -62,11 +64,11 @@ with tempfile.TemporaryDirectory() as tmp:
                     pause(.25,tokens)
                 pause(.8,tokens)
             pause(2,tokens);assert rec.poll() is None,'FFmpeg stopped: see capture.log';post('start',ht)
-            for _ in range(100):
+            for _ in range(150):
                 s=state();p=s['phase'];turn=s['turn'];phases.append({'phase':p,'turn':turn,'second':round(time.monotonic()-start,2),'room':(s.get('challenge') or {}).get('room',{}).get('id')})
                 tv.wait_for_selector(f'.tv[data-phase="{p}"]')
                 if p=='complete':
-                    linger_voice(turn,5);break
+                    linger_voice(turn,8.6);break
                 if p in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
                     if p=='challengeIntro':seen.append(s['challenge']['room']['id'])
                     linger_voice(turn,3.8 if p.endswith('Result') else 2.6)
@@ -79,6 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     pause(max(0,(s.get('readUntil') or s['serverNow'])-s['serverNow'])/1000+1.3,tokens)
                     for i,t in enumerate(tokens):
                         if state()['phase']!=p:break
+                        if p=='question' and s['round']==1 and i==0:pause(2.5,tokens)
                         if p=='question' and s['round']==1 and i==4:pause(max(0,(s['deadline']-state()['serverNow'])/1000-3.5),tokens)
                         options=s['question']['options'];correct=questions[s['question']['text']]['correct'];good=(p=='question' and s['round']>1 and i==0) or (p=='finalQuestion' and (i==3 or i==0 and s['finalRound']==1));value=correct if good else next(o['id'] for o in options if o['id']!=correct)
                         if i==0:
@@ -91,35 +94,49 @@ with tempfile.TemporaryDirectory() as tmp:
                         if state(t)['me']['canTie'] and state()['phase']==p:post('answer',t,turn=turn,value=min(s['tie']['max'],s['tie']['min']+i))
                     continue
                 if p in ['challenge','bluffVote']:
-                    c=s['challenge'];rid=c['room']['id'];pause(max(2.5,(s.get('readUntil') or s['serverNow'])/1000-s['serverNow']/1000+1.0),tokens)
+                    c=s['challenge'];rid=c['room']['id'];
+                    if c.get('voice'):expected_prompt_voices.append(c['voice'])
+                    pause(max(2.5,(s.get('readUntil') or s['serverNow'])/1000-s['serverNow']/1000+1.0),tokens)
                     for i,t in enumerate(tokens):
                         now=state(t)
                         if now['phase']!=p:break
-                        if p=='bluffVote':val=next(x['id'] for x in c['choices'] if x['id']!=now['challenge'].get('own'))
+                        if p=='bluffVote':
+                            truth=next(x['truth'] for x in room_bank['bluffs'] if x['term']==c['term']); choices=[x for x in c['choices'] if x['id']!=now['challenge'].get('own')];val=next((x['id'] for x in choices if (x['label']==truth)==(i==0)),choices[0]['id'])
                         elif rid=='memory':val=next(x for x in c['choices'] if (x in preview_seen)==(i==0))
                         elif rid=='boxes':val=(max if i==0 else min)(c['choices'],key=lambda x:x['value'])['id']
                         elif rid=='risk':val=1 if i==0 else 3
                         elif rid=='unique':val=c['choices'][i%len(c['choices'])]
                         elif rid=='auction':val=min(i,now['challenge']['maxBid'])
-                        elif rid=='order':val=c['choices']
-                        elif rid=='word':val='Снег'
+                        elif rid=='order':val=next(x['items'] for x in room_bank['orders'] if x['prompt']==c['prompt']) if i==0 else c['choices']
+                        elif rid=='word':val=next(x['answer'] for x in room_bank['words'] if x['clue']==c['prompt']) if i==0 else 'Труп'
                         elif rid=='bluff':val=['Старинное проклятье на оливье','Человека замели снегом','Советский сорт конфет','Тайное имя консьержа','Гость, который не платит'][i]
-                        elif rid in ['logic','sequence']:val=c['choices'][i%len(c['choices'])]['id']
-                        elif rid=='estimate':val=min(c['max'],c['min']+i*10)
-                        elif rid=='signal':val='catch'
+                        elif rid in ['logic','sequence']:
+                            bank=room_bank['logic' if rid=='logic' else 'sequences']; correct=next(x['correct'] for x in bank if x['text']==c['prompt']);val=correct if i==0 else next(x['id'] for x in c['choices'] if x['id']!=correct)
+                        elif rid=='estimate':val=min(c['max'],next(x['target'] for x in room_bank['estimates'] if x['prompt']==c['prompt'])+i)
+                        elif rid=='signal':
+                            if i==0:
+                                while state()['phase']==p and state()['challenge']['signal']['current']!=state()['challenge']['signal']['target']:pause(.12,tokens)
+                                if state()['phase']!=p:break
+                            val='catch'
                         else:raise RuntimeError(rid)
                         post('answer',t,turn=turn,value=val);pause(.6,tokens)
                     continue
                 raise RuntimeError(p)
             else:raise RuntimeError('Game did not finish')
-            assert seen==['boxes','memory','risk'] and s['finalReason']=='one',seen
-            assert s['finalRound']<8,s['finalRound']
-            assert s['result']['entries'][0]['name']=='Тестостерон300х',s['result']
+            if FULL:
+                assert len(seen)==12 and len(set(seen))==12 and s['finalReason']=='limit',seen
+                assert len(expected_prompt_voices)>=6,expected_prompt_voices
+            else:
+                assert seen==['boxes','memory','risk'] and s['finalReason']=='one',seen
+                assert s['finalRound']<8,s['finalRound']
+                assert s['result']['entries'][0]['name']=='Женя',s['result']
             assert len([x for x in s['result']['entries'] if x['rank']==1])==1
-            media=tv.evaluate("""() => window.__media.map(x=>({src:new URL(x.src).pathname,at:x.at,seconds:x.a.duration||0,played:x.a.currentTime,ended:x.a.ended}))""")
+            media=tv.evaluate("""() => window.__media.map(x=>({src:new URL(x.src).pathname,at:x.at,seconds:x.a.duration||0,played:x.a.currentTime,ended:x.a.ended,phase:x.phase,room:x.room}))""")
             for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick','/art/audio/sfx-horror-']:
                 assert any(x['src'].startswith(category) and x['played']>.1 for x in media),category
-            (OUT/'playtest.json').write_text(json.dumps({'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['rank'],'automatic':s['automatic'],'finalReason':s['finalReason'],'finalRounds':s['finalRound']},ensure_ascii=False,indent=2))
+            assert not tv.evaluate('window.__voiceOverlaps'),tv.evaluate('window.__voiceOverlaps')
+            for url in expected_prompt_voices:assert any(x['src']==url and x['played']>=x['seconds']-.3 and x['played']>.3 for x in media),(url,'prompt not finished')
+            (OUT/'playtest.json').write_text(json.dumps({'captureEpoch':epoch,'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['name'],'automatic':s['automatic'],'finalReason':s['finalReason'],'finalRounds':s['finalRound']},ensure_ascii=False,indent=2))
             rec.stdin.write(b'q\n');rec.stdin.flush();assert rec.wait(timeout=45)==0
             rec=None;logfile.close();browser.close();phones.close()
             movie=OUT/'DeadlyNewYear-playtest.mp4'

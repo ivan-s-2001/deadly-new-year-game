@@ -66,3 +66,14 @@ test('призрак больше не получает бессмысленну
  const q=g.quizPlan[0];g.answer(a.token,{turn:g.turn,value:q.options.find(x=>x.id!==q.correct).id});g.answer(b.token,{turn:g.turn,value:q.correct});
  assert.equal(g.players[0].atRisk,false);assert.match(g.result.entries[0].reason,/замёрз/);assert.doesNotMatch(g.result.entries[0].reason,/угрозой/);
 });
+test('живой комментарий с сервера нельзя оборвать быстрыми ответами остальных',()=>{
+ let now=1000;const storyVoices=new Map([['banter-first-1',3],['banter-first-2',3]]);
+ const g=new Game({now:()=>now,seed:'aside',storyVoices}),a=g.join({name:'А'}),b=g.join({name:'Б'});g.start(a.token);
+ now=g.publicState().advanceAfter;g.next(a.token);now+=3500;
+ const q=g.quizPlan[0];g.answer(a.token,{turn:g.turn,value:q.correct});assert.ok(g.aside?.id.startsWith('banter-first'));
+ g.answer(b.token,{turn:g.turn,value:q.correct});assert.equal(g.phase,'question');now=g.aside.until-1;g.tick();assert.equal(g.phase,'question');now++;g.tick();assert.equal(g.phase,'questionResult');
+});
+test('шифры содержат точные наборы букв ответов, а не случайные перестановки с опечатками',()=>{
+ const sorted=s=>[...s.toLowerCase().replace(/ё/g,'е')].sort().join('');
+ for(const w of words){let cipher=w.clue.match(/[А-ЯЁ]{4,}/u)?.[0];assert.ok(cipher,w.clue);if(w.clue.includes('Лишняя буква'))cipher=cipher.replace('Т','');assert.equal(sorted(cipher),sorted(w.answer),w.clue);}
+});

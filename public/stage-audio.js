@@ -50,8 +50,8 @@ export class StageAudio{
   else if(next.phase.endsWith('Result'))this.later(turn,()=>{if(cue)this.effect(cue);},revealDelay(next.phase,next.result?.meta?.room));
   else if(cue)this.effect(cue);
   // Results must first be visible; foley and reveal complete before the line.
-  const lead=next.phase.endsWith('Result')?revealLead(next):0;
+  const lead=revealLead(next);
   this.later(turn,()=>this.speakStory(this.activeState),lead);
- }else {if(cue&&!(this.voiceSpeaking&&cue==='answer'))this.effect(cue);if(this.voiceOn&&!this.voiceSpeaking&&this.banterTurn!==next.turn){const id=midRoundBanter(prev,next);if(id){this.banterTurn=next.turn;const guest=addressedGuest(next,prev,id);this.playVoiceIds([guest?.nameVoice,id].filter(Boolean));}}}}
+ }else {if(cue&&!(this.voiceSpeaking&&cue==='answer'))this.effect(cue);if(this.voiceOn&&!this.voiceSpeaking&&this.banterTurn!==next.turn){const id=next.aside===undefined?midRoundBanter(prev,next):next.aside?.id;if(id){this.banterTurn=next.turn;const guest=addressedGuest(next,prev,id);this.playVoiceIds([next.aside===undefined?guest?.nameVoice:next.aside?.nameVoice,id].filter(Boolean));}}}}
  countdown(turn,seconds,waiting){if(!this.sfxOn||!waiting||seconds<1||this.voiceSpeaking&&seconds>5)return;const key=turn+':'+seconds;if(key===this.lastTick)return;this.lastTick=key;try{this.currentTick?.pause();const a=this.makeAudio('/art/audio/sfx-tick.ogg');a.volume=this.sfxVolume*(seconds<=5?.42:.12);this.currentTick=a;Promise.resolve(a.play()).catch(()=>{});}catch{}}
 }
