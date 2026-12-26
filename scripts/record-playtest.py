@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
             bounds=window.send('Browser.getWindowForTarget')
             window.send('Browser.setWindowBounds',{'windowId':bounds['windowId'],'bounds':{'windowState':'fullscreen'}})
             # Observe the actual media pipeline without replacing or mixing audio in post.
-            tv.add_init_script("""window.__media=[];window.__voiceOverlaps=[]; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this,src=a.src,voice=/(?:\\/voice\\/|\\/question-voice\\/)/.test(src);if(voice&&window.__media.some(x=>x.a!==a&&/(?:\\/voice\\/|\\/question-voice\\/)/.test(x.src)&&!x.a.paused&&!x.a.ended))window.__voiceOverlaps.push(src);const ret=p.call(a);window.__media.push({src,at:Date.now(),a,phase:document.querySelector('.tv')?.dataset.phase,room:document.querySelector('.stage')?.dataset.room});return ret;};""")
+            tv.add_init_script("""window.__media=[];window.__voiceOverlaps=[];window.__voiceReports=[];const realFetch=window.fetch;window.fetch=function(u,o){const url=String(u),result=realFetch.call(this,u,o);if(url.includes('/api/stage-voice'))result.then(r=>window.__voiceReports.push({body:JSON.parse(o.body),status:r.status,at:Date.now()}));return result;}; const p=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){const a=this,src=a.src,voice=/(?:\\/voice\\/|\\/question-voice\\/)/.test(src);if(voice&&window.__media.some(x=>x.a!==a&&/(?:\\/voice\\/|\\/question-voice\\/)/.test(x.src)&&!x.a.paused&&!x.a.ended))window.__voiceOverlaps.push(src);const ret=p.call(a);window.__media.push({src,at:Date.now(),a,phase:document.querySelector('.tv')?.dataset.phase,room:document.querySelector('.stage')?.dataset.room});return ret;};""")
             tv.goto(BASE+'/');tv.locator('.entry-play').click();tv.wait_for_selector('.lobby-stage');tv.locator('#sound-master').click()
             if not tv.evaluate('() => Boolean(document.fullscreenElement)'):tv.locator('#fullscreen').click()
             tv.wait_for_function('() => innerWidth===1280 && innerHeight===720 && outerWidth===1280 && outerHeight===720 && screenX===0 && screenY===0',timeout=15000)
@@ -63,6 +63,15 @@ with tempfile.TemporaryDirectory() as tmp:
                     if quiet>=3:break
                     pause(.25,tokens)
                 pause(.8,tokens)
+            def wait_reading(turn,after=1.0):
+                # The actual TV callback may move readUntil while speech is
+                # playing. Keep polling, not sleeping until the watchdog.
+                while True:
+                    current=state()
+                    if current['turn']!=turn:return
+                    if not current.get('readUntil') or current['serverNow']>=current['readUntil']:break
+                    pause(.25,tokens)
+                pause(after,tokens)
             pause(2,tokens);assert rec.poll() is None,'FFmpeg stopped: see capture.log';post('start',ht)
             for _ in range(150):
                 s=state();p=s['phase'];turn=s['turn'];phases.append({'phase':p,'turn':turn,'second':round(time.monotonic()-start,2),'room':(s.get('challenge') or {}).get('room',{}).get('id')})
@@ -72,13 +81,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 if p in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
                     if p=='challengeIntro':seen.append(s['challenge']['room']['id'])
                     linger_voice(turn,3.8 if p.endswith('Result') else 2.6)
-                    pause(max(0,(s.get('advanceAfter') or 0)-state()['serverNow'])/1000+.2,tokens);post('next',ht);continue
+                    fresh=state();pause(max(0,(fresh.get('advanceAfter') or 0)-fresh['serverNow'])/1000+.2,tokens);post('next',ht);continue
                 if p=='preview':
                     preview_seen=s['challenge']['preview']
                     while state()['phase']=='preview':pause(.25,tokens)
                     continue
                 if p in ['question','finalQuestion']:
-                    pause(max(0,(s.get('readUntil') or s['serverNow'])-s['serverNow'])/1000+1.3,tokens)
+                    wait_reading(turn,1.3)
                     for i,t in enumerate(tokens):
                         if state()['phase']!=p:break
                         if p=='question' and s['round']==1 and i==0:pause(2.5,tokens)
@@ -96,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if p in ['challenge','bluffVote']:
                     c=s['challenge'];rid=c['room']['id'];
                     if c.get('voice'):expected_prompt_voices.append(c['voice'])
-                    pause(max(2.5,(s.get('readUntil') or s['serverNow'])/1000-s['serverNow']/1000+1.0),tokens)
+                    wait_reading(turn,2.5)
                     for i,t in enumerate(tokens):
                         now=state(t)
                         if now['phase']!=p:break
@@ -135,8 +144,10 @@ with tempfile.TemporaryDirectory() as tmp:
             for category in ['/art/audio/amb-','/art/audio/sfx-','/art/voice/','/art/question-voice/q-','/art/question-voice/n-','/art/audio/sfx-tick','/art/audio/sfx-horror-']:
                 assert any(x['src'].startswith(category) and x['played']>.1 for x in media),category
             assert not tv.evaluate('window.__voiceOverlaps'),tv.evaluate('window.__voiceOverlaps')
+            reports=tv.evaluate('window.__voiceReports');assert len(reports)>=20 and all(x['status']==200 for x in reports),reports
+            starts={(x['body']['turn'],x['body']['kind']) for x in reports if x['body']['event']=='start'};ends={(x['body']['turn'],x['body']['kind']) for x in reports if x['body']['event']=='done'};assert starts==ends,(starts-ends,ends-starts)
             for url in expected_prompt_voices:assert any(x['src']==url and x['played']>=x['seconds']-.3 and x['played']>.3 for x in media),(url,'prompt not finished')
-            (OUT/'playtest.json').write_text(json.dumps({'captureEpoch':epoch,'rooms':seen,'phases':phases,'media':media,'winner':s['result']['entries'][0]['name'],'automatic':s['automatic'],'finalReason':s['finalReason'],'finalRounds':s['finalRound']},ensure_ascii=False,indent=2))
+            (OUT/'playtest.json').write_text(json.dumps({'captureEpoch':epoch,'rooms':seen,'phases':phases,'media':media,'voiceReports':reports,'winner':s['result']['entries'][0]['name'],'automatic':s['automatic'],'finalReason':s['finalReason'],'finalRounds':s['finalRound']},ensure_ascii=False,indent=2))
             rec.stdin.write(b'q\n');rec.stdin.flush();assert rec.wait(timeout=45)==0
             rec=None;logfile.close();browser.close();phones.close()
             movie=OUT/'DeadlyNewYear-playtest.mp4'

@@ -77,3 +77,32 @@ test('шифры содержат точные наборы букв ответ�
  const sorted=s=>[...s.toLowerCase().replace(/ё/g,'е')].sort().join('');
  for(const w of words){let cipher=w.clue.match(/[А-ЯЁ]{4,}/u)?.[0];assert.ok(cipher,w.clue);if(w.clue.includes('Лишняя буква'))cipher=cipher.replace('Т','');assert.equal(sorted(cipher),sorted(w.answer),w.clue);}
 });
+test('фактическая длительность диктора на ТВ управляет переходом, а не только метаданными OGG',()=>{
+ let now=1000;const storyVoices=new Map([['prologue',2],['rule-prologue-adaptive',3]]);const g=new Game({now:()=>now,storyVoices});
+ const a=g.join({name:'А'});g.join({name:'Б'});g.start(a.token);
+ const estimate=g.publicState().advanceAfter,turn=g.turn;
+ g.stageVoice({turn,kind:'primary',event:'start'});assert.ok(g.publicState().advanceAfter>estimate);
+ now=estimate+1000;assert.throws(()=>g.next(a.token),/реплики/);
+ assert.equal(g.stageVoice({turn:turn-1,kind:'primary',event:'done'}).ignored,true);
+ g.stageVoice({turn,kind:'primary',event:'done'});assert.equal(g.publicState().advanceAfter,now+750);
+ now+=750;g.next(a.token);assert.equal(g.phase,'question');
+});
+test('фактическое окончание озвученного задания даёт все 35 секунд, а потеря TV ограничена watchdog',()=>{
+ let now=1000;const g=new Game({now:()=>now,storyVoices:new Map([['prologue',2]])});
+ const a=g.join({name:'А'}),b=g.join({name:'Б'});g.start(a.token);g.startQuestion(false);
+ g.readUntil=now+5000;g.deadline=g.readUntil+35000;const turn=g.turn;
+ g.stageVoice({turn,kind:'primary',event:'start'});const held=g.readUntil;assert.ok(held>now+5000);const q=g.quizPlan[0];
+ g.answer(a.token,{turn,value:q.correct});g.answer(b.token,{turn,value:q.correct});now+=6500;g.tick();assert.equal(g.phase,'question');
+ g.stageVoice({turn,kind:'primary',event:'done'});assert.equal(g.readUntil,now+350);assert.equal(g.deadline-g.readUntil,35000);
+ now+=350;g.tick();assert.equal(g.phase,'questionResult');
+ // Second run: TV disappears after reporting playback; it cannot stall forever.
+ g.setPhase('question',35);g.readUntil=now+4000;g.deadline=g.readUntil+35000;
+ g.stageVoice({turn:g.turn,kind:'primary',event:'start'});const limit=g.readUntil;assert.ok(limit<now+90001);now=limit+35001;g.tick();assert.equal(g.phase,'questionResult');
+});
+test('события фактической озвучки нельзя отправить со стороннего сайта или с телефона по LAN',async()=>{
+ const {createServer}=await import('../src/server.mjs');const server=await createServer({host:'127.0.0.1',port:0});try{
+   const url='http://127.0.0.1:'+server.port+'/api/stage-voice',body=JSON.stringify({turn:0,kind:'primary',event:'start'});
+   assert.equal((await fetch(url,{method:'POST',headers:{'content-type':'application/json','origin':'https://example.invalid'},body})).status,403);
+   assert.equal((await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body})).status,200);
+ }finally{await server.close();}
+});
