@@ -4,12 +4,13 @@ const pad=(d)=>Array.from({length:d},()=>'?');
 const digits=(list)=>`<div class="dial-digits">${list.map((x,i)=>`<span style="--digit:${i}">${e(x)}</span>`).join('')}</div>`;
 export function routeBoard(c,{phone=false,path=[]}={}){
  const by=new Map(c.cells.map(x=>[x.id,x]));
+ const rows=c.rows??Math.max(...c.cells.map(x=>x.row))+1,cols=c.cols??Math.max(...c.cells.map(x=>x.col))+1;
  const points=path.filter(id=>by.has(id)).map(id=>{const x=by.get(id);return (x.col+.5)+','+(x.row+.5)}).join(' ');
- return `<div class="route-board ${phone?'touch-route':''}" style="--cols:${Number(c.cols)};--rows:${Number(c.rows)}">${c.cells.map(x=>{
+ return `<div class="route-board ${phone?'touch-route':''}" style="--cols:${Number(cols)};--rows:${Number(rows)}">${c.cells.map(x=>{
   const label={start:'Вход',goal:'Ворота',blocked:'Сугроб',open:'Проход'}[x.type];
   const inner=x.type==='start'?'Вход':x.type==='goal'?'Выход':x.type==='blocked'?'×':'·';
   return phone?`<button type="button" class="route-cell ${x.type}" data-route-cell="${e(x.id)}" aria-label="${label}, ряд ${x.row+1}, столбец ${x.col+1}">${inner}</button>`:`<div class="route-cell ${x.type}" aria-label="${label}">${inner}</div>`;
- }).join('')}${points?`<svg class="route-line" viewBox="0 0 ${Number(c.cols)} ${Number(c.rows)}" aria-hidden="true"><polyline points="${points}" pathLength="1" fill="none" stroke="currentColor" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</div>`;
+ }).join('')}${points?`<svg class="route-line" viewBox="0 0 ${Number(cols)} ${Number(rows)}" aria-hidden="true"><polyline points="${points}" pathLength="1" fill="none" stroke="currentColor" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</div>`;
 }
 const receiptList=(items,phone=false)=>`<div class="receipt-list ${phone?'touch-receipt':''}">${items.map(x=>phone?`<button type="button" class="receipt-item" data-receipt-item="${e(x.id)}" aria-pressed="false"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong><i aria-hidden="true"></i></button>`:`<div class="receipt-item"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong></div>`).join('')}</div>`;
 export function extraTV(c,phase){

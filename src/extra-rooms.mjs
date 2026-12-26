@@ -91,6 +91,6 @@ export function resolveExtraChallenge(d,answers,players){
  });
  const meta={room:d.kind,label:d.label};
  if(d.kind==='dial')return {entries,correct:d.correct,note:'Код был '+d.correct+'. Ноль в начале тоже считается.',meta:{...meta,digits:d.digits}};
- if(d.kind==='route')return {entries,correct:'Ворота',note:'Любой допустимый маршрут в '+d.maxSteps+' шагов или меньше проходит проверку.',meta:{...meta,cells:d.cells,start:d.start,goal:d.goal,maxSteps:d.maxSteps,routes:entries.map(x=>({id:x.id,path:x.answer,good:x.good}))}};
+ if(d.kind==='route')return {entries,correct:'Ворота',note:'Любой допустимый маршрут в '+d.maxSteps+' шагов или меньше проходит проверку.',meta:{...meta,rows:d.rows,cols:d.cols,cells:d.cells,start:d.start,goal:d.goal,maxSteps:d.maxSteps,routes:entries.map(x=>({id:x.id,path:x.answer,good:x.good}))}};
  return {entries,correct:String(d.target)+' ₽',note:'Нужно было составить ровно '+d.target+' рублей.',meta:{...meta,target:d.target,items:d.items,receipts:entries.map(x=>({id:x.id,items:x.answer,good:x.good}))}};
 }

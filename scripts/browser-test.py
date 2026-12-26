@@ -26,6 +26,9 @@ def check(page,phase,file=None):
   overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return a.bottom-b.top}")
   assert overlap<=1,(phase,'question text overlaps options',overlap)
 
+ if page.locator('.route-board').count():
+  grid=page.locator('.route-board').evaluate("e=>({cols:getComputedStyle(e).gridTemplateColumns.split(' ').length,rows:getComputedStyle(e).gridTemplateRows.split(' ').length,cells:e.querySelectorAll('.route-cell').length})")
+  assert grid=={'cols':4,'rows':4,'cells':16},(phase,'route grid dimensions',grid)
  if metrics['stage']:
   numeric=page.locator('.tv-option .label').evaluate_all('''ls=>ls.filter(e=>/^[-+]?\\d+$/.test(e.textContent.trim())).map(e=>({label:e.textContent,height:e.offsetHeight,line:parseFloat(getComputedStyle(e).lineHeight),width:e.clientWidth,scroll:e.scrollWidth}))''')
   assert all(x['height']<=x['line']*1.25 and x['scroll']<=x['width']+2 for x in numeric),(phase,'numeric option wraps',numeric)
@@ -42,7 +45,7 @@ try:
   except Exception:time.sleep(.1)
  else:raise RuntimeError('server did not start')
  with sync_playwright() as pw:
-  exe=None if pathlib.Path(pw.chromium.executable_path).exists() else (shutil.which('chromium') or shutil.which('chromium-browser'));browser=pw.chromium.launch(headless=True,executable_path=exe,args=['--no-sandbox'] if exe else [])
+  exe=os.environ.get('CHROMIUM_PATH') or (None if pathlib.Path(pw.chromium.executable_path).exists() else (shutil.which('chromium') or shutil.which('chromium-browser')));browser=pw.chromium.launch(headless=True,executable_path=exe,args=['--no-sandbox'] if exe else [])
   tv=browser.new_page(viewport={'width':1920,'height':1080});tv.goto(base+'/');tv.wait_for_selector('.entry-play');tv.wait_for_timeout(900);tv.screenshot(path=str(out/'00-main-menu.jpg'),type='jpeg',quality=92);tv.set_viewport_size({'width':1920,'height':1200});tv.wait_for_timeout(200);assert tv.evaluate('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight+2'),tv.evaluate('({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,entry:document.querySelector(".entry").getBoundingClientRect().toJSON()})');tv.screenshot(path=str(out/'00-main-menu-16x10.jpg'),type='jpeg',quality=92);tv.set_viewport_size({'width':1280,'height':720});tv.wait_for_timeout(200);assert tv.evaluate('document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight+2'),tv.evaluate('({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,entry:document.querySelector(".entry").getBoundingClientRect().toJSON()})');tv.screenshot(path=str(out/'00-main-menu-720p.jpg'),type='jpeg',quality=92);tv.set_viewport_size({'width':1920,'height':1080});tv.locator('.entry-play').click();tv.wait_for_selector('.lobby-stage');tv.wait_for_selector('#cinema-world .world-layer.visible',state='attached');editor=browser.new_page(viewport={'width':1280,'height':800});editor.goto(base+'/editor');editor.wait_for_selector('.q-list-item');assert editor.locator('.q-list-item').count()>=12;editor.locator('#final-tab').click();assert editor.locator('.q-list-item').count()>=5;editor.screenshot(path=str(out/'00-editor.jpg'),type='jpeg',quality=90);editor.locator('#generate-question').scroll_into_view_if_needed();editor.screenshot(path=str(out/'00-editor-voice.jpg'),type='jpeg',quality=90);editor.close()
   host=browser.new_page(viewport={'width':390,'height':844});host.goto(base+'/join');host.get_by_label('Ваше имя').fill('Игрок 1');assert host.locator('[data-choose]').count()==13;host.locator('[data-choose="9"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]');ht=host.evaluate("() => localStorage.getItem('deadly-new-year-token')")
   phone=browser.new_page(viewport={'width':320,'height':640});phone.goto(base+'/join');phone.get_by_label('Ваше имя').fill('Игрок 2');phone.locator('[data-choose="10"]').click();phone.get_by_role('button',name='Присоединиться').click();phone.wait_for_selector('.joined');pt=phone.evaluate("() => localStorage.getItem('deadly-new-year-token')")
@@ -142,6 +145,6 @@ let cases=[];for(const item of logic){const g=new Game({seed:'layout'});const gu
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'logic variant {i+1} {width}x{height}',f'20-logic-worst-{width}x{height}.png' if i==0 else None)
   fixture.close();browser.close()
-  print('Browser: 12 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
+  print('Browser: 15 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:
  server.terminate();server.wait(timeout=10);pack_tmp.cleanup()

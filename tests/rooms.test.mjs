@@ -53,6 +53,7 @@ test('all 36 extra variants solve, score fairly for 2–8 and no secret in chall
    if(r.id==='receipt'){ok=receipt(d);assert.ok(ok.length);wrong=[d.items.find(x=>x.value!==d.target).id];bad=[d.items[0].id,d.items[0].id];}
    assert.throws(()=>C.validateExtraAnswer(d,bad,ps[0]));assert.deepEqual(C.validateExtraAnswer(d,ok,ps[0]),ok);
    const ans=new Map([[ps[0].id,ok],[ps[1].id,wrong]]),result=C.resolveExtraChallenge(d,ans,ps);
+   if(r.id==='route'){assert.equal(result.meta.rows,d.rows);assert.equal(result.meta.cols,d.cols);}
    assert.equal(result.entries.length,n);assert.equal(result.entries[0].good,true);assert.ok(result.entries[0].points>0);assert.equal(result.entries[1].good,false);assert.equal(result.entries[1].points,0);if(n>2){assert.equal(result.entries[2].good,false);assert.equal(result.entries[2].points,0);}
  }
 });
