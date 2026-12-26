@@ -9,7 +9,7 @@ import soundfile as sf
 from huggingface_hub import snapshot_download
 from qwen_tts import Qwen3TTSModel
 p=argparse.ArgumentParser()
-p.add_argument('--only-rules',action='store_true');p.add_argument('--shard',type=int,required=True);p.add_argument('--shards',type=int,default=4);p.add_argument('--out',required=True)
+p.add_argument('--only-adaptive',action='store_true');p.add_argument('--only-rules',action='store_true');p.add_argument('--shard',type=int,required=True);p.add_argument('--shards',type=int,default=4);p.add_argument('--out',required=True)
 a=p.parse_args()
 assert 0<=a.shard<a.shards
 root=Path(__file__).resolve().parents[1]
@@ -26,7 +26,7 @@ model=Qwen3TTSModel.from_pretrained(folder,device_map='cpu',dtype=torch.float32,
 prompt=model.create_voice_clone_prompt(ref_audio=str(refwav),ref_text=meta['text'],x_vector_only_mode=False)
 refwav.unlink()
 source=json.loads((root/'narration/story-lines.json').read_text())['lines']
-lines=[l for l in source if l.get('role','concierge')!='radio' and (not a.only_rules or l['id'].startswith('rule-'))]
+lines=[l for l in source if l.get('role','concierge')!='radio' and (not a.only_rules or l['id'].startswith('rule-')) and (not a.only_adaptive or l['id'].startswith('rule-final-') or l['id']=='rule-prologue-adaptive')]
 results=[]
 # Short reflections rather than audible repeated words. No pitch shifting.
 filter_chain='highpass=f=65,equalizer=f=160:t=q:w=1:g=1.1,equalizer=f=280:t=q:w=1:g=-1,equalizer=f=2450:t=q:w=1:g=1.1,acompressor=threshold=-21dB:ratio=1.7:attack=15:release=100,aecho=0.96:0.94:23|51|87:0.07|0.045|0.025,loudnorm=I=-17:TP=-1.5:LRA=9'
