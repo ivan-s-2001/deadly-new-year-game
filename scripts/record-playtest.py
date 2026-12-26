@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if p in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
                     if p=='challengeIntro':seen.append(s['challenge']['room']['id'])
                     linger_voice(turn,3.8 if p.endswith('Result') else 2.6)
-                    post('next',ht);continue
+                    pause(max(0,(s.get('advanceAfter') or 0)-state()['serverNow'])/1000+.2,tokens);post('next',ht);continue
                 if p=='preview':
                     preview_seen=s['challenge']['preview']
                     while state()['phase']=='preview':pause(.25,tokens)
@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         now=state(t)
                         if now['phase']!=p:break
                         if p=='bluffVote':val=next(x['id'] for x in c['choices'] if x['id']!=now['challenge'].get('own'))
-                        elif rid=='memory':val=next(x for x in c['choices'] if (x not in preview_seen)==(i==0))
+                        elif rid=='memory':val=next(x for x in c['choices'] if (x in preview_seen)==(i==0))
                         elif rid=='boxes':val=(max if i==0 else min)(c['choices'],key=lambda x:x['value'])['id']
                         elif rid=='risk':val=1 if i==0 else 3
                         elif rid=='unique':val=c['choices'][i%len(c['choices'])]

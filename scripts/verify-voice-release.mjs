@@ -9,10 +9,11 @@ async function check(path,expected,story=false){
  const root=new URL('../public/art/'+path+'/',import.meta.url),m=JSON.parse(await readFile(new URL('manifest.json',root)));
  assert.equal(m.clips.length,expected.size,path+' clips count');
  const seen=new Set(m.clips.map(c=>c.id));assert.deepEqual(seen,expected,path+' id coverage');
- for(const c of m.clips){assert.equal(c.file,c.id+'.ogg');assert.ok(c.seconds>0.3&&c.seconds<30,c.id);const bytes=await readFile(new URL(c.file,root));assert.equal(bytes.subarray(0,4).toString('ascii'),'OggS');assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256,c.id);if(story)assert.ok(c.speaker==='ru_ekaterina'||c.speaker==='original-qwen-concierge',c.id+' wrong voice');else assert.equal(c.speaker,'original-qwen-concierge');}
+ for(const c of m.clips){assert.equal(c.file,c.id+'.ogg');assert.ok(c.seconds>0.3&&c.seconds<30,c.id);const bytes=await readFile(new URL(c.file,root));assert.equal(bytes.subarray(0,4).toString('ascii'),'OggS');assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256,c.id);if(story){assert.equal(c.speaker,'original-qwen-concierge',c.id+' wrong voice');assert.equal(c.text_sha256,createHash('sha256').update(LINES[c.id]).digest('hex'),c.id+' stale dialogue');}else assert.equal(c.speaker,'original-qwen-concierge');}
  console.log(path,seen.size,'verified');
 }
-const expected=new Set(plan.lines.map(c=>c.id));
+const roomPlan=JSON.parse(await readFile(new URL('../narration/room-voice-plan.json',import.meta.url)));
+const expected=new Set([...plan.lines,...roomPlan.lines].map(c=>c.id));
 for(const q of [...quizBank,...finals])assert.ok(expected.has(voiceId(q.text)),'No recorded question: '+q.text);
 await check('voice',new Set(Object.keys(LINES)),true);
 await check('question-voice',expected);

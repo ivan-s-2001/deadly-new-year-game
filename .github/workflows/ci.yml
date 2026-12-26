@@ -1,6 +1,7 @@
 name: Проверка и Windows-сборка
 on:
   push:
+    branches-ignore: [qwen-*, director-layout]
   workflow_dispatch:
     inputs:
       publish_release:
@@ -52,7 +53,7 @@ jobs:
             dist/SHA256SUMS.txt
   playtest:
     runs-on: ubuntu-latest
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/adaptive-party') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/adaptive-party' || github.ref == 'refs/heads/director-v2')) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
