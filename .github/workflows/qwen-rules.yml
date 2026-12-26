@@ -1,0 +1,33 @@
+name: Правила комнат: озвучка ведущего
+on:
+  push:
+    branches: [qwen-rules]
+    paths: [scripts/synthesize-qwen-narrator.py, narration/story-lines.json, .github/workflows/qwen-rules.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install scipy numpy huggingface_hub librosa soundfile qwen-tts
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg sox
+      - run: python scripts/synthesize-qwen-narrator.py --only-rules --shard ${{ matrix.shard }} --shards 4 --out output/qwen-rules-${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-rules-${{ matrix.shard }}
+          path: output/qwen-rules-${{ matrix.shard }}/
