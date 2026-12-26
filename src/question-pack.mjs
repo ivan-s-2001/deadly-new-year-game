@@ -6,6 +6,7 @@ const fail=message=>Object.assign(new Error(message),{status:400});
 const clean=(value,max,name,min=1)=>{if(typeof value!=='string')throw fail(name+': требуется текст.');const s=value.trim();if(s.length<min||s.length>max||/[\u0000-\u001f]/u.test(s))throw fail(name+': от '+min+' до '+max+' символов.');return s;};
 export const nameVoiceId=name=>'n-'+createHash('sha256').update(String(name).trim().normalize('NFC').toLowerCase().replace(/ё/g,'е')).digest('hex').slice(0,20);
 export const voiceId=text=>'q-'+createHash('sha256').update(text.trim().normalize('NFC')).digest('hex').slice(0,20);
+export const fullVoiceId=(text,options)=>voiceId(JSON.stringify([String(text).trim(),...options.map(x=>String(x).trim())]));
 function normalizeQuestion(q,final=false){
  const text=clean(q?.text,260,'Вопрос');
  if(!Array.isArray(q.options)||q.options.length<2||q.options.length>6)throw fail('У вопроса должно быть 2–6 вариантов.');
@@ -37,7 +38,7 @@ export async function loadQuestionVoices(publicDir,privateDir){
  }catch{}
  try{
   const dir=path.join(privateDir,'question-voice');
-  for(const f of await fs.readdir(dir)){const match=/^([qn]-[a-f0-9]{20})\.(ogg|mp3)$/.exec(f);if(!match)continue;const file=path.join(dir,f),stat=await fs.lstat(file);if(stat.isFile()&&stat.size>10&&stat.size<=6*1024*1024){let seconds=0;try{const m=JSON.parse(await fs.readFile(file+'.json','utf8'));seconds=Number.isFinite(m.seconds)?Math.max(0,Math.min(18,m.seconds)):0;}catch{}index.set(match[1],{file,url:'/question-voice/'+f,seconds});}}
+  for(const f of await fs.readdir(dir)){const match=/^([qn]-[a-f0-9]{20})\.(ogg|mp3)$/.exec(f);if(!match)continue;const file=path.join(dir,f),stat=await fs.lstat(file);if(stat.isFile()&&stat.size>10&&stat.size<=6*1024*1024){let seconds=0;try{const m=JSON.parse(await fs.readFile(file+'.json','utf8'));seconds=Number.isFinite(m.seconds)?Math.max(0,Math.min(60,m.seconds)):0;}catch{}index.set(match[1],{file,url:'/question-voice/'+f,seconds});}}
  }catch{}
  return index;
 }
@@ -49,6 +50,6 @@ export async function saveQuestionVoice(dir,id,ext,encoded,duration=0){
  if(!(ext==='ogg'?ogg:mp3))throw fail('Формат файла не соответствует расширению.');
  const folder=path.join(dir,'question-voice');await fs.mkdir(folder,{recursive:true});
  const file=path.join(folder,id+'.'+ext);await fs.writeFile(file,data,{mode:0o600});
- const seconds=Number.isFinite(duration)?Math.max(0,Math.min(18,duration)):0;await fs.writeFile(file+'.json',JSON.stringify({seconds}),{mode:0o600});
+ const seconds=Number.isFinite(duration)?Math.max(0,Math.min(60,duration)):0;await fs.writeFile(file+'.json',JSON.stringify({seconds}),{mode:0o600});
  return {file,url:'/question-voice/'+id+'.'+ext,seconds};
 }

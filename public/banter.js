@@ -35,9 +35,9 @@ export function resultBanter(s){
 }
 export function midRoundBanter(prev,s){
  if(!prev||prev.turn!==s.turn||s.phase!=='question'||typeof s.deadline!=='number'||typeof s.serverNow!=='number')return null;
- const elapsed=s.serverNow-s.phaseStarted,remaining=s.deadline-s.serverNow;
+ const elapsed=s.serverNow-Math.max(s.phaseStarted,s.readUntil??0),remaining=s.deadline-s.serverNow;
  if(remaining<9000||s.answered>=s.required)return null;
- if(prev.answered===0&&s.answered===1&&elapsed<6500&&(s.round??0)%3===1)return pick('first',s);
+ if(prev.answered===0&&s.answered===1&&elapsed>=0&&elapsed<6500&&(s.round??0)%3===1)return pick('first',s);
  if(s.answered===0&&elapsed>=14500&&elapsed<=17500)return pick('waiting',s);
  return null;
 }

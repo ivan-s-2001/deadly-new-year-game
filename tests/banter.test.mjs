@@ -21,3 +21,8 @@ test('живой комментарий только в подходящий м�
  assert.match(midRoundBanter({...s,answered:0},{...s,answered:0,serverNow:15000}),/wait/);
  assert.equal(midRoundBanter({...s,answered:0},{...s,answered:0,serverNow:28000}),null);
 });
+test('на озвученном вопросе реакция на первый ответ отсчитывается после чтения',()=>{
+ const state={phase:'question',turn:5,round:1,phaseStarted:0,readUntil:10000,deadline:45000,serverNow:12000,answered:1,required:5};
+ assert.match(midRoundBanter({...state,answered:0},state),/first/);
+ assert.equal(midRoundBanter({...state,answered:0},{...state,serverNow:5000}),null);
+});

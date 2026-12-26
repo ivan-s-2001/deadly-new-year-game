@@ -32,6 +32,8 @@
       "desktop/**/*",
       "src/**/*",
       "public/**/*",
+      "narration/qwen-reference.mp3",
+      "narration/qwen-reference.json",
       "package.json"
     ],
     "win": {
