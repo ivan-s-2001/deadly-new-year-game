@@ -12,3 +12,9 @@ test('голос звучит один раз на фазу, две реплик
  a.update(s,{...s,turn:2,phase:'challengeIntro',challenge:{room:{id:'memory'}}});let voice=a.currentVoice;assert.ok(voice);
  a.update({...s,turn:2},{...s,turn:3,phase:'challenge'});assert.equal(voice.paused,true);assert.equal(a.voiceSpeaking,false);
 });
+test('один комментарий за ход; смена фазы отменяет ожидание, результат реагирует на ответы',()=>{
+ const clips=[];const a=new StageAudio({makeAudio:src=>({src,volume:0,play(){clips.push(src);return Promise.resolve()},pause(){}}),now:()=>0,frame:()=>{}});
+ a.voiceOn=true;const s={phase:'question',turn:10,round:1,phaseStarted:0,serverNow:3500,deadline:35000,answered:0,required:5,players:[]};
+ a.update(null,s);a.update(s,{...s,answered:1});assert.match(a.currentVoice.src,/banter-first/);a.currentVoice.onended();a.update({...s,answered:1},{...s,answered:0,serverNow:15000});assert.equal(clips.filter(s=>s.includes('banter')).length,1);
+ a.update(s,{...s,turn:11,phase:'questionResult',result:{entries:[{good:false,answer:'Нет'},{good:false,answer:'Да'}]}});assert.match(a.currentVoice.src,/banter-allwrong/);
+});
