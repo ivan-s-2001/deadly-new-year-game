@@ -25,3 +25,8 @@ jobs:
         with:
           name: voice-auditions
           path: output/voice-audition/
+      - run: python scripts/synthesize-narration.py --manifest narration/story-lines.json --out output/story-voices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-voices
+          path: output/story-voices/
