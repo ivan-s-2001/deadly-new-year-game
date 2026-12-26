@@ -13,10 +13,11 @@ async function check(path,expected,story=false){
  console.log(path,seen.size,'verified');
 }
 const roomPlan=JSON.parse(await readFile(new URL('../narration/room-voice-plan.json',import.meta.url)));
-const roomExpected=new Map(roomPlan.lines.map(c=>[c.id,c.text]));
+const more=JSON.parse(await readFile(new URL('../narration/new-room-voice-plan.json',import.meta.url)));
+const roomExpected=new Map([...roomPlan.lines,...more.lines].map(c=>[c.id,c.text]));
 const prompts=[...orders.map(x=>x.prompt),...words.map(x=>x.clue),...bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...logic.map(x=>x.text),...sequences.map(x=>x.text),...estimates.map(x=>x.prompt)];
 for(const text of prompts)assert.equal(roomExpected.get(voiceId(text)),text,'Stale room prompt: '+text);
-const expected=new Set([...plan.lines,...roomPlan.lines].map(c=>c.id));
+const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines].map(c=>c.id));
 for(const q of [...quizBank,...finals])assert.ok(expected.has(voiceId(q.text)),'No recorded question: '+q.text);
 await check('voice',new Set(Object.keys(LINES)),true);
 await check('question-voice',expected);

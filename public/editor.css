@@ -17,3 +17,26 @@ body.editor-page::before,body.editor-page::after{display:none}
 .tts-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.tts-actions button{min-height:44px}.nickname-editor small{display:block;overflow-wrap:anywhere;line-height:1.4;margin-top:8px}.nickname-editor p{font-size:.85rem;line-height:1.45;margin:8px 0 12px}.audio-editor #preview-voice:disabled{opacity:.5}
 
 .editor-sidebar{overflow-y:auto}.editor-sidebar #question-list{flex:1 1 160px;min-height:100px}.editor-detail>div{flex-shrink:0}.nickname-editor{flex-shrink:0}.editor-sidebar .editor-import{flex-shrink:0}.tts-actions button{white-space:normal}
+.editor-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.question-controls,.room-controls{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1 1 200px}
+.question-controls[hidden],.room-controls[hidden]{display:none}
+.room-summary{display:grid;gap:6px;line-height:1.45}
+.room-summary small,.room-meta,.room-explainer{color:#c3d5ca;font-size:13px;line-height:1.55}
+.room-actions{display:flex;gap:5px;flex-wrap:wrap}
+.room-actions button{min-height:40px;font-size:12px}
+#room-list{overflow-y:auto;min-height:130px;flex:1}
+.room-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid #ffffff0e}
+.room-row>input{accent-color:#d39b55;width:23px;height:23px;margin:6px 3px;flex:none;cursor:pointer}
+.room-row button{border:0;flex:1;background:none;color:#f2e7d4;text-align:left;min-height:46px;padding:8px;line-height:1.3;border-radius:6px}
+.room-row button.selected{background:#435744}
+.room-row button small{display:block;color:#a6bcaa;margin-top:3px;font-size:11px}
+.room-view{display:flex;flex-direction:column;gap:14px}
+.room-view p{line-height:1.5}
+.room-view-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.room-variants{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.room-variants li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid #ffffff1a;overflow-wrap:anywhere;line-height:1.45}
+.room-variants li span{color:#d39b55;font-weight:700;font-size:13px}
+.room-variants li small{display:block;color:#aebfb2;margin-top:4px;font-size:13px}
+.room-view label{margin:0;display:flex;align-items:center;gap:9px;min-height:44px}
+.room-view label input{accent-color:#d39b55;width:23px;height:23px}
+@media(max-width:850px){.editor-sidebar:has(.room-controls:not([hidden])){height:auto;max-height:680px}.room-controls{min-height:240px}#room-list{max-height:340px}}

@@ -901,6 +901,87 @@
       "seconds": 1.657,
       "sha256": "2444aadebf7198de953df00061253e1eda873d472e2917aa43f7b24e76e34fc8",
       "text_sha256": "e5ea6f98c16a1ceda0f953a53b36696c874eb1fcdc61f040de8a9ec77fbd66bb"
+    },
+    {
+      "id": "room-dial",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "room-dial.ogg",
+      "seconds": 9.9,
+      "sha256": "b5065af4e57692f55b97c6c7b1d9e69b35d0c0e64f69baeb6daedb56a0b2c082",
+      "text_sha256": "e479cd7feb1083216ff2c9d67ef5bc8accd4ff5f3bde14844d8523ca96220f80"
+    },
+    {
+      "id": "rule-dial",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "rule-dial.ogg",
+      "seconds": 8.1,
+      "sha256": "74faaf61bb01a59669d994c43077ca8d26522b3ee6ab283d9ba040359f1e694f",
+      "text_sha256": "2ee2bc0b27472b673f494e0ff0dad0081c1e3b9b89c63c93aa75ab671819e6fb"
+    },
+    {
+      "id": "clue-dial",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "clue-dial.ogg",
+      "seconds": 6.9,
+      "sha256": "4c95ad09b2ac3e3533f82d5be5cf5798adf815c58949277018fedd675d8f780d",
+      "text_sha256": "64c5d0a40d5c18f39bcd018d859e51fe5b4dba5fef244552a13783b17369cf45"
+    },
+    {
+      "id": "room-route",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "room-route.ogg",
+      "seconds": 6.7,
+      "sha256": "56ce84e123e95342f7ec740e22423112687d471bdc55421adbd396b3a58f77c1",
+      "text_sha256": "d9e545ffa4d393a6676382fd8a5f18b8da06f69ad137be6ec030b680558ca1a4"
+    },
+    {
+      "id": "rule-route",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "rule-route.ogg",
+      "seconds": 8.4,
+      "sha256": "fc14244f0578fd0a0a82ffbeccce52fd6d05f6bf896275ef00f319a22e333bde",
+      "text_sha256": "bb6b64b500856abd4ef40b2fb08b2a13e59ff0508d11a398596f515c6b2bc229"
+    },
+    {
+      "id": "clue-route",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "clue-route.ogg",
+      "seconds": 5.8,
+      "sha256": "95ecda1d7d26fd76d0c30c0e82f20bf9b93dc091dfc3db8f6aaa97c36098df01",
+      "text_sha256": "5315f3abf3463172f73fc8792870fd351576c1fa0df35def827a999efa086fda"
+    },
+    {
+      "id": "room-receipt",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "room-receipt.ogg",
+      "seconds": 9.1,
+      "sha256": "2ea798977086f4c276edee4494c87f32254eca69501c95240bd651e3ddbca9b2",
+      "text_sha256": "c75fe3f412c8dccdddca4b1bf149913795bff48c60a2529708f8482f60f6941d"
+    },
+    {
+      "id": "rule-receipt",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "rule-receipt.ogg",
+      "seconds": 7.9,
+      "sha256": "63a1ec273fb53e3c96e572b654c4ce575b6d290a857a3126d0fb5bacd04290f9",
+      "text_sha256": "88a5c27054fe08b1fc854a5165cff39894177f67cac87244d1e577bb0d407759"
+    },
+    {
+      "id": "clue-receipt",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "file": "clue-receipt.ogg",
+      "seconds": 5.5,
+      "sha256": "625d02c298065d11be9fce3c934d431c5f714f3d16d607eeb3c66a34c26042bf",
+      "text_sha256": "be939940c582d0e2d004173d25f6073eb0935f423823c7f4e57b8a2750b23567"
     }
   ],
   "skipped": []

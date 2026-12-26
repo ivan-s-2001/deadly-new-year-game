@@ -17,8 +17,8 @@ function toFinal({g,guests,host,wait},quiz){
  assert.equal(g.phase,'finalIntro');return rounds;
 }
 test('адаптивная партия по умолчанию: комнаты не повторяются, в интерфейсе нет заданного числа',()=>{
- const {g,host}=setup();assert.equal(g.config.automatic,true);assert.equal(new Set(adaptivePlan(rooms,x=>x).map(r=>r.id)).size,12);
- const s=g.publicState();assert.equal(s.roomPlan.length,1);assert.equal(storyFor(s).follow,'rule-prologue-adaptive');assert.doesNotMatch(tvScene(s),/Комната 1 из 12/);assert.doesNotMatch(phoneScene(g.publicState(host)),/Комната 1 из 12/);
+ const {g,host}=setup();assert.equal(g.config.automatic,true);assert.equal(new Set(adaptivePlan(rooms,x=>x).map(r=>r.id)).size,15);
+ const s=g.publicState();assert.equal(s.roomPlan.length,1);assert.equal(storyFor(s).follow,'rule-prologue-adaptive');assert.doesNotMatch(tvScene(s),/Комната 1 из 15/);assert.doesNotMatch(phoneScene(g.publicState(host)),/Комната 1 из 15/);
 });
 test('один сохранил тепло: после третьей комнаты финал, замёрзший может догнать и выиграть',()=>{
  const f=setup(5),{g,host,guests,wait}=f;const rounds=toFinal(f,i=>i===0);assert.equal(rounds.length,3);assert.equal(g.finalReason,'one');assert.equal(g.roomPlan.length,3);assert.equal(g.players[0].sparks,3);assert.equal(g.players[0].race,3);assert.ok(g.players.slice(1).every(p=>p.sparks===0));const ghost=g.players.slice(1).sort((a,b)=>b.race-a.race)[0];const token=guests.find(x=>x.playerId===ghost.id).token;g.next(host);
@@ -31,9 +31,9 @@ test('один сохранил тепло: после третьей комна
 test('все замёрзли одновременно — финал начинается, никто не исключён',()=>{
  const f=setup(8),{g}=f;assert.equal(toFinal(f,()=>false).length,3);assert.equal(g.finalReason,'none');assert.ok(g.players.every(p=>p.sparks===0));assert.equal(g.publicState().alive,0);assert.equal(storyFor(g.publicState()).id,'rule-final-none');
 });
-test('все удерживают тепло: проходят 12 разных комнат и получают финал без бесконечной партии',()=>{
- const f=setup(3),{g}=f;const rounds=toFinal(f,()=>true);assert.equal(rounds.length,12);assert.equal(new Set(rounds).size,12);assert.equal(g.finalReason,'limit');assert.ok(g.players.every(p=>p.sparks===3));
+test('все удерживают тепло: проходят 15 разных комнат и получают финал без бесконечной партии',()=>{
+ const f=setup(3),{g}=f;const rounds=toFinal(f,()=>true);assert.equal(rounds.length,15);assert.equal(new Set(rounds).size,15);assert.equal(g.finalReason,'limit');assert.ok(g.players.every(p=>p.sparks===3));
 });
 test('явная тестовая длина сохраняет старый режим и настройка доступна только хосту',()=>{
- const g=new Game();const a=g.join({name:'А'}),b=g.join({name:'Б'});assert.match(hostControls(g.publicState(a.token)),/Обычная · до выжившего/);assert.throws(()=>g.setConfig(b.token,{rounds:4}));g.setConfig(a.token,{rounds:4});assert.equal(g.config.automatic,false);g.setConfig(a.token,{automatic:true});assert.equal(g.config.rounds,12);assert.equal(g.config.automatic,true);
+ const g=new Game();const a=g.join({name:'А'}),b=g.join({name:'Б'});assert.match(hostControls(g.publicState(a.token)),/Обычная · до выжившего/);assert.throws(()=>g.setConfig(b.token,{rounds:4}));g.setConfig(a.token,{rounds:4});assert.equal(g.config.automatic,false);g.setConfig(a.token,{automatic:true});assert.equal(g.config.rounds,15);assert.equal(g.config.automatic,true);
 });

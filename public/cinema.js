@@ -9,10 +9,10 @@ export function worldMood(scene,phase){
  return 'quiet';
 }
 export function revealDelay(phase,room){
- if(phase==='challengeResult')return ({boxes:1300,risk:850,memory:500,order:650,word:600,logic:800,signal:600,auction:650,unique:800,estimate:700,sequence:650,bluff:650}[room]??450);
+ if(phase==='challengeResult')return ({boxes:1300,risk:850,memory:500,order:650,word:600,logic:800,signal:600,auction:650,unique:800,estimate:700,sequence:650,bluff:650,dial:850,route:950,receipt:1100}[room]??450);
  return phase==='questionResult'||phase==='finalResult'?330:phase==='complete'?600:0;
 }
-export function clueCount(s){const n=Math.max(0,Number(s.total)||0);if(!n||s.phase==='lobby')return 0;if(s.phase?.startsWith('final')||s.phase?.startsWith('tie')||s.phase==='complete')return n;return Math.min(n,Math.max(0,(Number(s.round)||1)-1+(s.phase==='challengeResult'?1:0)));}
+export function clueCount(s){if(Number.isInteger(s.evidenceCount))return s.phase==='lobby'?0:s.evidenceCount;const n=Math.max(0,Number(s.total)||0);if(!n||s.phase==='lobby')return 0;if(s.phase?.startsWith('final')||s.phase?.startsWith('tie')||s.phase==='complete')return n;return Math.min(n,Math.max(0,(Number(s.round)||1)-1+(s.phase==='challengeResult'?1:0)));}
 export class Cinema{
  constructor({makeLayer,load,apply,reduce=()=>false}={}){this.makeLayer=makeLayer;this.load=load;this.apply=apply;this.reduce=reduce;this.generation=0;this.scene='';this.active=0;this.layers=null;}
  async show(scene,phase){
