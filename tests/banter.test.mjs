@@ -4,10 +4,11 @@ import {resultBanter,midRoundBanter,BANTER_IDS,banterLine} from '../public/bante
 const q=(entries,extra={})=>({phase:'questionResult',turn:5,round:2,players:[],result:{entries,...extra}});
 const p=(good,answer='Да',more={})=>({good,answer,...more});
 test('короткие реплики привязаны к реальному исходу и не повторяют друг друга',()=>{
- assert.match(resultBanter(q([p(true),p(true)])),/allright/);
+ assert.equal(resultBanter(q([p(true),p(true)])),'banter-all-safe');
  assert.match(resultBanter(q([p(false),p(false)])),/allwrong/);
  assert.match(resultBanter(q([p(false,null),p(false,null)])),/timeout/);
- assert.match(resultBanter(q([p(true),p(false)])),/mixed/);
+ assert.equal(resultBanter(q([p(true),p(false)])),'banter-only-right');
+ assert.equal(resultBanter(q([p(true),p(true),p(false)])),'banter-only-wrong');
  assert.match(resultBanter({...q([p(false,'Да',{sparkDelta:-1,sparks:0})]),phase:'challengeResult'}),/freeze/);
  assert.match(resultBanter({...q([p(false)],{meta:{room:'risk',safe:false}}),phase:'challengeResult'}),/risk/);
  assert.equal(new Set(BANTER_IDS).size,BANTER_IDS.length);

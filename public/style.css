@@ -114,3 +114,31 @@ body.cinema-world::before{display:none}
 .tv .room-play[data-room="logic"].long-prompt .paper-answers .tv-option{min-height:clamp(35px,5.75vh,64px);padding-block:clamp(5px,.9vh,10px);font-size:clamp(16px,min(2vw,3.55vh),34px)}
 .tv .room-play[data-room="logic"].long-prompt .paper-answers{gap:clamp(4px,.75vh,10px)}
 @media(max-height:650px){.tv .room-play.long-prompt .q-header h2{font-size:clamp(20px,min(2.75vw,4vh),32px)}.tv .room-play[data-room="logic"].long-prompt .logic-board{grid-template-columns:minmax(0,.27fr) minmax(0,.73fr)}.tv .room-play[data-room="logic"].long-prompt .logic-props{height:clamp(58px,19vh,120px)}.tv .room-play[data-room="logic"].long-prompt .paper-answers .tv-option{min-height:30px;padding-block:4px}}
+
+/* Six ornaments occupy one authored tree; the second scene uses the same
+   remaining props without placing the answer among them. */
+.tree-ornament:nth-of-type(1){--x:50%;--y:12%}
+.tree-ornament:nth-of-type(2){--x:34%;--y:33%}
+.tree-ornament:nth-of-type(3){--x:65%;--y:33%}
+.tree-ornament:nth-of-type(4){--x:25%;--y:62%}
+.tree-ornament:nth-of-type(5){--x:50%;--y:65%}
+.tree-ornament:nth-of-type(6){--x:75%;--y:62%}
+.tree-ornament .ornament-sprite{height:clamp(34px,6.6vh,74px)}
+.tree-ornament span{font-size:clamp(10px,1vw,19px)}
+.room-play[data-room="memory"] .ornament-board{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,16px)}
+.room-play[data-room="memory"] .ornament-choice .ornament-sprite{height:clamp(45px,14vh,150px)}
+.room-play[data-room="memory"] .ornament-choice span{font-size:clamp(10px,1.3vw,20px)}
+.tree-ornament[data-slot="0"]{--x:50%;--y:12%}
+.tree-ornament[data-slot="1"]{--x:34%;--y:33%}
+.tree-ornament[data-slot="2"]{--x:65%;--y:33%}
+.tree-ornament[data-slot="3"]{--x:25%;--y:62%}
+.tree-ornament[data-slot="4"]{--x:50%;--y:65%}
+.tree-ornament[data-slot="5"]{--x:75%;--y:62%}
+.tv .result-stage .story-caption[data-speaking="voice"]:before{content:'КОНСЬЕРЖ · '}
+.tv .result-stage .advance-hint[data-speaking="voice"]{color:#e6c690;font-weight:700}
+.missing-tree{height:clamp(170px,35vh,360px)}
+/* Don't leak winners or answers while a room's prop is still opening. */
+@keyframes revealOutcome{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.result-stage .result-content>h2,.result-stage .result-copy,.result-stage .result-cards,.result-stage .story-caption{animation:revealOutcome .28s var(--outcome-delay,350ms) both}
+.tv[data-phase$="Result"] .guest .guest-result,.tv[data-phase$="Result"] .guest .guest-answer,.tv[data-phase$="Result"] .guest .guest-stamp,.tv[data-phase$="Result"] .guest .delta{animation:revealOutcome .2s var(--react-delay,350ms) both}
+@media (prefers-reduced-motion:reduce){.result-stage .result-content>h2,.result-stage .result-copy,.result-stage .result-cards,.result-stage .story-caption,.tv[data-phase$="Result"] .guest .guest-result,.tv[data-phase$="Result"] .guest .guest-answer,.tv[data-phase$="Result"] .guest .guest-stamp,.tv[data-phase$="Result"] .guest .delta{animation:none}}

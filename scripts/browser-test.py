@@ -10,7 +10,7 @@ pack=pathlib.Path(pack_tmp.name)
 for i in range(9,14):
  for mood in ['calm','thinking','answered','happy','sad']:
   shutil.copyfile(root/'public/art'/f'avatar-{i-8:02}-{mood}.webp',pack/f'avatar-{i:02}-{mood}.webp')
-server=subprocess.Popen(['node','src/server.mjs'],cwd=root,env={**os.environ,'PORT':str(port),'DEADLY_AVATAR_DIR':str(pack)},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+server=subprocess.Popen(['node','src/server.mjs'],cwd=root,env={**os.environ,'PORT':str(port),'DEADLY_AVATAR_DIR':str(pack),'DEADLY_FAST_TEST':'1'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 base=f'http://127.0.0.1:{port}'
 def req(path,data=None):
  r=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'content-type':'application/json'});return json.load(urllib.request.urlopen(r,timeout=4))
@@ -113,7 +113,7 @@ try:
      elif rid=='estimate':value=c['min']+i
      else:raise AssertionError(rid)
      if state()['phase']==phase and not state(p)['me']['submitted']:post('answer',p,turn=s['turn'],value=value)
-    if phase=='bluffVote' and state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
+    if phase in ['bluffVote','challenge'] and state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
     continue
    raise AssertionError(phase)
   assert len(seen)==12 and len(set(seen))==12,seen
