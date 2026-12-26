@@ -104,3 +104,13 @@ body.cinema-world::before{display:none}
 .tv .guest[data-thaw="true"] .avatar{animation:puppet-thaw .85s ease-out var(--react-delay,0ms) both}
 @keyframes puppet-thaw{0%{filter:grayscale(.9) brightness(.8);transform:scale(.92)}55%{filter:saturate(1.12) drop-shadow(0 0 10px #e6a25f);transform:scale(1.04)}100%{filter:none;transform:none}}
 @media(prefers-reduced-motion:reduce){.tv .guest[data-freeze="true"] .avatar,.tv .guest[data-thaw="true"] .avatar{animation:none}}
+
+/* Long room prompts use a wider reading measure and smaller heading, leaving
+   guaranteed room for every answer and the player row even with eight guests. */
+.tv .room-play.long-prompt .stage-content{gap:clamp(7px,1.05vh,13px)}
+.tv .room-play.long-prompt .q-header h2{font-size:clamp(22px,min(2.65vw,4.2vh),48px);line-height:1.10;max-width:45ch}
+.tv .room-play[data-room="logic"].long-prompt .logic-board{gap:clamp(10px,2.4vw,42px)}
+.tv .room-play[data-room="logic"].long-prompt .logic-props{height:clamp(84px,24vh,270px)}
+.tv .room-play[data-room="logic"].long-prompt .paper-answers .tv-option{min-height:clamp(35px,5.75vh,64px);padding-block:clamp(5px,.9vh,10px);font-size:clamp(16px,min(2vw,3.55vh),34px)}
+.tv .room-play[data-room="logic"].long-prompt .paper-answers{gap:clamp(4px,.75vh,10px)}
+@media(max-height:650px){.tv .room-play.long-prompt .q-header h2{font-size:clamp(20px,min(2.75vw,4vh),32px)}.tv .room-play[data-room="logic"].long-prompt .logic-board{grid-template-columns:minmax(0,.27fr) minmax(0,.73fr)}.tv .room-play[data-room="logic"].long-prompt .logic-props{height:clamp(58px,19vh,120px)}.tv .room-play[data-room="logic"].long-prompt .paper-answers .tv-option{min-height:30px;padding-block:4px}}

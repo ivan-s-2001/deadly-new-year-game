@@ -119,7 +119,18 @@ try:
   assert len(seen)==12 and len(set(seen))==12,seen
   assert len(s['result']['entries'])==5 and len([p for p in s['result']['entries'] if p['rank']==1])==1
   tv.wait_for_selector('.winner-scene');tv.wait_for_function("() => document.querySelector('#cinema-world')?.dataset.mood==='release'");check(tv,'winner','15-winner.png');check(host,'phone winner','16-phone-winner.png')
-  post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png');browser.close()
+  post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png')
+  # Exhaust every authored logic prompt with the real TV renderer, including
+  # the longest prompt that a randomized session did not always select.
+  fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {logic,rooms} from './src/content.mjs';
+let cases=[];for(const item of logic){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);const q=g.shuffledQuestion(item);g.currentChallenge={room:rooms.find(r=>r.id==='logic'),data:{...q,prompt:item.text,choices:q.options}};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
+  current={'state':None};fixture=browser.new_page(viewport={'width':1920,'height':1080})
+  fixture.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(current['state'])))
+  for i,sample in enumerate(fixtures):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.room-play[data-room="logic"]')
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'logic variant {i+1} {width}x{height}',f'20-logic-worst-{width}x{height}.png' if i==0 else None)
+  fixture.close();browser.close()
   print('Browser: 12 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:
  server.terminate();server.wait(timeout=10);pack_tmp.cleanup()
