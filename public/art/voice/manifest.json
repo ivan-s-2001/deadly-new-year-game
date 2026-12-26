@@ -8,248 +8,531 @@
   "clips": [
     {
       "id": "prologue",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "prologue.ogg",
-      "seconds": 9.562,
-      "sha256": "e7306ef1b5e877b02f6efabd47b91f971b98c8300cace3f7a937f2da49c222a8"
+      "seconds": 8.8,
+      "sha256": "8003b71224bbc1605a71e641b6bd00b565eedcbf9e529d274010a49959df8896"
     },
     {
       "id": "prologue-rules",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "prologue-rules.ogg",
-      "seconds": 8.9,
-      "sha256": "f3b8d93e92c104f5e1db0402a65e4f2023eefebafb73a16a16a4a58f53b1b45d"
+      "seconds": 7.5,
+      "sha256": "3ca0382a0817a3e99f59df42c0916a0eec97e75e0f2723b3e414093e90af34e0"
     },
     {
       "id": "chapter-two",
       "speaker": "ru_ekaterina",
+      "profile": "radio",
       "file": "chapter-two.ogg",
-      "seconds": 8.162,
-      "sha256": "a30b2a5e9c78c02d502e0d6b303a111789a3624fb6aebbb8bf977b18ee45deb6"
+      "seconds": 8.2,
+      "sha256": "8aa4108e79394952b35518f674d45ad1185fdeff485a00690463ab60594045d0"
     },
     {
       "id": "chapter-three",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "chapter-three.ogg",
-      "seconds": 11.062,
-      "sha256": "3e2cfbb9ab9f25ece07a3dd7f3a787e26752f56267eb226a8202d2cf8e4e6491"
+      "seconds": 9.1,
+      "sha256": "367a88923150256612b658d9faee8fa3f7e216cbf9c55640b28b46faf94d6371"
     },
     {
       "id": "question-a",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "question-a.ogg",
-      "seconds": 3.888,
-      "sha256": "62ae36635c81058d6b3da156f7387002dd9b9f86f7050249a5ea99e0f6b72aaf"
+      "seconds": 3.016,
+      "sha256": "26d871b555045f41a388de316c681dac853ea84ababa5b691ae8b8a215531f49"
     },
     {
       "id": "question-b",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "question-b.ogg",
-      "seconds": 4.263,
-      "sha256": "e4ea8afdd512ee065f5c654deca8e5b3c1dfd98fa357bb2c68533b3b9c71746d"
+      "seconds": 3.641,
+      "sha256": "febaf75f37a0fd54f7ae4aa8d0fe63de8ffc7d856e2c59b7f54cff44f701ed13"
     },
     {
       "id": "question-c",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "question-c.ogg",
-      "seconds": 4.388,
-      "sha256": "259fc339a6b93243a0e8d0a8bdf5b0c4ec0fe140844132f3af7466882b538516"
+      "seconds": 4.0,
+      "sha256": "6d51a004ee8a009b6b263c1066b634c94d95d1dcd3e31b40ee49234be1da5702"
     },
     {
       "id": "room-memory",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-memory.ogg",
-      "seconds": 9.675,
-      "sha256": "a905ace530c60044abb02aad6564706bdfb528cb1b5d193f11903562b8b8cced"
+      "seconds": 8.0,
+      "sha256": "d3710b1d130d96f876669a14875b7e83f76e60fa7ac46836f75c09709bc8c36f"
     },
     {
       "id": "room-boxes",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-boxes.ogg",
-      "seconds": 8.637,
-      "sha256": "8e62728f1a817516ca19d582c7dc48302b1587b5464228a0fd12475e043a6239"
+      "seconds": 7.2,
+      "sha256": "62762480c2138613da627a71e17685a226d399befb24c0d006e2e27b6322c49c"
     },
     {
       "id": "room-order",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-order.ogg",
-      "seconds": 8.037,
-      "sha256": "85745f70f2d11fea74188e1a74224eaa9fc5a9a845c4229cae7eee478ecd46c2"
+      "seconds": 7.0,
+      "sha256": "421925a8ae433be224348d979f2efec464fc2c778881ac1d08336eeba3f230f0"
     },
     {
       "id": "room-word",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-word.ogg",
-      "seconds": 7.625,
-      "sha256": "17d4aa827aeb708dc9b6fdc3d45d0cf64d851be92049ad446d792e20326013eb"
+      "seconds": 6.3,
+      "sha256": "d48603046d5a9558a6984ed0cf2636406ff14f9fefcb523508ef9716d544d6aa"
     },
     {
       "id": "room-risk",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-risk.ogg",
-      "seconds": 10.125,
-      "sha256": "e106b7ccd5eb578a7e2106bf31adca541a0077601881589485260f908647daee"
+      "seconds": 8.5,
+      "sha256": "17408bc420c6f1a73ceea095413aaed9707c675f2efef0971c3f3fa26e17fc0e"
     },
     {
       "id": "room-bluff",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-bluff.ogg",
-      "seconds": 9.325,
-      "sha256": "6b608a42c3b6730c06943c1e3a80514d3fb595a2e0747a95c3723ef29daf260a"
+      "seconds": 7.6,
+      "sha256": "48bc8199607d9bf6ff884e0f92682a93344a778a6a408a070ec23c579c742ae3"
     },
     {
       "id": "room-signal",
       "speaker": "ru_ekaterina",
+      "profile": "radio",
       "file": "room-signal.ogg",
-      "seconds": 6.125,
-      "sha256": "441a722ebfb2a9e2fce82e482c5840e51c46eb7dfaa5fa865d829ac5073e8f50"
+      "seconds": 6.2,
+      "sha256": "638ca9638eb946920c2aaa76c30781af864e658c9d69623a134afcc818e62c4e"
     },
     {
       "id": "room-auction",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-auction.ogg",
-      "seconds": 8.75,
-      "sha256": "1a6df0ac092460dda1a156abbc266621423c151a4eb3f224912e170065b47c65"
+      "seconds": 7.0,
+      "sha256": "3bc44cc4e6e95d8a340429f2aae29e5b6e4a4919d100e49c786c41d0f253db82"
     },
     {
       "id": "room-logic",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-logic.ogg",
-      "seconds": 8.562,
-      "sha256": "d79b19a73e09c52960389b6502789f45e907ff8ebd97aff7b24f2e9019165b29"
+      "seconds": 7.0,
+      "sha256": "918818f4db0875e2927eb56122ce85dff18279801c2d98f1ff122dbbf1951a61"
     },
     {
       "id": "room-unique",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-unique.ogg",
-      "seconds": 7.737,
-      "sha256": "a39309697cd386caae60255ccde4d1923b81bda65be6e1ffe45447dcb74b3f16"
+      "seconds": 6.7,
+      "sha256": "e9efb842ece01bbbaa073e541264f7374e9815e3976798d63a258f9aee426d0c"
     },
     {
       "id": "room-estimate",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-estimate.ogg",
-      "seconds": 7.9,
-      "sha256": "76462ea9d75b3809075997906fea1b22abe69e8b78860a7fc8866a48e26d2767"
+      "seconds": 6.7,
+      "sha256": "16ca64317112effbc418699d753d0680ab989d2c505549dfbe632ec25ad84a01"
     },
     {
       "id": "room-sequence",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "room-sequence.ogg",
-      "seconds": 8.625,
-      "sha256": "936016f0cf85e23c1c1f16e3e924042bf417bf2f1160a707cce479575f5ad546"
+      "seconds": 7.0,
+      "sha256": "d1884b85300092528c88b22539b7e5e55af82b5b6335bff3fd2b089d1806d58d"
     },
     {
       "id": "clue-memory",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-memory.ogg",
-      "seconds": 8.275,
-      "sha256": "92d89b553945c3198e775a08ca41ed086572bf654ee9844555fc768d6dfc3a39"
+      "seconds": 7.1,
+      "sha256": "bb4f45a413b6d4759e5eb8aaffb504e089ae4e3502db26b62f5cfaec2d3631b2"
     },
     {
       "id": "clue-boxes",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-boxes.ogg",
-      "seconds": 5.0,
-      "sha256": "39dfffc8f1d99ffb1871dac8d87c1ab660ed63c4d052c412bab68a2e964ee686"
+      "seconds": 4.3,
+      "sha256": "6c8cc9d810b29300b9d49ea28d961895fbee37fb2d99511fcd160487e52a054c"
     },
     {
       "id": "clue-order",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-order.ogg",
-      "seconds": 7.862,
-      "sha256": "42ce5e5bf673bd52f4389c4039ff07112cd6977d8f3297ac63b335a465453fe0"
+      "seconds": 6.5,
+      "sha256": "4fc8073b6ed7934454b386998defd4c9144663e486d131969aa9565ef21e54e3"
     },
     {
       "id": "clue-word",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-word.ogg",
-      "seconds": 6.8,
-      "sha256": "2998efa4c9e70f20bc9ea4ae17411b5d4b2ef6ab33545b1e1dc755394e0e8ec2"
+      "seconds": 5.8,
+      "sha256": "cbe3970172a2bab3e4f740d2125300bb01e3c421b8693aa86d86c0ae06423b72"
     },
     {
       "id": "clue-risk",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-risk.ogg",
-      "seconds": 9.575,
-      "sha256": "5adc8869d26034236c38753ae96dd0f57521a10eb444b40d8fa1f3c10655a279"
+      "seconds": 7.8,
+      "sha256": "99be6539d847f4d16694b0d8c675b755f6a56ecfcf36a42ca47f5a34773053b5"
     },
     {
       "id": "clue-bluff",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-bluff.ogg",
-      "seconds": 9.225,
-      "sha256": "a3a58964934ae3a7e4430b86b94da664b8cb1ad63d6c772af9722d6e1eff7020"
+      "seconds": 7.3,
+      "sha256": "e7025f076e7fa24cafa18caef6d4e0ec22129ebe2404ebb4f87adf7b91834d17"
     },
     {
       "id": "clue-signal",
       "speaker": "ru_ekaterina",
+      "profile": "radio",
       "file": "clue-signal.ogg",
-      "seconds": 6.275,
-      "sha256": "64234861b63aa86f46b2a716ee41bef923724e801ce25089cf65f79e55c043df"
+      "seconds": 6.3,
+      "sha256": "301cdd99f33ce027f48e37f3e67a6824804ca1fac140c0cc49d9c0af9fb40f30"
     },
     {
       "id": "clue-auction",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-auction.ogg",
-      "seconds": 6.688,
-      "sha256": "4373372469cfa7cb4e49c7d1adba96f1fcdda5e4e4bb5706754e62c1aba707d6"
+      "seconds": 5.5,
+      "sha256": "7579def9fc7f6c5f9da42698ea4597d0cbdddd7da7b490f426f473039486b808"
     },
     {
       "id": "clue-logic",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-logic.ogg",
-      "seconds": 7.463,
-      "sha256": "22ab679f918c9191fe442145087574e110000721b4ab83e2065bb95b344d074d"
+      "seconds": 5.9,
+      "sha256": "fa1cf5d651a83971125b8bd9f3caf3ae75a5f11f350a3ab523b21dd29f8cec81"
     },
     {
       "id": "clue-unique",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-unique.ogg",
-      "seconds": 9.025,
-      "sha256": "f5c87a2f5f4278513a8c92750065e09080cf7de87a61c16e06e9d7c30f95812b"
+      "seconds": 6.9,
+      "sha256": "1f02d5f170f19d0d085e09557a0d620c1766962f82cc31afdc394ebd3b477d49"
     },
     {
       "id": "clue-estimate",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-estimate.ogg",
-      "seconds": 8.238,
-      "sha256": "1cf1f8c9a3664f3db838620310de0762497745d156688ed7266c05faa670f894"
+      "seconds": 6.5,
+      "sha256": "bd6f6ed8eb2c7da64f0b3a39ee0bd8ffd0fcbbe58e60bbebd6b729bc9fd506f1"
     },
     {
       "id": "clue-sequence",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "clue-sequence.ogg",
-      "seconds": 6.875,
-      "sha256": "bda24f74a940e5df0ffd7d94ae2cf55d07ddfeccd711c49e1763d210e30ace73"
+      "seconds": 5.7,
+      "sha256": "88074877707c45acd12ed27139241c8fdfdd4372b116191a11419e0b57e53a9d"
     },
     {
       "id": "freeze",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "freeze.ogg",
-      "seconds": 10.113,
-      "sha256": "2f3e0bcdb49b38eb847c2be4dea48671f586b61da7577adf50f0e90391c50ba3"
+      "seconds": 8.0,
+      "sha256": "e8a5939edbdd0515014279137ee4f6a1b6b0f89b1a6e923f2ab5fb614d414d56"
     },
     {
       "id": "final",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "final.ogg",
-      "seconds": 10.762,
-      "sha256": "30e95b41221a8e2b5d0245f71dde82fa4afaa5cfe52e5ef08e1fcafc59a276fc"
+      "seconds": 8.8,
+      "sha256": "0e1332640c736c5a4934fd9165802faab98803e0b6babf9504942a444718bf44"
     },
     {
       "id": "tie",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "tie.ogg",
-      "seconds": 6.475,
-      "sha256": "1a598e6319c7cafaa282a53d7415cfa400710c1acd9817b381cbc5921c496701"
+      "seconds": 5.8,
+      "sha256": "2c8dcc65e61497f1a10f2ed9e7429200c3c7c3302739d6ec8f52829781239195"
     },
     {
       "id": "winner",
-      "speaker": "ru_dmitriy",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
       "file": "winner.ogg",
-      "seconds": 11.963,
-      "sha256": "0f434e0bff06da9f880704aa23b702cf57b5639f2d90b014b290e8e1126d2279"
+      "seconds": 10.0,
+      "sha256": "8a46365bb5b57588ca6e485202daa2624a36e6827ef344c4f35bc04d5aa26413"
+    },
+    {
+      "id": "banter-allwrong-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allwrong-1.ogg",
+      "seconds": 3.365,
+      "sha256": "83916a5a356bd0a42b5ae7b0340e8d1fe674630c1cc2fab5b6e7e97ad5768042"
+    },
+    {
+      "id": "banter-allwrong-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allwrong-2.ogg",
+      "seconds": 2.679,
+      "sha256": "da3c182296cd1007d0da3d1432e4bc5e46948ce110a69813ff8543ad6c179511"
+    },
+    {
+      "id": "banter-allwrong-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allwrong-3.ogg",
+      "seconds": 2.897,
+      "sha256": "50fbb564e90127ccdf408cebffeacbf59889cf0978bd445f8a6586b94cd8a265"
+    },
+    {
+      "id": "banter-allright-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allright-1.ogg",
+      "seconds": 2.856,
+      "sha256": "84baea19281cb9598f00174f6a8f1e5197249d0f690f7a2c8db6256c35e3fbfc"
+    },
+    {
+      "id": "banter-allright-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allright-2.ogg",
+      "seconds": 2.367,
+      "sha256": "f4ae5350c0bb6502ffdccc9c3c5f35ad15f0df4d8ed0161e5b9caa465172544c"
+    },
+    {
+      "id": "banter-allright-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-allright-3.ogg",
+      "seconds": 3.417,
+      "sha256": "d89ca0b935c6f0e76c3299c647014e11455fa7c5d14dc187b60b62a5ffd3b5f6"
+    },
+    {
+      "id": "banter-mixed-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-mixed-1.ogg",
+      "seconds": 3.2,
+      "sha256": "1dd49c4000d34d9df8e24ac1537f74b0a0b7ba9413c020d58774993508594350"
+    },
+    {
+      "id": "banter-mixed-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-mixed-2.ogg",
+      "seconds": 2.69,
+      "sha256": "bcc0382aa292367beb2539595626ef29f07057726a5cf350a500d88d3b78a01b"
+    },
+    {
+      "id": "banter-mixed-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-mixed-3.ogg",
+      "seconds": 2.782,
+      "sha256": "b82021b309bfb5d02a699d7c39f244726bf18dcbb19f4fd1a8b191835102fc6b"
+    },
+    {
+      "id": "banter-timeout-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-timeout-1.ogg",
+      "seconds": 2.739,
+      "sha256": "046baad95e07766c2edb3d744d5483646fe75b024779765499b88b1ab2ebdae2"
+    },
+    {
+      "id": "banter-timeout-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-timeout-2.ogg",
+      "seconds": 3.22,
+      "sha256": "513c70320b9382384ce237cd90069e4ab54e5fb740abe30111cd017374aee1bd"
+    },
+    {
+      "id": "banter-freeze-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-freeze-1.ogg",
+      "seconds": 3.049,
+      "sha256": "36ce8f52087661927cba7ef96a83d5d952643378915d040e12972f2d95aaafeb"
+    },
+    {
+      "id": "banter-freeze-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-freeze-2.ogg",
+      "seconds": 2.844,
+      "sha256": "c4f5a7095e2d22471c8d3d2be2dddb95461365a3111d99e1b40ad733b075d8d1"
+    },
+    {
+      "id": "banter-freeze-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-freeze-3.ogg",
+      "seconds": 2.146,
+      "sha256": "c372cead808aadf7cc49fd8302bc363f3b87e96eb0b9bab1fa7cae2b016ddd8c"
+    },
+    {
+      "id": "banter-gift-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-gift-1.ogg",
+      "seconds": 3.115,
+      "sha256": "65cda921aa4d6285a796b9d6cf053493624befbceeb158f27c9bae06ca48019f"
+    },
+    {
+      "id": "banter-gift-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-gift-2.ogg",
+      "seconds": 2.752,
+      "sha256": "eb17a553efe29372b1aaa2cbd2cfc57f3a8fa636cc8605607ae31dbf8142409a"
+    },
+    {
+      "id": "banter-risk-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-risk-1.ogg",
+      "seconds": 3.187,
+      "sha256": "29695239ee2728bc7a11484064a9ab46d1b5b62b997b282209fc6abfc5b74321"
+    },
+    {
+      "id": "banter-risk-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-risk-2.ogg",
+      "seconds": 2.182,
+      "sha256": "ed15f520b623ccbfe3552bae2e0bd1e94470088a6304241cb3f1cb93151b0ab3"
+    },
+    {
+      "id": "banter-auction-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-auction-1.ogg",
+      "seconds": 3.174,
+      "sha256": "a69c407f779b7609cd643ec390414b2f8c653b5e6e106f786134e0b90f6a042c"
+    },
+    {
+      "id": "banter-auction-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-auction-2.ogg",
+      "seconds": 2.918,
+      "sha256": "9ddc46a198fd857cdea55e6266e763024e2a50547faf687e7cef6df5c3473a56"
+    },
+    {
+      "id": "banter-success-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-success-1.ogg",
+      "seconds": 1.562,
+      "sha256": "6f0fc26c79c451255be7e9eb6c738e78d7048cc449dd9c99bfad4dc99188b663"
+    },
+    {
+      "id": "banter-success-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-success-2.ogg",
+      "seconds": 4.5,
+      "sha256": "6f6b7fe9cb412da0c7670a9b19c5ee99e8c67ef4ee485dc1c6d2065a7cf2814e"
+    },
+    {
+      "id": "banter-success-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-success-3.ogg",
+      "seconds": 2.749,
+      "sha256": "cfa7565dc5589a91c0cc5ef1b42d797748a7c93f9cf272f742dc7bec9fc9dc9d"
+    },
+    {
+      "id": "banter-failure-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-failure-1.ogg",
+      "seconds": 2.683,
+      "sha256": "b3eb3862d1e060bdbf43ec2947a8520bc3baa8ddddbc5125366b3ece649fc77c"
+    },
+    {
+      "id": "banter-failure-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-failure-2.ogg",
+      "seconds": 2.926,
+      "sha256": "3d3700b7f6c079e17de384e679a17c4c42ea3b8b87e0a9a471aec20470aaa797"
+    },
+    {
+      "id": "banter-failure-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-failure-3.ogg",
+      "seconds": 2.437,
+      "sha256": "0e66f73adafa64b5b7c33ca4c2390501c973ca27ea5d0707a90de9a36c86dcc6"
+    },
+    {
+      "id": "banter-wait-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-wait-1.ogg",
+      "seconds": 2.091,
+      "sha256": "61843ef6bf54123c16bdf2acb8498726dc93967a05a24c4d9e6c1e95d91d9b23"
+    },
+    {
+      "id": "banter-wait-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-wait-2.ogg",
+      "seconds": 3.489,
+      "sha256": "9fa360663a3229475e6a16bf78c1ff2ad40a6e4a7e27e4b7a2b9c4f97c3e914e"
+    },
+    {
+      "id": "banter-wait-3",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-wait-3.ogg",
+      "seconds": 2.357,
+      "sha256": "ad0cf9655f99a036a435bd56ba026a96cf4ccc59e1dd72b11be7e13363a9ba84"
+    },
+    {
+      "id": "banter-first-1",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-first-1.ogg",
+      "seconds": 3.211,
+      "sha256": "e302bf0b657fb9525aada936004c12ad508fa6b80202818ccd6548393cff4d0e"
+    },
+    {
+      "id": "banter-first-2",
+      "speaker": "ru_bogdan",
+      "profile": "clean",
+      "file": "banter-first-2.ogg",
+      "seconds": 3.07,
+      "sha256": "4ba4b316cf367c88d7b175b62b8941a17d07a3e4f1819a7158164ecb8ef4cfa8"
     }
   ]
 }
