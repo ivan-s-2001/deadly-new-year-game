@@ -15,3 +15,7 @@ DeadlyNewYear-trailer.mp4
 
 # Local optional avatar pack. Never commit personal portraits.
 personal-avatars/
+questions.json
+question-voice/
+!public/art/question-voice/
+!public/art/question-voice/**

@@ -43,7 +43,7 @@ try:
  else:raise RuntimeError('server did not start')
  with sync_playwright() as pw:
   exe=None if pathlib.Path(pw.chromium.executable_path).exists() else (shutil.which('chromium') or shutil.which('chromium-browser'));browser=pw.chromium.launch(headless=True,executable_path=exe,args=['--no-sandbox'] if exe else [])
-  tv=browser.new_page(viewport={'width':1920,'height':1080});tv.goto(base+'/tv');tv.wait_for_selector('.lobby-stage')
+  tv=browser.new_page(viewport={'width':1920,'height':1080});tv.goto(base+'/tv');tv.wait_for_selector('.lobby-stage');tv.wait_for_selector('#cinema-world .world-layer.visible',state='attached');editor=browser.new_page(viewport={'width':1280,'height':800});editor.goto(base+'/editor');editor.wait_for_selector('.q-list-item');assert editor.locator('.q-list-item').count()>=12;editor.locator('#final-tab').click();assert editor.locator('.q-list-item').count()>=5;editor.screenshot(path=str(out/'00-editor.jpg'),type='jpeg',quality=90);editor.close()
   host=browser.new_page(viewport={'width':390,'height':844});host.goto(base+'/join');host.get_by_label('Ваше имя').fill('Игрок 1');assert host.locator('[data-choose]').count()==13;host.locator('[data-choose="9"]').click();host.get_by_role('button',name='Присоединиться').click();host.wait_for_selector('[data-act="start"]');ht=host.evaluate("() => localStorage.getItem('deadly-new-year-token')")
   phone=browser.new_page(viewport={'width':320,'height':640});phone.goto(base+'/join');phone.get_by_label('Ваше имя').fill('Игрок 2');phone.locator('[data-choose="10"]').click();phone.get_by_role('button',name='Присоединиться').click();phone.wait_for_selector('.joined');pt=phone.evaluate("() => localStorage.getItem('deadly-new-year-token')")
   tokens=[ht,pt]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(['Игрок 3','Игрок 4','Игрок 5'],11)]
@@ -79,7 +79,9 @@ try:
      if state(p)['me'].get('canTie'):post('answer',p,turn=s['turn'],value=min(s['tie']['max'],s['tie']['min']+i))
     continue
    if phase in ['question','finalQuestion']:
-    for p in tokens:post('answer',p,turn=s['turn'],value=s['question']['options'][0]['id'])
+    for p in tokens:
+     if state()['phase']==phase and not state(p)['me']['submitted']:post('answer',p,turn=s['turn'],value=s['question']['options'][0]['id'])
+    if state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
     continue
    if phase in ['challenge','bluffVote']:
     c=s['challenge'];rid=c['room']['id'];tv.wait_for_selector('[data-phase="'+phase+'"]');check(tv,phase,'12-'+rid+'-'+phase+'.png');phone.wait_for_timeout(400);check(phone,'phone-'+rid,'14-phone-'+rid+'-'+phase+'.png')
@@ -115,7 +117,7 @@ try:
    raise AssertionError(phase)
   assert len(seen)==12 and len(set(seen))==12,seen
   assert len(s['result']['entries'])==5 and len([p for p in s['result']['entries'] if p['rank']==1])==1
-  tv.wait_for_selector('.winner-scene');check(tv,'winner','15-winner.png');check(host,'phone winner','16-phone-winner.png')
+  tv.wait_for_selector('.winner-scene');tv.wait_for_function("() => document.querySelector('#cinema-world')?.dataset.mood==='release'");check(tv,'winner','15-winner.png');check(host,'phone winner','16-phone-winner.png')
   post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png');browser.close()
   print('Browser: 12 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:

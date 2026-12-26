@@ -42,3 +42,13 @@ export function midRoundBanter(prev,s){
  return null;
 }
 export function banterLine(id){return LINES[id]??''}
+
+// Use an individually recorded vocative only when an event actually identifies
+// exactly one guest. Unknown nicknames never trigger external TTS.
+export function addressedGuest(s,prev=null,event=null){
+ const players=s.players??[];if(s.phase==='complete')return players.find(p=>p.id===s.winner)??null;
+ if(event?.startsWith('banter-first')&&prev){const first=players.filter(p=>p.answered&&!prev.players?.some(x=>x.id===p.id&&x.answered));return first.length===1?first[0]:null;}
+ const entries=s.result?.entries??[];if(s.phase==='challengeResult'){const frozen=entries.filter(p=>p.sparkDelta<0&&p.sparks===0);if(frozen.length===1)return players.find(p=>p.id===frozen[0].id)??null;}
+ if(s.phase==='questionResult'||s.phase==='finalResult'){const good=entries.filter(p=>p.good);if(good.length===1)return players.find(p=>p.id===good[0].id)??null;}
+ return null;
+}

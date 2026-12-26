@@ -83,6 +83,8 @@ jobs:
         with:
           name: DeadlyNewYear-trailer
           path: release
+      - name: Проверка полноты утверждённой озвучки
+        run: node scripts/verify-voice-release.mjs
       - name: Не перезаписывать выпущенную версию
         run: |
           VERSION=$(node -p "require('./package.json').version")
