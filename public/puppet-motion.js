@@ -59,7 +59,7 @@ export function setPuppetMood(img,mood){
 }
 export function bindPuppets(doc=globalThis.document){
  if(!doc||reduce())return;
- for(const img of doc.querySelectorAll('.cast .guest img.avatar')){
+ for(const img of doc.querySelectorAll('.cast .guest img.avatar,.scene-actors .guest img.avatar')){
   const id=Number(img.dataset.avatar);
   if(id<1||id>8||bound.has(img))continue;
   const slot=doc.createElement('span');slot.className='puppet-slot';img.before(slot);slot.append(img);

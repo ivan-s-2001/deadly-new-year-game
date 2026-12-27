@@ -438,3 +438,34 @@ body.cinema-world::before{display:none}
 .intro-on-table[data-props="3"] .intro-object-1,.intro-on-table[data-props="3"] .intro-object-2{bottom:7%}
 .room-still-life[data-room="memory"] .intro-on-table .intro-object-0{bottom:11%;height:85%}
 .room-still-life[data-room="memory"] .intro-on-table .intro-object-1,.room-still-life[data-room="memory"] .intro-on-table .intro-object-2,.room-still-life[data-room="order"] .intro-on-table .intro-object-1,.room-still-life[data-room="order"] .intro-on-table .intro-object-2,.room-still-life[data-room="risk"] .intro-on-table .intro-object-1,.room-still-life[data-room="receipt"] .intro-on-table .intro-object-1,.room-still-life[data-room="estimate"] .intro-on-table .intro-object-1{bottom:8%}
+/* Two-prop foreground was 104% wide; keep both objects inside the shot. */
+.intro-visual[data-props="2"] .intro-object-1{width:53%;left:47%}
+.room-still-life[data-room="risk"] .intro-object-1,.room-still-life[data-room="receipt"] .intro-object-1,.room-still-life[data-room="estimate"] .intro-object-1{width:34%;left:64%}
+.tv .room-still-life .intro-copy>*{min-width:0;max-width:100%;overflow-wrap:break-word}
+/* Gift payoff is a physical ensemble shot, not a second scoreboard. The
+   people who touched each gift stand by that gift when the lid opens. */
+.tv:has(.gift-scene){grid-template-rows:auto minmax(0,1fr)}
+.tv .result-stage:has(.gift-scene) .result-content{max-width:min(100%,1500px);width:min(97%,1500px);gap:clamp(5px,1vh,14px)}
+.tv .gift-scene{width:min(100%,1450px);align-items:start;gap:clamp(10px,2.4vw,36px);padding-top:clamp(10px,2vh,20px);position:relative;isolation:isolate}
+.gift-scene .gift-result{align-content:start;grid-template-rows:max-content max-content max-content minmax(0,1fr);position:relative;isolation:isolate;min-width:0;gap:clamp(2px,.55vh,8px)}
+.gift-scene .gift-result::before{content:'';position:absolute;inset:auto 0 0;height:45%;background:radial-gradient(ellipse at 50% 80%,#150e0db0,transparent 72%);z-index:-1}
+.tv .gift-scene .gift-layer{height:clamp(105px,26vh,270px);max-width:100%;margin-top:0}
+.scene-actors{display:grid;grid-template-columns:repeat(var(--actor-columns,1),minmax(0,1fr));align-content:end;align-items:end;justify-items:center;gap:clamp(3px,.8vw,15px);width:100%;min-width:0;padding:2px 0;}
+.scene-actors .scene-actor{width:100%;min-width:0;align-content:end;gap:2px;animation:sceneActorEnter .5s steps(3,end) both}
+.scene-actor:nth-child(even){animation-delay:.1s}
+@keyframes sceneActorEnter{0%{opacity:0;translate:0 12px}100%{opacity:1;translate:0 0}}
+.tv .scene-actors .scene-actor .avatar{height:clamp(48px,12vh,138px);max-width:100%;width:100%;object-fit:contain;object-position:center bottom}
+.tv .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(35px,8.5vh,94px)}
+.tv .scene-actor .scene-name{font:800 clamp(10px,min(1.25vw,1.8vh),22px)/1.1 Golos,var(--font);width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 4px;color:#2d2014;text-shadow:none;background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat}
+.tv .scene-actor .scene-actor-score{font:800 clamp(11px,min(1.4vw,2.2vh),25px)/1.1 Oswald,var(--digits);color:#e6d4ad;white-space:nowrap;animation:sceneVerdict .28s steps(2,end) var(--react-delay,1380ms) both}
+.tv .scene-actor .scene-actor-score.safe{color:#c1e3ae}.tv .scene-actor .scene-actor-score.loss{color:#f2a58d}
+@keyframes sceneVerdict{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.scene-actors-missed{width:min(100%,480px);grid-template-columns:repeat(var(--actor-columns,1),minmax(0,1fr))}
+.scene-missed-label{grid-column:1/-1;color:var(--gold);font-size:clamp(12px,1.35vw,22px);font-weight:750}
+.tv .scene-actors-missed .scene-actor .avatar{height:clamp(30px,7vh,65px)}
+@media(max-height:720px){.tv .gift-scene .gift-layer{height:clamp(80px,21vh,160px)}.tv .scene-actors .scene-actor .avatar{height:clamp(37px,10.5vh,85px)}.tv .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(29px,7.2vh,60px)}.tv .scene-actor .scene-name{font-size:clamp(9px,1.9vh,15px)}}
+@media(prefers-reduced-motion:reduce){.scene-actors .scene-actor,.tv .scene-actor .scene-actor-score{animation:none}}
+.tv .scene-actor .scene-actor-score{display:grid;justify-items:center;gap:2px;max-width:100%}
+.tv .scene-actor .scene-actor-score b{font-size:clamp(17px,3.8vh,38px);line-height:1;font-weight:800}
+.tv .scene-actor .scene-actor-score small{font:700 clamp(9px,min(1.05vw,1.65vh),18px)/1.1 Golos,var(--font);color:#e4d7b6;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+@media(max-height:720px){.tv .scene-actor .scene-actor-score b{font-size:clamp(15px,3.1vh,25px)}}

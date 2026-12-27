@@ -109,6 +109,10 @@ try:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
       assert tv.locator('.receipt-stamp.good').count()==1
      if rid=='boxes':
+      assert tv.locator('.cast').count()==0
+      assert tv.locator('.scene-actor').count()==5
+      for e in s['result']['entries']:
+       assert tv.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
       geometry=tv.locator('.gift-layer').evaluate_all('''ls=>ls.map(l=>{const c=l.querySelector('.gift-contents'), b=l.querySelector('.gift-lid'), z=l.querySelector('.gift-closed');return {gap:b.getBoundingClientRect().left-c.getBoundingClientRect().right,content:getComputedStyle(c).opacity,closed:getComputedStyle(z).visibility}})''')
@@ -236,6 +240,20 @@ for(const item of words){const g=new Game({seed:'layout'});const guests=Array.fr
       for b in boxes[a_idx+1:]:assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(room,i,width,height,boxes)
     else:
      tiles=fixture.locator('.telegram-tile');assert tiles.count()>=4
+  # An eight-person gift reveal is a real grouped ensemble scene, including
+  # the extreme where all choose one box and where nobody sends a choice.
+  gifts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';import {rooms,ROOM_VARIANTS,makeConfiguredChallenge} from './src/content.mjs';
+let cases=[];for(const values of [['a','a','a','a','a','a','a','a'],['a','b','c','a','b','c','a','b'],['a','a',null,'b','b','c',null,'c'],[null,null,null,null,null,null,null,null]]){const g=new Game({seed:'gift-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:rooms.find(r=>r.id==='boxes'),data:makeConfiguredChallenge('boxes',ROOM_VARIANTS.boxes[0],g.rng,g.players)};g.setPhase('challenge',35);for(let i=0;i<8;i++){if(values[i]!=null)g.answer(guests[i].token,{turn:g.turn,value:values[i]});}if(g.phase==='challenge')g.resolveChallenge();cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
+  for i,sample in enumerate(gifts):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.gift-scene')
+   assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
+   for e in sample['result']['entries']:
+    assert fixture.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'gift ensemble {i+1} {width}x{height}',f'22-gift-8guests-{i+1}-{width}x{height}.png')
+    actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
+    for a_idx,a in enumerate(actors):
+     for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
   fixture.close();browser.close()
   print('Browser: 15 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:
