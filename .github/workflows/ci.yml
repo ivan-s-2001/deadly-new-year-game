@@ -27,6 +27,9 @@ jobs:
       - run: python scripts/gift-geometry.py
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/lobby-layout.py
+      - run: python scripts/check-prologue-wardrobe.py
+      - run: python scripts/theatre-voice-qa.py
+      - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
       - run: python scripts/location-layout.py
       - run: python scripts/road-layout.py
       - run: python scripts/browser-test.py

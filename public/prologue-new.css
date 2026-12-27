@@ -139,3 +139,15 @@
 .tv .opening-cast{
  --opening-doll:clamp(56px,min(24vh,14vw,calc(min(88vw,1380px)/var(--opening-players)*1.333 - 16px)),252px);
 }
+/* The common registration rail is visibly fastened at its two ends and
+   each suspended guest has a small eyelet rather than a free-floating wire. */
+.tv .opening-cast::after{
+ content:"";position:absolute;left:calc(1% - 5px);right:calc(1% - 5px);top:calc(-2vh - 4px);
+ height:clamp(12px,1.9vh,22px);z-index:2;pointer-events:none;
+ background:radial-gradient(circle,#e2ba78 10%,#725130 26%,#321f0e 43%,transparent 50%) left center/clamp(12px,1.9vh,22px) 100% no-repeat,
+ radial-gradient(circle,#e2ba78 10%,#725130 26%,#321f0e 43%,transparent 50%) right center/clamp(12px,1.9vh,22px) 100% no-repeat;
+}
+.tv .opening-cast .opening-guest::after{
+ content:"";position:absolute;top:-2vh;left:50%;width:clamp(7px,.7vw,12px);aspect-ratio:1;transform:translate(-50%,-15%);z-index:2;
+ background:radial-gradient(circle,#ddb77f 12%,#6f4a27 31%,#2c1b10 43%,transparent 49%);pointer-events:none;
+}

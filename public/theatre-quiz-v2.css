@@ -449,3 +449,82 @@
  .tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers .tv-option .label{font-size:clamp(12px,1.8vw,16px)}
  .tv .theatrical-quiz .question-stage.quiz-dense-options .q-header h2{font-size:clamp(15px,2.1vw,19px)}
 }
+/* The corridor's existing overhead beam is the structural anchor, not the
+   screen edge. A tiny brass loop and one string terminate at the puppet's
+   calibrated head. Freezing colours the doll, never the suspending hardware. */
+.tv .quiz-cast .avatar-layered[data-pin-x]::before{
+ top:-1.6vh;height:calc(1.6vh + var(--puppet-head-y,30%));width:clamp(7px,.65vw,12px);
+ background:radial-gradient(circle,#d2b07f 12%,#9a7245 29%,#382211 35%,transparent 42%) 50% 0/100% clamp(6px,.65vw,12px) no-repeat,
+ linear-gradient(90deg,#6e5233,#baa581 46%,#776040 78%,#493821) center top/clamp(1.2px,.13vw,2.4px) 100% no-repeat;
+ box-shadow:none;
+}
+.tv .quiz-cast .quiz-puppet-role::before{top:-1.6vh;height:calc(var(--quiz-doll)*.5 + 1.6vh)}
+.tv .quiz-cast .avatar-layered:has(img.frozen),
+.cutscene .score-puppet .avatar-layered:has(img.frozen){filter:none}
+.tv .quiz-cast .avatar-layered:has(img.frozen)>.puppet-slot,
+.tv .quiz-cast .avatar-layered:has(img.frozen)>img[data-avatar],
+.tv .quiz-cast .avatar-layered:has(img.frozen)>.wearable-overlay,
+.cutscene .score-puppet .avatar-layered:has(img.frozen)>.puppet-slot,
+.cutscene .score-puppet .avatar-layered:has(img.frozen)>img[data-avatar],
+.cutscene .score-puppet .avatar-layered:has(img.frozen)>.wearable-overlay{
+ filter:grayscale(.83) sepia(.35) hue-rotate(133deg) saturate(.95) drop-shadow(0 0 1px #e4faff) drop-shadow(0 0 5px #9adcff)!important;
+}
+/* The narrow registration strip is an actual paper asset; the large question
+   and answers stay unboxed as in the visual reference. The letters have the
+   discreet grain of gilded ink, not a row of website cards. */
+.tv .theatrical-quiz .quiz-kicker,.tv .theatrical-verdict .quiz-kicker{
+ display:inline-block;width:max-content;max-width:100%;padding:.46em 1.15em .51em;
+ background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;color:#52331b;
+ text-shadow:none;filter:drop-shadow(0 2px 3px #10080590);letter-spacing:.11em;
+}
+.tv .theatrical-quiz .paper-answers .tv-option .number,
+.tv .quiz-last-options .paper-answers .tv-option .number,
+.tv .quiz-outcome .verdict-letter{
+ background-image:linear-gradient(180deg,#efca80bf,#dba752bf),url('/art/ui-slip-ivory.webp')!important;
+ background-size:100% 100%,auto 150%!important;
+ -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+ text-shadow:none;filter:drop-shadow(0 2px 2px #150b03);
+}
+/* Score labels become luggage tokens threaded through a real common rail.
+   Upper rope ends precisely at the paper. The lower rope is a separate short
+   continuation from paper's edge to the head; two long ropes cannot overlap. */
+.cutscene .score-dolls::after{
+ content:"";position:absolute;left:calc(-2% - 5px);right:calc(-2% - 5px);top:-4px;height:clamp(12px,1.9vh,22px);z-index:2;
+ background:radial-gradient(circle,#e2ba78 10%,#725130 26%,#321f0e 43%,transparent 50%) left center/clamp(12px,1.9vh,22px) 100% no-repeat,
+ radial-gradient(circle,#e2ba78 10%,#725130 26%,#321f0e 43%,transparent 50%) right center/clamp(12px,1.9vh,22px) 100% no-repeat;pointer-events:none;
+}
+.cutscene .score-slot::before{
+ content:"";position:absolute;top:-2px;left:50%;width:clamp(7px,.7vw,12px);aspect-ratio:1;transform:translateX(-50%);z-index:2;
+ background:radial-gradient(circle,#ddb77f 12%,#6f4a27 31%,#2c1b10 43%,transparent 49%);pointer-events:none;
+}
+.cutscene .score-slot:has(.avatar-layered[data-pin-x]) .score-rope{
+ height:var(--score-top);animation:scoreTagRope 1.2s steps(3,end) calc(640ms + var(--score-i)*50ms + var(--shot-offset,0ms)) both;
+}
+@keyframes scoreTagRope{from{height:var(--score-old)}to{height:var(--score-top)}}
+.cutscene .score-puppet .avatar-layered[data-pin-x]::before{
+ top:-1.1vh;height:calc(1.1vh + var(--puppet-head-y,30%));
+}
+.cutscene .score-puppet .score-number{
+ width:max-content;max-width:100%;min-width:clamp(50px,7vw,125px);padding:clamp(4px,.6vh,7px) clamp(8px,1vw,18px);
+ background:url('/art/ui-slip-warm.webp') center/100% 100% no-repeat;
+ text-shadow:none;filter:drop-shadow(0 3px 4px #15080399);
+ color:#492d17;gap:2px;transform:rotate(-.7deg);
+}
+.cutscene .score-slot:nth-child(even) .score-number{transform:rotate(.7deg)}
+.cutscene .score-puppet .score-number::before,
+.cutscene .score-puppet .score-number::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);width:clamp(3px,.36vw,6px);aspect-ratio:1;
+ background:radial-gradient(circle,#49270f 15%,#70502c 35%,transparent 52%);
+ pointer-events:none;
+}
+.cutscene .score-puppet .score-number::before{top:1px}
+.cutscene .score-puppet .score-number::after{bottom:1px}
+.cutscene .score-puppet .score-number .score-amount{color:#3f2915}
+.cutscene .score-puppet .score-number small{color:#3d5a35;text-shadow:none}
+.cutscene .score-puppet .score-number small.negative{color:#8f2f25}
+@media(max-width:900px){
+ .cutscene .score-puppet .score-number{padding:4px 6px;min-width:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cutscene .score-slot:has(.avatar-layered[data-pin-x]) .score-rope{animation:none}
+}

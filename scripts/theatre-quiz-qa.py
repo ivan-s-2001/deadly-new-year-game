@@ -100,6 +100,20 @@ def metric(page):
     const header=box(document.querySelector('.score-heading')),footer=box(document.querySelector('.score-footnote'));
     for(const actor of actors){const a=box(actor);if(overlap(a,header)||overlap(a,footer))violations.push('score text overlap');}
   }
+  for(const w of document.querySelectorAll('.quiz-cast .avatar-layered[data-pin-x],.score-puppet .avatar-layered[data-pin-x]')){
+    const a=box(w),rope=getComputedStyle(w,'::before');
+    const ropeEnd=a.top+parseFloat(rope.top)+parseFloat(rope.height);
+    const headY=a.top+a.height*Number(w.dataset.pinY)/480;
+    if(Math.abs(ropeEnd-headY)>3)violations.push('rope does not reach calibrated head');
+    if(w.querySelector('img.frozen')&&getComputedStyle(w).filter!=='none')violations.push('frozen rope itself glows');
+  }
+  if(finalScore&&visible(finalScore)){
+    for(const slot of finalScore.querySelectorAll('.score-slot')){
+      const upper=slot.querySelector('.score-rope'),tag=slot.querySelector('.score-number');
+      if(!getComputedStyle(tag).backgroundImage.includes('ui-slip-warm.webp'))violations.push('physical token missing');
+      if(slot.querySelector('.avatar-layered[data-pin-x]')&&Math.abs(box(upper).bottom-box(tag).top)>8)violations.push('upper rope crosses token or is detached');
+    }
+  }
   return {phase,violations,overflow:stage?stage.scrollHeight-stage.clientHeight:0,docWidth:document.documentElement.scrollWidth,width:innerWidth};
  }""")
 try:
@@ -108,6 +122,7 @@ try:
   except Exception:time.sleep(.1)
  else:raise RuntimeError('server did not start')
  states=fixtures()
+ if os.environ.get('THEATRE_MATERIAL_ONLY'):states=[f for f in states if f['type']=='normal' and f['mode'] in ('question','return','verdict')]
  with sync_playwright() as pw:
   exe=os.environ.get('CHROMIUM_PATH') or (None if pathlib.Path(pw.chromium.executable_path).exists() else shutil.which('chromium'))
   browser=pw.chromium.launch(headless=True,executable_path=exe,args=['--no-sandbox'] if exe else [])

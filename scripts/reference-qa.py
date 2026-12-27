@@ -20,6 +20,7 @@ parser.add_argument('--extra-frames',action='store_true',help='Capture a transie
 parser.add_argument('--controlled-entry-frames',action='store_true',help='Sample real CSS entry keyframes at exact local times; use only entry cases')
 parser.add_argument('--motion',choices=['reduce','no-preference'],default='no-preference')
 parser.add_argument('--resume',action='store_true',help='Resume from completed rows in the same output directory')
+parser.add_argument('--check-current-backdrop',action='store_true',help='Verify current 4 exterior / risk interior contract in rendered DOM and door destination')
 args=parser.parse_args()
 project=args.project.resolve()
 out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -56,7 +57,7 @@ JS = """() => {
  const actors=[...document.querySelectorAll('[data-player]')].filter(e=>visible(e)&&!e.parentElement?.closest('[data-player]')).map(e=>{const target=e.classList.contains('race-actor-lane')?e.querySelector('.road-marker[data-player]')??e:e;return {player:e.dataset.player,box:rect(target),className:target.className?.toString(),spriteRects:[...target.querySelectorAll('img[data-avatar],.avatar-layered')].filter(visible).map(x=>({cls:x.className?.toString(),box:rect(x)}))}});
  const badImages=[...document.querySelectorAll('img')].filter(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&e.complete&&e.naturalWidth===0}).map(e=>e.getAttribute('src'));
  const stage=document.querySelector('.stage'),header=document.querySelector('.tv-header'),cast=document.querySelector('.cast'),question=document.querySelector('.question-stage .q-header h2');
- return {phase:document.querySelector('.tv')?.dataset.phase,room:document.querySelector('[data-room]')?.dataset.room,viewport:{width:innerWidth,height:innerHeight},document:{width:doc.scrollWidth,height:doc.scrollHeight},stage:stage&&visible(stage)?{box:rect(stage),height:stage.clientHeight,scrollHeight:stage.scrollHeight}:null,header:header&&visible(header)?rect(header):null,cast:cast&&visible(cast)?rect(cast):null,question:question&&visible(question)?rect(question):null,actors,badImages,texts:textmetrics,overlaps};
+ return {phase:document.querySelector('.tv')?.dataset.phase,room:document.querySelector('[data-room]')?.dataset.room,worldBackdrop:document.querySelector('.world-layer.visible')?.style.backgroundImage??null,entryDestination:document.querySelector('.hall-destination-plate')?.getAttribute('src')??document.querySelector('.hall-destination-plate')?.style.backgroundImage??null,location:document.querySelector('.location-establishing')?.dataset.location??null,viewport:{width:innerWidth,height:innerHeight},document:{width:doc.scrollWidth,height:doc.scrollHeight},stage:stage&&visible(stage)?{box:rect(stage),height:stage.clientHeight,scrollHeight:stage.scrollHeight}:null,header:header&&visible(header)?rect(header):null,cast:cast&&visible(cast)?rect(cast):null,question:question&&visible(question)?rect(question):null,actors,badImages,texts:textmetrics,overlaps};
 }"""
 def definite_errors(m):
  out=[]
@@ -64,6 +65,12 @@ def definite_errors(m):
  if m['document']['height']>m['viewport']['height']+2:out.append('document vertical overflow')
  if m['stage'] and m['stage']['scrollHeight']>m['stage']['height']+4:out.append('stage scrolling/clipping')
  if m['badImages']:out.append('broken visible images: '+str(m['badImages']))
+ if args.check_current_backdrop:
+  backdrops={'boxes':'location-arcades','auction':'location-exchange','route':'location-volga','sequence':'location-station','risk':'risk'}
+  case=m.get('case','');id=case.removeprefix('entry-').split('-')[0]
+  if id in backdrops and (case.startswith('entry-') or case.endswith(('-intro','-active','-result'))):
+   actual=m['entryDestination'] if case.startswith('entry-') else m['worldBackdrop'];want='scene-'+backdrops[id]+'.webp'
+   if not actual or want not in actual:out.append(f'wrong room backdrop: {actual!r}, expected {want}')
  w,h=m['viewport']['width'],m['viewport']['height']
  def outside(b):return b['left']<-3 or b['top']<-3 or b['right']>w+3 or b['bottom']>h+3
  clipped=[a['player'] for a in m['actors'] if outside(a['box'])]

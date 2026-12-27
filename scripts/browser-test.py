@@ -169,8 +169,8 @@ try:
      assert current['challenge']['signal']['current']==current['challenge']['signal']['target']
      target=current['challenge']['signal']['target']
      tv.wait_for_function("t=>document.querySelector('#signal-display strong')?.textContent===t",arg=target,timeout=1600)
-     assert tv.locator('.radio-body').evaluate("e=>e.src.endsWith('prop-radio-glass.webp')")
-     geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.23&&(b.right-s.right)/b.width>=.23&&(s.top-b.top)/b.height>=.19&&s.bottom<=b.top+.50*b.height,dial:r.left>=b.left+.27*b.width&&r.right<=b.right-.27*b.width&&t.scrollWidth<=t.clientWidth+3}}''')
+     assert tv.locator('.radio-body').evaluate("e=>e.complete&&e.naturalWidth===591&&e.src.endsWith('prop-room-radio.webp')")
+     geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.06&&(b.right-s.right)/b.width>=.14&&(s.top-b.top)/b.height>=.16&&s.bottom<=b.top+.59*b.height,dial:r.left>=b.left-2&&r.right<=b.right+2&&r.bottom<=b.top+2&&t.scrollWidth<=t.clientWidth+3}}''')
      assert geometry['glass'] and geometry['dial'],geometry
      tv.screenshot(path=str(out/'12-signal-target.jpg'),type='jpeg',quality=92)
      phone.locator('.signal-button').click();phone.wait_for_selector('.waiting')

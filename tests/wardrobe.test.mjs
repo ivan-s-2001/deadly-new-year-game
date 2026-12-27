@@ -7,6 +7,7 @@ import {createServer} from '../src/server.mjs';
 import {DEFAULT_AVATARS} from '../src/avatar-pack.mjs';
 import {validHat,validDetail,HATS,DETAILS,wardrobeGeometry,wardrobeLayers,wardrobePicker,puppetAnchor} from '../public/wardrobe.js';
 import {celSpec} from '../public/puppet-cels.js';
+import {EFFECTS} from '../public/story.js';
 const moods=['calm','thinking','answered','happy','sad'];
 const pathArt=name=>new URL('../public/art/'+name+'.webp',import.meta.url);
 const flat=p=>({avatar:p.avatar,hat:p.hat,detail:p.detail,name:p.name});
@@ -40,6 +41,12 @@ test('нейтральное принятие ответа отличается 
   assert.equal(celSpec('answered',0).pose,'thinking');assert.equal(celSpec('answered',3).pose,'answered');assert.equal(celSpec('answered',6).pose,'answered');
   assert.ok(celSpec('answered',3).dy<0);
  }
+});
+test('личные значки используют новый реквизит театра',async()=>{
+ assert.equal(EFFECTS.echo.asset,'prop-room-mask');
+ const assets=Object.values(EFFECTS).map(e=>e.asset);
+ assert.deepEqual(assets,['ornament-10','ornament-08','prop-frost','prop-room-mask']);
+ for(const a of assets)assert.ok((await fs.stat(pathArt(a))).size>1000);
 });
 test('гардероб меняется атомарно, эксклюзивный герой и личные аватары корректны',()=>{
  const g=new Game({avatars:[...DEFAULT_AVATARS,{id:9,label:'Свой герой'}]});
