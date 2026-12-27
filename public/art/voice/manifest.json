@@ -1068,10 +1068,11 @@
       "id": "clue-garland",
       "speaker": "original-qwen-concierge",
       "profile": "director-v2-natural",
+      "kind": "story",
       "file": "clue-garland.ogg",
-      "seconds": 5.1,
-      "sha256": "de2b6b82a1310c1ad6a74763542c69c7810711a107f2e48be0a559a6eccc6897",
-      "text_sha256": "61940cfbef718f3d50f52bb7464f24d0be79089af1fc8a9798e5aef67b2b4498"
+      "seconds": 6.8,
+      "sha256": "fa475bb0a13811a2dc473a67ae39eda3c23eed1b6e014910a5d15f5c9a4f70c5",
+      "text_sha256": "562cd7e10416c282eed87f609f7c30db8e8cba0d9f8bfe00aaaefef6c59b3534"
     }
   ],
   "skipped": []

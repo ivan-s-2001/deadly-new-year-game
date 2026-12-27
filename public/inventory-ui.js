@@ -4,7 +4,7 @@ const batchMarkup=b=>b?.items?.map((x,i)=>`<span class="inventory-item" style="-
 export function inventoryTV(c,phase){
  return `<div class="inventory-display ${phase==='preview'?'inventory-open':'inventory-closed'}">
  <div class="inventory-target">${pic(c.targetItem)}<div><small>СЧИТАЙТЕ ТОЛЬКО</small><strong>${e(c.targetItem.label)}</strong></div></div>
- ${phase==='preview'? `<div class="inventory-passage" aria-live="off"><div class="inventory-batch" data-batch="${c.batch?.index??-1}" style="--batch-ms:${c.batch?.duration??1200}ms">${batchMarkup(c.batch)}</div></div><div class="inventory-counter" data-inventory-progress>Опись ${(c.batch?.index??0)+1} / ${c.batch?.total??'…'}</div>`:
+ ${phase==='preview'? `<div class="inventory-passage" aria-live="off"><div class="inventory-batch" data-batch="${c.batch?.index??-1}" style="--batch-ms:${c.batch?.duration??1200}ms">${batchMarkup(c.batch)}</div></div><div class="inventory-counter" data-inventory-progress>${c.lead?'Опись сейчас начнётся':'Опись '+((c.batch?.index??0)+1)+' / '+(c.batch?.total??'…')}</div>`:
  `<div class="inventory-end"><img src="/art/prop-room-book.webp" alt=""><b>Опись закрыта</b></div>`}
  </div>`;
 }
@@ -21,7 +21,7 @@ export function inventoryReveal(m){
 }
 export function inventoryPhone(c,phase,value=0){
  const preview=phase==='preview';
- return `<div class="inventory-phone"><div class="inventory-phone-target">${pic(c.targetItem)}<h2>${preview?'Считайте на телевизоре':'Сколько было?'}<small>Только ${e(c.targetItem.label)}</small></h2></div>
+ return `<div class="inventory-phone"><div class="inventory-phone-target">${pic(c.targetItem)}<h2>${preview?(c.lead?'Сейчас начнётся опись':'Считайте на телевизоре'):'Сколько было?'}<small>Только ${e(c.targetItem.label)}</small></h2></div>
   <div class="inventory-tally"><button type="button" id="inventory-minus" aria-label="Уменьшить счёт">−</button><input id="inventory-number" type="number" inputmode="numeric" min="0" max="${c.max}" aria-label="Число подсчитанных предметов" value="${Math.max(0,Math.min(c.max,value))}"><button type="button" id="inventory-plus" aria-label="Увеличить счёт">+</button></div>
   <p class="notice">${preview?'Можно считать в уме или отмечать каждый предмет. Ответ отправим после описи.':'Проверьте свой счёт. Точное число или отклонение на один спасают тепло.'}</p>
   ${preview?'':`<button id="inventory-send" class="action" type="button">Сдать опись</button>`}</div>`;

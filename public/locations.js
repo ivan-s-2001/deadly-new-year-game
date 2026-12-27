@@ -12,12 +12,14 @@ const LOCATIONS=Object.freeze({
  volga:location('volga','Волжская набережная'),
  rink:location('rink','Площадь Дерунова'),
  fair:location('fair','Аллея Славы'),
- sailboat:location('sailboat','Бульвар Ушакова')
+ sailboat:location('sailboat','Бульвар Ушакова'),
+ krestovaya:location('krestovaya','Крестовая улица'),
+ 'red-square':location('red-square','Красная площадь')
 });
 const MAP=Object.freeze({
- memory:'square',boxes:'arcades',risk:'tower',signal:'tower',unique:'arcades',
+ memory:'square',boxes:'arcades',risk:'tower',signal:'tower',unique:'red-square',
  auction:'exchange',estimate:'exchange',logic:'old-bourse',order:'old-bourse',
- sequence:'station',dial:'station',word:'station',receipt:'fair',bluff:'theatre',route:'volga',snowball:'rink',garland:'sailboat'
+ sequence:'station',dial:'station',word:'krestovaya',receipt:'fair',bluff:'theatre',route:'volga',snowball:'rink',garland:'sailboat'
 });
 export function locationForRoom(room){
  const id=typeof room==='string'?room:room?.id;

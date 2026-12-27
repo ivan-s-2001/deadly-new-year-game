@@ -41,12 +41,16 @@ export function createInventoryChallenge(v,rng=Math.random){
  const plural={star:'звёзд',bell:'колокольчиков',cone:'шишек',snowman:'снеговиков',house:'домиков',snow:'снежинок',ball:'шаров',orange:'мандаринов',candy:'конфет',mitten:'варежек',key:'ключей',lantern:'фонариков'};
  return {kind:'inventory',variantId:v.id,label:v.label,prompt:'Сколько '+plural[v.target]+' вы насчитали?',target,targetItem:v.target,batches,min:0,max:all.length};
 }
-export function inventoryDuration(d){return d.batches.length*1.58+.5;}
+export const INVENTORY_LEAD_MS=2000;
+export function inventoryDuration(d){return INVENTORY_LEAD_MS/1000+d.batches.length*1.58+.5;}
 export function inventoryPublicData(d,phase,elapsed=0,seconds=inventoryDuration(d),isTV=true){
  const common={kind:'inventory',variantId:d.variantId,label:d.label,prompt:d.prompt,targetItem:{...ITEM[d.targetItem]},min:d.min,max:d.max};
- if(phase!=='preview'||!isTV)return common;
- const interval=Math.max(1,(seconds*1000)/d.batches.length),i=Math.max(0,Math.min(d.batches.length-1,Math.floor(elapsed/interval)));
- return {...common,batch:{index:i,total:d.batches.length,items:d.batches[i].map(k=>({...ITEM[k]})),duration:interval}};
+ if(phase!=='preview')return common;
+ const lead=elapsed<INVENTORY_LEAD_MS;
+ if(!isTV)return {...common,lead};
+ if(lead)return {...common,lead,batch:null};
+ const interval=Math.max(1,(seconds*1000-INVENTORY_LEAD_MS)/d.batches.length),i=Math.max(0,Math.min(d.batches.length-1,Math.floor((elapsed-INVENTORY_LEAD_MS)/interval)));
+ return {...common,lead,batch:{index:i,total:d.batches.length,items:d.batches[i].map(k=>({...ITEM[k]})),duration:interval,startMs:INVENTORY_LEAD_MS+i*interval}};
 }
 export function validateInventoryAnswer(d,value){
  if(typeof value!=='number'||!Number.isInteger(value)||value<d.min||value>d.max)throw Object.assign(Error('Введите целое число в пределах описи.'),{status:400});

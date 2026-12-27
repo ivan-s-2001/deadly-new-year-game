@@ -20,6 +20,7 @@ jobs:
           node-version: 24
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: node scripts/verify-voice-release.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -29,11 +30,17 @@ jobs:
       - run: python scripts/lobby-layout.py
       - run: python scripts/stage-controls-qa.py
       - run: python scripts/check-prologue-wardrobe.py
+      - run: python scripts/prologue-qa.py
       - run: python scripts/check-ice-cube.py
+      - run: python scripts/winner-thaw-qa.py
+      - run: python scripts/reaction-rejoin-qa.py
+      - run: REACTION_THAW_ONLY=1 python scripts/reaction-rejoin-qa.py
       - run: python scripts/theatre-voice-qa.py
       - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
+      - run: python scripts/mechanics-voice-qa.py
       - run: python scripts/location-layout.py
       - run: python scripts/road-layout.py
+      - run: python scripts/finale-reason-qa.py
       - run: python scripts/browser-test.py
       - run: python scripts/motion-plate-test.py
       - run: python scripts/quiz-layout.py

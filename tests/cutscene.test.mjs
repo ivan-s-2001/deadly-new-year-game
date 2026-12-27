@@ -54,9 +54,9 @@ test('кинопланы синхронизируются с сервером и
  assert.equal(shotElapsed({...s,serverNow:999999}),3800);
  for(const id of ['scene-story-exterior-new','title-new','scene-corridor-new','prop-corridor-leaf-new',...new Set(rooms.map(r=>locationForRoom(r)?.asset))])await fs.access(new URL('../public/art/'+id+'.webp',import.meta.url));
 });
-test('17 испытаний имеют 11 реальных опорных мест; незнакомая комната сохраняет обычный вход',()=>{
+test('17 испытаний имеют 13 реальных опорных мест; незнакомая комната сохраняет обычный вход',()=>{
  const ids=rooms.map(r=>locationForRoom(r)?.id);
- assert.equal(ids.length,17);assert.ok(ids.every(Boolean));assert.equal(new Set(ids).size,11);
+ assert.equal(ids.length,17);assert.ok(ids.every(Boolean));assert.equal(new Set(ids).size,13);
  assert.equal(locationForRoom('boxes').id,'arcades');assert.equal(locationForRoom('dial').id,'station');
  assert.equal(locationForRoom('route').id,'volga');assert.equal(locationForRoom('toString'),null);
  const exterior=rooms.filter(r=>roomBackdrop(r)!==r.id).map(r=>r.id).sort();

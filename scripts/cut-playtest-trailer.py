@@ -21,12 +21,23 @@ def shot(kind,length):
 def action(phase,room,start=0.25,length=3):
     a,b=bounds(phase,room)
     return a+start,min(length,b-a-start)
+def after_voice(phase,room,offset=.35,length=3):
+    a,b=bounds(phase,room)
+    endings=[(m['at']-epoch)/1000+m['seconds'] for m in media if '/question-voice/' in m['src'] and m.get('phase')==phase and m.get('room')==room and a<=((m['at']-epoch)/1000)<b]
+    start=max(a,max(endings,default=a))+offset
+    # Public read lock may outlast the file by a small callback padding. If
+    # the action ended rapidly, use the actual last visible gameplay beat.
+    if b-start<1.2:start=max(a,b-min(length,b-a))
+    return start,min(length,b-start)
 clips=[(0,2.0),shot('arrival',3.3),choose_voice('questionIntro',maximum=15),
        shot('corridor',3.4),action('preview','memory',.3,3.8),
        action('preview','dial',.3,2.8),action('challenge','route',.4,2.4),action('challengeResult','receipt',1.2,2.8),
        action('challengeResult','boxes',.8,3.1),
        action('challengeResult','risk',.6,3.2),
-       action('challenge','signal',1.8,2.6),
+       after_voice('challenge','signal',1.35,3.8),
+       action('preview','estimate',2.45,3.1),after_voice('challenge','order',.3,2.7),
+       action('challengeResult','snowball',.65,3.0),
+       action('challengeResult','garland',.45,2.8),
        action('challenge','word',1.0,2.6),
        action('bluffVote','bluff',1.2,3.2),
        action('challengeResult','unique',.6,2.9),
@@ -45,4 +56,4 @@ with tempfile.TemporaryDirectory() as tmp:
         files.append(out)
     listing=temp/'list.txt';listing.write_text(''.join("file '"+str(x)+"'\n" for x in files))
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy','-movflags','+faststart','DeadlyNewYear-trailer.mp4'],check=True)
-print('Trailer from real 15-room recording; no synthetic montage or overdub.')
+print('Trailer from real 17-room recording; no synthetic montage or overdub.')

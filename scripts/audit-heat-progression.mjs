@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import {Game} from '../src/game.mjs';
 import {rooms} from '../src/content.mjs';
+import {INVENTORY_LEAD_MS} from '../src/inventory-room.mjs';
 import {maxAuctionBid} from '../public/auction-rules.js';
 import {solveVisibleGarland,radioVisibleAnswer} from '../src/test-bots.mjs';
 let rs=1234567;const rnd=()=>((rs=(1664525*rs+1013904223)>>>0)/2**32),pick=a=>a[Math.floor(rnd()*a.length)],int=(a,b)=>a+Math.floor(rnd()*(b-a+1));
@@ -38,9 +39,9 @@ function doRoom(g,users,getTime,setTime,policy){let r=g.currentChallenge.room.id
  if(g.phase==='preview'){
   if(r==='estimate'){
    const start=g.phaseStarted,seen=new Set();while(g.phase==='preview'){
-    const c=g.publicState().challenge,b=c.batch;if(!b)break;
+    const c=g.publicState().challenge,b=c.batch;if(!b){if(c.lead){setTime(start+INVENTORY_LEAD_MS);g.tick();continue;}break;}
     if(!seen.has(b.index)){seen.add(b.index);for(let i=0;i<users.length;i++)for(const item of b.items){const yes=item.name===c.targetItem.name;const counted=policy==='cooperate'?yes:yes?rnd()<(policy==='high'?.94:.85):rnd()<(policy==='high'?.02:.06);if(counted)observed.inventory[i]++;}}
-    setTime(Math.min(g.deadline+1,start+(b.index+1)*b.duration+1));g.tick();
+    setTime(Math.min(g.deadline+1,start+INVENTORY_LEAD_MS+(b.index+1)*b.duration+1));g.tick();
    }
   }else{observed.preview=g.publicState().challenge.preview;setTime(g.deadline+1);g.tick();}
  }

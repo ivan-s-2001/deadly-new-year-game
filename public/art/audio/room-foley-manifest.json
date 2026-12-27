@@ -1,0 +1,114 @@
+[
+  {
+    "file": "sfx-room-inventory-pass.ogg",
+    "seconds": 0.49,
+    "description": "Sliding wooden tray, soft stop; identical for every batch",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "e52cd80e17e9c8f45bc416acd2d74c0cfd42d890a1031c93dc4c81ff70aabab0"
+  },
+  {
+    "file": "sfx-room-inventory-stamp.ogg",
+    "seconds": 0.68,
+    "description": "Inventory record stamped and book closed",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "f4c811a67e21fc4bc52a3fb6c1d9a35252396179ebe711e335b9a8c5c87a0274"
+  },
+  {
+    "file": "sfx-room-kitchen-sort.ogg",
+    "seconds": 0.78,
+    "description": "Enamel bowl and wooden counter; short cupboard clatter",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "5a2c3433fe50d2dbad94f7c9f0941b808064e22524b9c961583f0845edbf6ca5"
+  },
+  {
+    "file": "sfx-room-rotary-preview.ogg",
+    "seconds": 0.62,
+    "description": "Mechanical dial return; brass ratchet",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "41fa15823968ad7e96ef499e6648e34d671a431e52b043996c19bed80a9fc3e2"
+  },
+  {
+    "file": "sfx-room-rotary-result.ogg",
+    "seconds": 0.56,
+    "description": "Telephone hook and contact settling",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "f84664913244f664b7ed364a2d01d5e0891d33fc5a458af4e06089718d296930"
+  },
+  {
+    "file": "sfx-room-radio-step.ogg",
+    "seconds": 0.3,
+    "description": "Neutral radio relay and brief static; same cue for all symbols",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "6e26e340f66f7f1535301fad7ec5f93482d685ab18731efb0514025d50080907"
+  },
+  {
+    "file": "sfx-room-radio-ready.ogg",
+    "seconds": 0.39,
+    "description": "Broadcast stops; relay closes",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "94cc63dbfc993dcf3e092a4451d0f9eca0f3aa2c7939ebce342718e2179b4e4a"
+  },
+  {
+    "file": "sfx-room-radio-result.ogg",
+    "seconds": 0.62,
+    "description": "Radio contact, paper log and seal",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "2db7e2119191ca9a916f60f1178c8640cd1c4e60feb31efdfffdc2ed8d5fd6d7"
+  },
+  {
+    "file": "sfx-room-garland-lit.ogg",
+    "seconds": 0.71,
+    "description": "Contact snaps, brief filament crackle and glass resonance",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "4b63e6bf5233496d806e4b99a8b56a92fe79f43b9fa4bc442c0010d59ffbcb21"
+  },
+  {
+    "file": "sfx-room-garland-open.ogg",
+    "seconds": 0.45,
+    "description": "Unconnected circuit relay drops out",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "5d4bc0bd576b98d23770787ded1487a1b6b5fd171d95d4cb686a6f082ba97346"
+  },
+  {
+    "file": "sfx-room-snowball-hit.ogg",
+    "seconds": 0.85,
+    "description": "Compressed snow strike, powder dispersing",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "b6d655f5e713807df355afe1a7bc501cfa2ead06feaaff7900d75da5d4da5f95"
+  },
+  {
+    "file": "sfx-room-route-steps.ogg",
+    "seconds": 0.6,
+    "description": "Two compact steps on crusted snow",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "63e1514e32d28c73e43c3d2f5fffafd4775a11d9d487a5dea6ea137802dbeb54"
+  },
+  {
+    "file": "sfx-room-receipt-print.ogg",
+    "seconds": 0.67,
+    "description": "Paper dragged through mechanical slot, stamp",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "fba0112703944ab34a96431e6c885f94c55539983c4466d732f3d1aac47f0df9"
+  },
+  {
+    "file": "sfx-room-winner-thaw.ogg",
+    "seconds": 0.94,
+    "description": "Brittle ice cracks, three fractures and small falling chips",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "6bb9517fe2e9ab6846efa73b0bff8a6fefba80fa9929cdacdf570307685d2976"
+  }
+]

@@ -484,3 +484,10 @@ body:has(.tv:is([data-phase^="final"],[data-phase^="tie"])) #cinema-world .world
  .winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-front,
  .winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-back{animation:none!important}
 }
+
+/* The reason the last ordinary round ends belongs to the existing gate shot,
+   rather than a new server-timed interstitial or a scoreboard overlay. */
+.cutscene .finale-entry-stage .finale-reason-caption{width:24%;right:5%;gap:clamp(4px,.9vh,10px)}
+.cutscene .finale-reason-line,.cutscene .finale-reason-after{margin:0;text-wrap:pretty;line-height:1.13;text-shadow:0 2px 6px #000;}
+.cutscene .finale-reason-line{font:800 clamp(16px,min(2.2vw,3.8vh),38px)/1.13 Golos,var(--font);color:#f7d8a1;}
+.cutscene .finale-reason-after{font:650 clamp(13px,min(1.7vw,2.7vh),27px)/1.18 Golos,var(--font);color:#e0d9ce;}

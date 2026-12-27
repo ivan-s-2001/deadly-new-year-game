@@ -5,6 +5,7 @@ import {Game} from '../src/game.mjs';
 import {rooms,quizBank} from '../src/content.mjs';
 import {RADIO_LEAD_MS,RADIO_INTERVAL_MS,RADIO_BROADCAST_MS,radioCorrect} from '../src/radio-room-v2.mjs';
 import assert from 'node:assert/strict';
+import {INVENTORY_LEAD_MS} from '../src/inventory-room.mjs';
 const result=[];
 const names=['Александр-Длинное-Имя','Наталья Морозова','Серёжа','Полина','Ваня','Дедушка Мороз','Очень Длинный Гость','Гость из Рыбинска'];
 const hats=[1,2,3,4,8,0,1,2],details=[5,6,7,0,5,6,7,0];
@@ -60,7 +61,7 @@ function challenge(n,room){
  g.start(users[0].token);g.roomPlan[0]=room;g.players.forEach((p,i)=>{p.sparks=[2,0,1,3,1,2,3,0][i];p.atRisk=p.sparks>0&&i!==0&&i%3!==0;p.score=[1200,1200,980,550,550,180,90,90][i]});g.newChallenge();
  const d=g.currentChallenge.data;
  g.setPhase('challengeIntro');sample(room.id+'-intro');
- g.startChallenge();if(g.phase==='preview'){sample(room.id+'-preview');g.startChallenge(true);}
+ g.startChallenge();if(g.phase==='preview'){if(room.id==='estimate'){sample(room.id+'-lead');advance(INVENTORY_LEAD_MS+100);}sample(room.id+'-preview');g.startChallenge(true);}
  if(room.id==='signal'){
   const targetTime=RADIO_LEAD_MS+d.signals.indexOf(d.target)*RADIO_INTERVAL_MS+200;
   advance(targetTime);assert.equal(g.signalNow().current,d.target);assert.equal(g.signalNow().ready,false);sample('signal-active-target');

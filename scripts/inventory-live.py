@@ -1,7 +1,7 @@
 """Actual local TV + one real phone watch the inventory stream. No private answers."""
 import os,pathlib,subprocess,time,socket,urllib.request,json
 from playwright.sync_api import sync_playwright
-ROOT=pathlib.Path(__file__).resolve().parent.parent;OUT=ROOT/'output';OUT.mkdir(exist_ok=True)
+ROOT=pathlib.Path(__file__).resolve().parent.parent;PLAYERS=int(os.environ.get('INVENTORY_PLAYERS','5'));assert PLAYERS in (5,8);OUT=ROOT/'output'/(f'inventory-{PLAYERS}' if PLAYERS!=5 else '');OUT.mkdir(parents=True,exist_ok=True)
 with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 BASE=f'http://127.0.0.1:{port}'
 server=subprocess.Popen(['node','--input-type=module','-e',"import {createServer} from './src/server.mjs';import {Game} from './src/game.mjs';const game=new Game({seed:'inventory-live',enabledRoomIds:['estimate'],directingTiming:false});await createServer({port:Number(process.env.PORT),game});"],cwd=ROOT,env={**os.environ,'PORT':str(port)},stdout=subprocess.DEVNULL)
@@ -20,17 +20,24 @@ try:
   tv.goto(BASE+'/tv')
   ph.goto(BASE+'/join');ph.locator('#name').fill('Ведущий');ph.locator('#join-form button[type=submit]').click();ph.locator('[data-act=start]').wait_for()
   host=ph.evaluate("localStorage.getItem('deadly-new-year-token')")
-  others=[api('join',{'name':'Игрок '+str(x)})['token'] for x in range(2,6)]
+  others=[api('join',{'name':'Игрок '+str(x)})['token'] for x in range(2,PLAYERS+1)]
   api('config',{'token':host,'rounds':1});api('start',{'token':host});api('next',{'token':host})
   s=api('state')
   for t in [host]+others:api('answer',{'token':t,'turn':s['turn'],'value':s['question']['options'][0]['id']})
   api('next',{'token':host});api('next',{'token':host})
   tv.wait_for_selector('.inventory-open');ph.wait_for_selector('#inventory-plus')
-  seen=set();count=0;last=0
+  seen=set();count=0;last=0;lead_seen=False
   while True:
    s=api('state')
    if s['phase']!='preview':break
    c=s['challenge'];batch=c['batch']
+   if batch is None:
+    assert c['lead'] and not api('state?token='+host)['challenge'].get('batch')
+    if not lead_seen:
+     tv.set_viewport_size({'width':800,'height':600});tv.wait_for_selector('[data-inventory-progress]:has-text("сейчас начнётся")');tv.screenshot(path=str(OUT/'inventory-lead-800.jpg'))
+     assert tv.locator('.inventory-item').count()==0;lead_seen=True
+     ph.screenshot(path=str(OUT/'inventory-lead-phone.jpg'));tv.set_viewport_size({'width':1280,'height':720})
+    tv.wait_for_timeout(120);continue
    if batch['index'] not in seen:
     seen.add(batch['index']);n=sum(x['name']==c['targetItem']['name'] for x in batch['items']);count+=n
     for _ in range(n):ph.locator('#inventory-plus').click()
@@ -42,7 +49,7 @@ try:
     if batch['index']==3:
      tv.set_viewport_size({'width':800,'height':600});tv.screenshot(path=str(OUT/'inventory-preview-800.jpg'))
    tv.wait_for_timeout(120)
-  assert len(seen)==batch['total'],(seen,batch)
+  assert lead_seen and len(seen)==batch['total'],(lead_seen,seen,batch)
   assert not api('state?token='+host)['challenge'].get('batch')
   ph.wait_for_selector('#inventory-send');assert int(ph.locator('#inventory-number').input_value())==count
   ph.screenshot(path=str(OUT/'inventory-phone-320.jpg'));ph.set_viewport_size({'width':390,'height':844});ph.screenshot(path=str(OUT/'inventory-phone-390.jpg'))

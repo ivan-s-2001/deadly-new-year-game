@@ -174,6 +174,8 @@ try:
       q=state()
       if q['phase']!='preview':break
       c=q['challenge'];batch=c['batch']
+      if batch is None:
+       assert c['lead'];time.sleep(.1);continue
       if batch['index'] not in batches:
        n=sum(x['name']==c['targetItem']['name'] for x in batch['items']);batches[batch['index']]=n
        for _ in range(n):phone.locator('#inventory-plus').click()
@@ -310,23 +312,28 @@ try:
   post('reset',ht);[req('/api/join',{'name':x}) for x in ['Александр-Длинное-Имя','Гость семь','Гость восемь']];tv.wait_for_function("() => document.querySelectorAll('.guest').length===8");check(tv,'eight lobby','17-lobby-eight.png');post('start',ht);
   while state()['phase']=='transition':time.sleep(.12)
   post('next',ht);tv.wait_for_selector('.question-stage');check(tv,'eight question','18-question-eight.png');tv.set_viewport_size({'width':1280,'height':720});check(tv,'eight question 720p','19-question-eight-720p.png')
+  # Live tabs retain decoded art and timers; release them before heavy fixture sweep.
+  tv.close();host.close();phone.close()
   # Exhaust every authored logic prompt with the real TV renderer, including
   # the longest prompt that a randomized session did not always select.
   fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {logic,rooms} from './src/content.mjs';
 let cases=[];for(const item of logic){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);const q=g.shuffledQuestion(item);g.currentChallenge={room:rooms.find(r=>r.id==='logic'),data:{...q,prompt:item.text,choices:q.options}};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
-  current={'state':None};fixture=browser.new_page(viewport={'width':1920,'height':1080})
-  fixture.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(current['state'])))
+  def fixture_page(sample):
+   page=browser.new_page(viewport={'width':1920,'height':1080})
+   page.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(sample)))
+   page.goto(base+'/tv');return page
   for i,sample in enumerate(fixtures):
-   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.room-play[data-room="logic"]')
+   fixture=fixture_page(sample);fixture.wait_for_selector('.room-play[data-room="logic"]')
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'logic variant {i+1} {width}x{height}',f'20-logic-worst-{width}x{height}.png' if i==0 else None)
+   fixture.close()
   # Eight-player memory: verify all ornament labels remain separate and the
   # preview fits the stage at all supported aspect ratios, not just 1080p.
   more=json.loads(subprocess.check_output(['node','--input-type=module','-e', '''import {Game} from './src/game.mjs';import {rooms,words,ROOM_VARIANTS,makeConfiguredChallenge} from './src/content.mjs';
 let cases=[];for(const item of ROOM_VARIANTS.memory){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:rooms.find(r=>r.id==='memory'),data:makeConfiguredChallenge('memory',item,g.rng,g.players)};g.setPhase('preview',35);cases.push(g.publicState());}
 for(const item of words){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:rooms.find(r=>r.id==='word'),data:{prompt:item.clue,accept:item.accept,correct:item.answer}};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
   for i,sample in enumerate(more):
-   current['state']=sample;fixture.goto(base+'/tv');room=sample['challenge']['room']['id'];fixture.wait_for_selector('[data-room="'+room+'"][data-phase="'+sample['phase']+'"]')
+   fixture=fixture_page(sample);room=sample['challenge']['room']['id'];fixture.wait_for_selector('[data-room="'+room+'"][data-phase="'+sample['phase']+'"]')
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'{room} variant {i+1} {width}x{height}',f'21-{room}-8guests-{i+1}-{width}x{height}.png' if i in (0,15,17,18) else None)
     if room=='memory':
@@ -335,12 +342,13 @@ for(const item of words){const g=new Game({seed:'layout'});const guests=Array.fr
       for b in boxes[a_idx+1:]:assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(room,i,width,height,boxes)
     else:
      tiles=fixture.locator('.telegram-tile');assert tiles.count()>=4
+   fixture.close()
   # An eight-person gift reveal is a real grouped ensemble scene, including
   # the extreme where all choose one box and where nobody sends a choice.
   gifts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';import {rooms,ROOM_VARIANTS,makeConfiguredChallenge} from './src/content.mjs';
 let cases=[];for(const values of [['a','a','a','a','a','a','a','a'],['a','b','c','a','b','c','a','b'],['a','a',null,'b','b','c',null,'c'],[null,null,null,null,null,null,null,null]]){const g=new Game({seed:'gift-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:rooms.find(r=>r.id==='boxes'),data:makeConfiguredChallenge('boxes',ROOM_VARIANTS.boxes[0],g.rng,g.players)};g.setPhase('challenge',35);for(let i=0;i<8;i++){if(values[i]!=null)g.answer(guests[i].token,{turn:g.turn,value:values[i]});}if(g.phase==='challenge')g.resolveChallenge();cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
   for i,sample in enumerate(gifts):
-   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.gift-scene')
+   fixture=fixture_page(sample);fixture.wait_for_selector('.gift-scene')
    assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
    for e in sample['result']['entries']:
     assert fixture.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
@@ -349,10 +357,11 @@ let cases=[];for(const values of [['a','a','a','a','a','a','a','a'],['a','b','c'
     actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
     for a_idx,a in enumerate(actors):
      for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
+   fixture.close()
   verdicts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';
 let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'verdict-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.setPhase('question',35);const q=g.quizPlan[0];if(mode==='mixed'){g.players[0].sparks=0;g.players[1].sparks=0;}for(let i=0;i<8;i++){const value=mode==='safe'||mode==='mixed'&&i%2===0?q.correct:q.options.find(x=>x.id!==q.correct).id;g.answer(guests[i].token,{turn:g.turn,value});}cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
   for i,sample in enumerate(verdicts):
-   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.quiz-verdict')
+   fixture=fixture_page(sample);fixture.wait_for_selector('.quiz-verdict')
    assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
    for e in sample['result']['entries']:
     group='ghost' if e['sparks']==0 else 'risk' if e['atRisk'] else 'safe'
@@ -362,7 +371,8 @@ let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'
     actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
     for a_idx,a in enumerate(actors):
      for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
-  fixture.close();browser.close()
+   fixture.close()
+  browser.close()
   print('Browser: 17 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:
  server.terminate();server.wait(timeout=10);pack_tmp.cleanup()
