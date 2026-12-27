@@ -1,7 +1,7 @@
 /* Fit the authored scene inside the real TV stage, not the viewport.
    Measure after fonts/layout; never clip content or cover the cast. */
 let observer;
-const selector='.room-intro > .intro-composition,.question-stage,.preview-stage[data-room="memory"] > .stage-content,.room-play > .stage-content,.result-stage > .result-content';
+const selector='.final-intro-content,.room-intro > .intro-composition,.question-stage,.preview-stage[data-room="memory"] > .stage-content,.room-play > .stage-content,.result-stage > .result-content';
 export function fitStage(doc=globalThis.document){
  const box=doc?.querySelector(selector),stage=box?.closest('.stage');
  if(!box||!stage||stage.clientHeight<1)return;

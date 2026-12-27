@@ -285,18 +285,6 @@ let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'
     actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
     for a_idx,a in enumerate(actors):
      for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
-  # Fixed-order lanes through real snow and goal distances. Test eight
-  # players including zero and goal-reaching positions, all three final phases.
-  races=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';const g=new Game({seed:'physical-final-test'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.prepareFinal();g.players.forEach((p,i)=>p.race=[0,1,2,3,5,7,9,10][i]);let examples=[];g.setPhase('finalIntro');examples.push(g.publicState());g.setPhase('finalQuestion',25);examples.push(g.publicState());const q=g.finalPlan[0];for(let i=0;i<8;i++){g.answer(guests[i].token,{turn:g.turn,value:i%2===0?q.correct:q.options.find(x=>x.id!==q.correct).id});}examples.push(g.publicState());console.log(JSON.stringify(examples));"""],cwd=root))
-  for i,sample in enumerate(races):
-   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.road-race')
-   assert fixture.locator('.road-lane').evaluate_all('ls=>ls.map(e=>e.dataset.player)')==[p['id'] for p in sample['players']]
-   for p in sample['players']:
-    lane=fixture.locator('.road-lane[data-player="'+p['id']+'"]');actual=min(p['race'],sample['raceGoal']);assert lane.locator('.road-marker').get_attribute('data-position')==str(actual);assert lane.locator('.road-footprint').count()==actual
-   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
-    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'road {i+1} {width}x{height}',f'24-road-8guests-{i+1}-{width}x{height}.png')
-    metrics=fixture.locator('.road-field').evaluate("""e=>{const box=e.getBoundingClientRect(),g=e.querySelector('.road-finish').getBoundingClientRect();return [...e.querySelectorAll('.road-lane')].map(l=>{const a=l.querySelector('.road-marker').getBoundingClientRect(),t=l.querySelector('.road-track').getBoundingClientRect();return {x:a.left>=t.left-3&&a.right<=t.right+3,gate:a.right<=g.left+2,y:a.top>=box.top-2&&a.bottom<=box.bottom+2}})}""")
-    assert all(v['x'] and v['gate'] and v['y'] for v in metrics),(i,width,height,metrics)
   fixture.close();browser.close()
   print('Browser: 15 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:

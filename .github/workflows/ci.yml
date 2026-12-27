@@ -26,6 +26,7 @@ jobs:
       - run: pip install playwright Pillow
       - run: python scripts/gift-geometry.py
       - run: python -m playwright install --with-deps chromium
+      - run: python scripts/road-layout.py
       - run: python scripts/browser-test.py
       - run: python scripts/motion-plate-test.py
       - run: python scripts/quiz-layout.py
