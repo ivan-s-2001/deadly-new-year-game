@@ -57,7 +57,7 @@ export function makeConfiguredChallenge(roomId,variant,rng=Math.random,players=[
  case'boxes':return {...base,choices:fitGiftValues(d[0],players.length).map((value,i)=>({id:'abc'[i],label:['Синяя коробка','Золотая коробка','Красная коробка'][i],value})),prompt:'Выберите коробку. Её очки разделятся между всеми, кто выбрал её. Доля от 120 очков спасает тепло.'};
  case'risk':{const n=Math.max(2,players.length),capacity=n+Math.max(1,Math.min(2*n-1,Math.round(n*d[0])));return {...base,choices:[1,2,3],capacity,prompt:'Возьмите 1, 2 или 3 жетона тепла. Если суммарно превышен лимит, рискнувшие проиграют.'};}
  case'signal':{const seq=d[0].map(i=>signals[i]);return {...base,signals:seq,target:seq[d[1]],interval:2200,lead:1200,prompt:'Когда радио покажет символ «'+seq[d[1]]+'», нажмите «Поймал сигнал».'};}
- case'auction':return {...base,choices:[0,1,2,3,4,5],prize:d[0],prompt:'Сделайте закрытую ставку от 0 до 5. Каждая единица стоит 40 очков. Один максимальный участник получает приз; при равенстве приз остаётся в отеле.'};
+ case'auction':return {...base,choices:[0,1,2,3,4,5],prize:d[0],prompt:'Победит наибольшая неповторившаяся ставка от 1 до 5. Первый жетон бесплатный, каждый следующий стоит 40 очков. Платит только победитель. 0 — пропуск.'};
  case'unique':{const n=Math.max(2,players.length),count=Math.min(8,n+d[0]);return {...base,choices:Array.from({length:count},(_,i)=>d[1]+i),prompt:'Выберите номер двери. Награду получают только те, чью дверь не выбрал никто другой.'};}
  default:throw new Error('Неизвестная комната.');
  }
