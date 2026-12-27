@@ -37,7 +37,7 @@ def run(browser,room):
    if res.url.endswith('/api/stage-voice'):events.append({**res.request.post_data_json,'at':time.monotonic(),'response':res.json()})
    if '/question-voice/' in res.url and res.url.endswith('.ogg'):ogg.append((res.url,res.status))
   tv.on('response',response)
-  tv.add_init_script("""(()=>{window.qaAudio=[];const Original=window.Audio;window.Audio=function(...args){const a=new Original(...args);if(/(?:question-voice|\\/art\\/voice\\/)/.test(args[0]??'')){let clip=args[0];for(const k of ['playing','ended','error','pause'])a.addEventListener(k,()=>qaAudio.push({clip,event:k,t:performance.now(),duration:a.duration,current:a.currentTime}));}return a;};window.Audio.prototype=Original.prototype;})();""")
+  tv.add_init_script("""(()=>{window.qaAudio=[];const Original=window.Audio;window.Audio=function(...args){const a=new Original(...args);if(/(?:question-voice|\\/art\\/voice\\/|sfx-room-train-stop)/.test(args[0]??'')){let clip=args[0];for(const k of ['playing','ended','error','pause'])a.addEventListener(k,()=>qaAudio.push({clip,event:k,t:performance.now(),duration:a.duration,current:a.currentTime}));}return a;};window.Audio.prototype=Original.prototype;})();""")
   tv.goto(base+'/tv'); tv.locator('#sound-toggle').click(); ph.goto(base+'/join');ph.locator('#name').fill('Диспетчер');ph.locator('#join-form button[type=submit]').click();ph.locator('[data-act=start]').wait_for()
   host=ph.evaluate("localStorage.getItem('deadly-new-year-token')");others=[api('join',{'name':'Игрок '+str(x)})['token'] for x in range(2,6)]
   api('config',{'token':host,'rounds':1});api('start',{'token':host})
@@ -82,12 +82,41 @@ def run(browser,room):
     spans=[set(range(a,a+t['length'])) for a,t in zip(starts,c['trains'])]
     if all(t['arrival'][0]<=a+t['length']<=t['arrival'][1] for a,t in zip(starts,c['trains'])) and not any(spans[i]&spans[j] for i in range(3) for j in range(i+1,3)):solution=list(starts);break
    assert solution is not None
+   if tv.locator('#sfx-toggle').get_attribute('aria-pressed')!='true':tv.locator('#sfx-toggle').click()
    for i,x in enumerate(solution):ph.locator(f'[data-train-start="{i}:{x}"]').tap()
    assert 'Все три' in ph.locator('#train-plan-status').inner_text();ph.locator('#train-submit').tap();wait(lambda s:s['answered']==1)
    for token in others:assert attempt(token,turn,solution).get('accepted')
    s=api('state');assert s['phase']=='challenge' and s['answered']==5 and s['serverNow']<s['readUntil'] and s['deadline']-s['readUntil']==30000,s
    res=wait(lambda s:s['phase']=='challengeResult');assert all(e['good'] and e['delta']==250 for e in res['result']['entries']) and all(r['delivered']==3 for r in res['result']['meta']['reports'])
-   print('TRAIN: five valid phone answers accepted but held until spoken prompt completes; 30s preserved',flush=True)
+   tv.locator('.train-reveal').wait_for()
+   deadline=time.monotonic()+12
+   while time.monotonic()<deadline and not tv.evaluate("qaAudio.some(a=>a.clip.endsWith('train-stop.ogg')&&a.event==='ended')"):tv.wait_for_timeout(120)
+   cue=tv.evaluate("qaAudio.filter(a=>a.clip.endsWith('train-stop.ogg'))");assert len([a for a in cue if a['event']=='playing'])==1 and len([a for a in cue if a['event']=='ended'])==1,cue
+   assert abs(cue[-1]['duration']-.29)<.02,cue
+   # Compare actual public flag animation timeline to audio onset (allow
+   # Chromium scheduling and lag, not an earlier unrelated SFX).
+   delta=tv.evaluate("()=>{const f=document.querySelector('.train-result-flag'),a=f.getAnimations()[0],p=qaAudio.find(a=>a.clip.endsWith('train-stop.ogg')&&a.event==='playing');return p.t-(a.startTime+a.effect.getTiming().delay)}")
+   assert -150<=delta<=350,delta
+   print('TRAIN: five valid phone answers accepted but held until spoken prompt completes; 30s preserved; clockwork effect vs visible flag',round(delta),'ms, one real decode',flush=True)
+  elif room=='logic':
+   s=wait(lambda s:s['phase']=='challenge');turn=s['turn'];c=s['challenge'];assert c['kind']=='keylock' and c['voice'].endswith('q-936bdd1113df0eaf35d6.ogg') and s['deadline']-s['readUntil']==12000
+   tv.locator('#voice-toggle').click();ph.locator('.keylock-phone').wait_for();tv.locator('.keylock-stage').wait_for()
+   wait(lambda s:any(e['turn']==turn and e['event']=='start' and e['response'].get('ok') for e in events))
+   def solve(i,path):
+    if i==4:return path
+    for key in c['keys']:
+     if key['id'] not in path and all(key['shape'][f]==v for f,v in c['locks'][i]['rules']):
+      result=solve(i+1,path+[key['id']])
+      if result:return result
+    return None
+   solution=solve(0,[]);assert solution and len(set(solution))==4
+   for i,key in enumerate(solution):ph.locator(f'[data-keylock-key="{key}"]').tap();ph.locator(f'[data-keylock-lock="{i}"]').tap()
+   ph.locator('#keylock-send').tap();wait(lambda s:s['answered']==1)
+   for token in others:assert attempt(token,turn,solution).get('accepted')
+   pending=api('state')
+   if pending['phase']=='challenge':assert pending['answered']==5 and pending['deadline']-pending['readUntil']==12000
+   res=wait(lambda s:s['phase']=='challengeResult');assert all(e['good'] and e['delta']==240 for e in res['result']['entries']) and res['result']['meta']['witness']['matched']==4
+   print('KEYLOCK: actual four-key assignment through phone, five accepted, full input time after spoken prompt, authoritative 240 points each',flush=True)
   else:
    s=wait(lambda s:s['phase']=='preview');turn=s['turn'];tv.locator('#voice-toggle').click();ph.locator('#inventory-plus').wait_for();tv.locator('.inventory-open').wait_for()
    assert tv.locator('.inventory-item').count()==0;assert tv.locator('[data-inventory-progress]').inner_text()=='Опись сейчас начнётся'
@@ -116,7 +145,8 @@ def run(browser,room):
    print('INVENTORY:',first,'ms first batch; counted',count,'targets across',len(seen),'observed batches; 5 rapid answers held until active voice done',flush=True)
   active=[e for e in events if e['turn']==turn and e['kind']=='primary'];start=next(e for e in active if e['event']=='start');done=next(e for e in active if e['event']=='done');assert start['response'].get('ok') and done['response'].get('ok'),active
   audio=tv.evaluate('qaAudio');assert ogg and all(status==200 or status==206 for url,status in ogg),ogg
-  played=[a for a in audio if a['event']=='playing' and 'question-voice' in a['clip']];finished=[a for a in audio if a['event']=='ended' and 'question-voice' in a['clip']];assert played and finished and not any(a['event']=='error' for a in audio),audio
+  activeClip={'sequence':'q-aa00c7d1bcfa16c56e89.ogg','logic':'q-936bdd1113df0eaf35d6.ogg'}.get(room,'question-voice')
+  played=[a for a in audio if a['event']=='playing' and activeClip in a['clip']];finished=[a for a in audio if a['event']=='ended' and activeClip in a['clip']];assert played and finished and not any(a['event']=='error' for a in audio),audio
   assert 0<finished[0]['duration'] and abs(finished[0]['current']-finished[0]['duration'])<.2,audio
   active_clips=set()
   for a in audio:
@@ -130,5 +160,5 @@ def run(browser,room):
   server.terminate();server.wait(timeout=10)
 with sync_playwright() as pw:
  browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
- for room in os.environ.get('MECHANICS_VOICE_IDS','signal,estimate,sequence').split(','):run(browser,room)
+ for room in os.environ.get('MECHANICS_VOICE_IDS','signal,estimate,sequence,logic').split(','):run(browser,room)
  browser.close()

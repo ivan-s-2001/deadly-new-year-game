@@ -54,7 +54,7 @@ export function bindPuppets(doc=globalThis.document){
  if(!doc||reduce())return;
  // Shared TV cast, challenge actors, scores, finishing road and one local
  // phone preview. Catalogue thumbnails do not run a separate animation clock.
- for(const img of doc.querySelectorAll('.opening-cast .opening-puppet img.avatar,.cast .guest img.avatar,.scene-actors .guest img.avatar,.score-dolls .guest img.avatar,.quiz-cast img[data-avatar],.road-marker:not(.race-result-marker) img.race-avatar,.phone-hero-preview img.phone-avatar,.phone .waiting img.phone-avatar,.phone .phone-result img.phone-avatar')){
+ for(const img of doc.querySelectorAll('.opening-cast .opening-puppet img.avatar,.cast .guest img.avatar,.scene-actors .guest img.avatar,.score-dolls .guest img.avatar,.quiz-cast img[data-avatar],.keylock-stage:not(.keylock-result) img.keylock-avatar,.road-marker:not(.race-result-marker) img.race-avatar,.phone-hero-preview img.phone-avatar,.phone .waiting img.phone-avatar,.phone .phone-result img.phone-avatar')){
   const id=Number(img.dataset.avatar);
   if(id<1||id>8||bound.has(img))continue;
   const slot=doc.createElement('span');slot.className='puppet-slot';img.before(slot);slot.append(img);

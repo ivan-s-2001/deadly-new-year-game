@@ -58,6 +58,10 @@ try:
   s=api('state')
   for i,t in enumerate(others):api('answer',{'token':t,'turn':s['turn'],'value':min(count+i+1,s['challenge']['max'])})
   tv.wait_for_selector('.inventory-reveal')
+  # A fresh TV must actually observe one visible press cel before it settles.
+  tv.wait_for_function("()=>{const x=document.querySelector('.inventory-stamp');return x&&+getComputedStyle(x).opacity>.8}",timeout=1200)
+  tv.wait_for_function("()=>{const x=document.querySelector('.inventory-reveal');return x&&+getComputedStyle(x.querySelector('.inventory-ink-impression')).opacity>.8&&+getComputedStyle(x.querySelector('.inventory-count-copy')).opacity>.99&&+getComputedStyle(x.querySelector('.inventory-stamp')).opacity<.05}")
+  assert int(tv.locator('.inventory-count-copy strong').text_content())==count
   for w,h in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
    tv.set_viewport_size({'width':w,'height':h});tv.wait_for_timeout(500);tv.screenshot(path=str(OUT/f'inventory-result-{w}x{h}.jpg'))
    d=tv.locator('.stage').evaluate("e=>({scroll:e.scrollHeight,client:e.clientHeight,bottom:e.getBoundingClientRect().bottom,H:innerHeight})")

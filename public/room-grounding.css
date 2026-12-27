@@ -1,0 +1,20 @@
+/* Stage fittings only: never change player layout or touch controls. */
+.tv .room-grounding{
+ position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden;
+}
+.tv .room-grounding .grounding-rail-shadow{stroke:#140d0a;stroke-width:6;stroke-linecap:round;opacity:.65}
+.tv .room-grounding .grounding-rail{stroke:#815f3b;stroke-width:3;stroke-linecap:round}
+.tv .room-grounding .grounding-rail-shine{stroke:#c39b65;stroke-width:.7;stroke-linecap:round;opacity:.72}
+.tv .room-grounding .grounding-eyelet{fill:#4a3424;stroke:#9b744c;stroke-width:1}
+.tv .room-grounding .grounding-string-shadow{stroke:#1e150f;stroke-width:2.6;opacity:.68}
+.tv .room-grounding .grounding-string{stroke:#b29268;stroke-width:1.05;opacity:.82}
+.tv .room-theatre[data-room="route"] .route-mounted-board{position:relative;isolation:isolate;display:grid;place-items:center;min-height:0;max-height:100%;min-width:0}
+.tv .room-theatre[data-room="route"] .route-mounted-board .route-board{position:relative;z-index:1}
+.tv .room-theatre[data-room="route"] .route-stand{position:absolute;top:98%;left:-2%;width:104%;height:52%;object-fit:fill;object-position:center top;pointer-events:none;z-index:0;filter:drop-shadow(0 3px 4px #07111b99);max-height:none}
+/* The sign legs reach the snowy near promenade in both the active and result
+   camera framing. Its caption is a paper slip attached on a short crosspiece. */
+.tv .room-theatre[data-room="route"] .route-stand{height:var(--route-support-height,52%);max-width:none}
+.tv .room-theatre[data-room="route"] .route-key{position:relative;isolation:isolate;border:0;background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;color:#342617;padding:clamp(7px,1.3vh,14px) clamp(10px,1.1vw,20px);text-shadow:none;filter:drop-shadow(0 3px 4px #07111b99)}
+.tv .room-theatre[data-room="route"] .route-key b{color:#603124}
+.tv .room-theatre[data-room="route"] .route-key span,.tv .room-theatre[data-room="route"] .route-key small{color:#342617}
+.tv .room-theatre[data-room="route"] .route-key::before{content:"";position:absolute;z-index:-1;left:calc(-1 * clamp(7px,1.2vw,22px));top:43%;width:clamp(7px,1.2vw,22px);height:clamp(5px,.9vh,10px);background:linear-gradient(#855936,#51351e 75%,#9a7247)}

@@ -1,4 +1,4 @@
-import {train} from './visible-playtest.mjs';
+import {train,keylock} from './visible-playtest.mjs';
 /* MODEL playtest, not the live TestBots policy. In this explicit statistical
  * experiment a stated percentage knows trivia/anagrams. Physical room inputs
  * still use real public observations/visible rules and the real Game API.
@@ -26,7 +26,7 @@ function choose(g,i,policy,observed){const d=g.currentChallenge.data,r=g.current
  case'word':return expert?d.correct:'не знаю'; // declared knowledge-policy oracle only
  case'bluff':return 'Версия '+i;
  case'sequence':return expert?train(c):c.trains.map(t=>int(0,c.slots-t.length));
- case'logic':return expert?d.correct:pick(c.choices).id; // declared oracle
+ case'logic':return expert?keylock(c):shuffle(c.keys.map(k=>k.id)).slice(0,4);
  case'auction':return smart?(i===0?1:0):int(1,maxAuctionBid(p.score));
  case'unique':return smart?c.choices[i]:pick(c.choices);
  case'estimate':return policy==='blind'?int(c.min,c.max):Math.min(c.max,observed.inventory[i]??0);

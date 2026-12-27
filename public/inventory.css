@@ -61,3 +61,52 @@
 .inventory-batch{height:100%;min-height:0;align-items:flex-end}
 .inventory-item{flex:0 1 min(28%,26vh);width:min(28%,26vh);height:96%;min-height:0;max-height:100%;display:block}
 .inventory-item img{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;object-position:center bottom}
+
+/* Physical inventory outcome: counted objects settle on one or two shelves,
+   the stamp hits the reserved blank field, and a distinct ink impression
+   remains before the actors' existing reveal cue. Absolute server offset
+   prevents a rejoined TV from replaying a historical press. */
+.tv .room-outcome-shot[data-room="estimate"] .inventory-reveal{align-items:end;gap:clamp(7px,1.3vw,26px)}
+.inventory-counted{grid-template-columns:repeat(var(--inventory-cols,6),minmax(0,1fr));}
+.inventory-counted[data-rows="1"]::before{display:none}
+.inventory-result-item{position:relative;min-width:0;min-height:0;height:clamp(40px,9vh,100px)}
+.inventory-result-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;animation:inventory-reveal .23s steps(2,end) calc(var(--item)*12ms + var(--inventory-offset)) both}
+.inventory-reveal-paper{position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:end;gap:clamp(4px,.7vw,12px);min-width:clamp(140px,34%,385px);padding:clamp(9px,1.25vh,16px) clamp(9px,1.25vw,25px);text-align:center;isolation:isolate;}
+.inventory-count-copy{display:grid;justify-items:center;gap:2px;min-width:0;animation:inventory-count-inscription .48s steps(1,end) var(--inventory-offset) both}
+.inventory-count-copy small{font-size:clamp(9px,1.18vh,15px);letter-spacing:.08em}
+.inventory-count-copy strong{font-size:clamp(32px,6.8vh,84px)}
+.inventory-count-copy span{font-size:clamp(10px,1.5vh,20px);overflow-wrap:anywhere;line-height:1.04}
+.inventory-ink-field{position:relative;align-self:stretch;min-height:clamp(50px,8vh,105px);min-width:0;display:grid;place-items:end center;isolation:isolate;}
+.inventory-ink-impression{width:100%;max-width:128px;border:2px double #944934;color:#904431;padding:3px 1px 2px;display:grid;justify-items:center;line-height:1.03;transform:rotate(-8deg);mix-blend-mode:multiply;opacity:.86;animation:inventory-ink-transfer .48s steps(1,end) var(--inventory-offset) both;}
+.inventory-ink-impression span,.inventory-ink-impression b{font:850 clamp(8px,1.05vh,15px)/1.04 Golos,sans-serif;letter-spacing:.015em;white-space:nowrap;}
+.inventory-ink-impression b{font-size:clamp(9px,1.35vh,18px)}
+.inventory-stamp{position:absolute;left:50%;bottom:4%;width:115%;max-width:150px;height:clamp(76px,15vh,168px);object-fit:contain;object-position:center bottom;z-index:2;pointer-events:none;filter:drop-shadow(3px 3px 4px #27100670);animation:inventory-stamp-press .68s steps(1,end) var(--inventory-offset) both;}
+@keyframes inventory-count-inscription{0%{opacity:0}100%{opacity:1}}
+@keyframes inventory-ink-transfer{0%{opacity:0}100%{opacity:.86}}
+@keyframes inventory-stamp-press{0%{opacity:0;transform:translate(-50%,-55%)}18%{opacity:1;transform:translate(-50%,-55%)}55%{opacity:1;transform:translate(-50%,0)}76%{opacity:1;transform:translate(-50%,-38%)}100%{opacity:0;transform:translate(-50%,-38%)}}
+@media(prefers-reduced-motion:reduce){.inventory-count-copy,.inventory-ink-impression{animation:none;opacity:1}.inventory-stamp{display:none}.inventory-result-item img{animation:none;opacity:1}}
+/* Closing the ledger is a closer camera composition. Raise the practical
+   shelving and its contents together, rather than zooming a background or
+   letting larger objects drift under the actors. The headline identifies
+   the shot but the number itself remains hidden until the ink is transferred. */
+.tv .room-outcome-shot[data-room="estimate"] .room-outcome-title{animation:none}
+.tv .room-outcome-shot[data-room="estimate"] .room-surface-wide{bottom:clamp(74px,20vh,218px)}
+.tv .room-outcome-shot[data-room="estimate"] .inventory-reveal{width:min(94%,1360px);margin-bottom:calc(clamp(74px,20vh,218px) + clamp(29px,7vh,78px) - 5px)}
+.inventory-result-item{height:clamp(50px,11vh,125px)}
+.inventory-reveal-paper{min-width:clamp(158px,36%,420px);padding-block:clamp(13px,1.8vh,22px)}
+.inventory-count-copy strong{font-size:clamp(43px,8.5vh,110px)}
+.inventory-stamp{height:clamp(86px,16vh,180px)}
+/* The elevated display is an actual wall-mounted wooden ledge. Two braces
+   cut from the same original timber surface ground it to the room, and the
+   paper sits on the tabletop instead of hovering over the front edge. */
+.tv .room-outcome-shot[data-room="estimate"] .room-set::before,
+.tv .room-outcome-shot[data-room="estimate"] .room-set::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ bottom:calc(clamp(74px,20vh,218px) - clamp(28px,5.5vh,58px) + 1px);
+ height:clamp(28px,5.5vh,58px);width:clamp(22px,4.6vw,61px);
+ background:linear-gradient(100deg,#75431b48,#170e09c7),url('/art/prop-room-shelf.webp') center/auto 145%;
+ clip-path:polygon(0 0,100% 0,32% 100%,0 100%);box-shadow:inset 4px 0 7px #3a2117;
+}
+.tv .room-outcome-shot[data-room="estimate"] .room-set::before{left:23%}
+.tv .room-outcome-shot[data-room="estimate"] .room-set::after{right:23%;transform:scaleX(-1)}
+.inventory-reveal-paper{transform:translateY(clamp(3px,.6vh,7px))}

@@ -15,9 +15,13 @@ export function syncInventoryTV(c,root=document){
  batch.dataset.batch=String(c.batch.index);batch.style.setProperty('--batch-ms',c.batch.duration+'ms');batch.innerHTML=batchMarkup(c.batch);
  if(progress)progress.textContent='Опись '+(c.batch.index+1)+' / '+c.batch.total;
 }
-export function inventoryReveal(m){
- const items=Array.from({length:Number(m.count)},(_,i)=>`<span class="inventory-result-item" style="--item:${i}">${pic(m.targetItem)}</span>`).join('');
- return `<div class="inventory-reveal"><div class="inventory-counted">${items}</div><div class="inventory-reveal-paper"><small>В ОПИСИ</small><strong>${Number(m.count)}</strong><span>${e(m.targetItem.label)}</span></div></div>`;
+export function inventoryReveal(m,s={}){
+ const count=Math.max(0,Number(m.count)||0),rows=count>6?2:1,cols=Math.max(1,Math.ceil(count/rows));
+ const elapsed=Math.max(0,Number(s.serverNow??0)-Number(s.phaseStarted??0));
+ const items=Array.from({length:count},(_,i)=>`<span class="inventory-result-item" style="--item:${i}">${pic(m.targetItem)}</span>`).join('');
+ // The inventory is accepted, not the individual player's guess. The seal
+ // stays on the document after the practical stamp is lifted.
+ return `<div class="inventory-reveal" style="--inventory-offset:-${elapsed}ms"><div class="inventory-counted" data-rows="${rows}" style="--inventory-cols:${cols}">${items}</div><div class="inventory-reveal-paper"><div class="inventory-count-copy"><small>В ОПИСИ</small><strong>${count}</strong><span>${e(m.targetItem.label)}</span></div><div class="inventory-ink-field" aria-hidden="true"><div class="inventory-ink-impression"><span>ОПИСЬ</span><b>ПРИНЯТА</b></div><img class="inventory-stamp" src="/art/prop-inventory-stamp.webp" alt=""></div></div></div>`;
 }
 export function inventoryPhone(c,phase,value=0){
  const preview=phase==='preview';

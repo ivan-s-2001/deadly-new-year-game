@@ -13,10 +13,11 @@ export function routeBoard(c,{phone=false,path=[]}={}){
   return phone?`<button type="button" class="route-cell ${x.type}" data-route-cell="${e(x.id)}" aria-label="${label}, ряд ${x.row+1}, столбец ${x.col+1}">${inner}</button>`:`<div class="route-cell ${x.type}" aria-label="${label}">${inner}</div>`;
  }).join('')}${points?`<svg class="route-line" viewBox="0 0 ${Number(cols)} ${Number(rows)}" aria-hidden="true"><polyline points="${points}" pathLength="1" fill="none" stroke="currentColor" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</div>`;
 }
+const mountedRoute=(c,opts)=>`<div class="route-mounted-board">${pic('prop-route-stand','route-stand')}${routeBoard(c,opts)}</div>`;
 const receiptList=(items,phone=false)=>`<div class="receipt-list ${phone?'touch-receipt':''}">${items.map(x=>phone?`<button type="button" class="receipt-item" data-receipt-item="${e(x.id)}" aria-pressed="false"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong><i aria-hidden="true"></i></button>`:`<div class="receipt-item"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong></div>`).join('')}</div>`;
 export function extraTV(c,phase){
  if(c.kind==='dial')return `<div class="dial-board">${pic('prop-room-dial','dial-prop')}<div class="dial-paper"><small>${phase==='preview'?'КОД ВЫХОДА':'ЛИНИЯ ОБОРВАНА'}</small>${digits(phase==='preview'?c.preview:pad(c.digits))}</div></div>`;
- if(c.kind==='route')return `<div class="route-tv">${routeBoard(c)}<aside class="route-key"><b>До ${Number(c.maxSteps)} шагов</b><span>× — сугроб</span><span>Вход → выход</span></aside></div>`;
+ if(c.kind==='route')return `<div class="route-tv">${mountedRoute(c)}<aside class="route-key"><b>До ${Number(c.maxSteps)} шагов</b><span>× — сугроб</span><span>Вход → выход</span></aside></div>`;
  if(c.kind==='receipt')return `<div class="receipt-tv">${pic('prop-room-register','receipt-prop')}<div class="receipt-paper"><strong>РОВНО ${Number(c.target)} ₽</strong>${receiptList(c.items)}</div></div>`;
  return null;
 }
@@ -47,7 +48,7 @@ export function extraReveal(s,r){const m=r.meta??{};
  if(m.room==='route'){
    const shown=(m.routes??[]).find(x=>x.good)??(m.routes??[]).find(x=>x.path?.length);
    const name=s.players.find(p=>p.id===shown?.id)?.name;
-   return `<div class="route-result">${routeBoard(m,{path:shown?.path??[]})}<aside class="route-key"><b>${name?e(name):'Маршрут'}</b><span>${shown?.good?'Добрался до ворот':'Не добрался'}</span><small>Допустимо несколько путей</small></aside></div>`;
+   return `<div class="route-result">${mountedRoute(m,{path:shown?.path??[]})}<aside class="route-key"><b>${name?e(name):'Маршрут'}</b><span>${shown?.good?'Добрался до ворот':'Не добрался'}</span><small>Допустимо несколько путей</small></aside></div>`;
  }
  if(m.room==='receipt'){
    const shown=(m.receipts??[]).find(x=>x.good)??(m.receipts??[]).find(x=>x.items?.length),selected=(m.items??[]).filter(x=>shown?.items?.includes(x.id));

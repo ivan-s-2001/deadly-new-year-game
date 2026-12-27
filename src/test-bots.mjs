@@ -1,3 +1,10 @@
+import {keyFits} from './keylock-room.mjs';
+export function keyLockVisibleAnswer(rng,c,skill=.5){
+ const buckets=Array.from({length:5},()=>[]);
+ function walk(i,a,n){if(i===4){buckets[n].push(a);return;}walk(i+1,[...a,null],n);for(const k of c.keys)if(!a.includes(k.id))walk(i+1,[...a,k.id],n+Number(keyFits(k,c.locks[i])));}
+ walk(0,[],0);const roll=rng(),level=roll<skill*.55?4:roll<skill+.1?3:roll<.90?2:1;
+ return buckets[level][Math.floor(rng()*buckets[level].length)];
+}
 import {garlandMask,PORT} from './garland-room.mjs';
 import {wordPuzzle} from '../public/word-ui.js';
 // Server-only synthetic players. No network requests, real-time timers or
@@ -245,7 +252,7 @@ export class TestBots {
     if(state.phase==='bluffVote')return pick(rng,c.choices.filter(x=>x.id!==c.own))?.id;
     switch(c.room.id){
       case 'memory':{const remembered=this.#memoryPreview.get(id),lost=remembered?.filter(x=>!c.remaining.includes(x)).find(x=>c.choices.includes(x));return lost&&rng()<skill+.18?lost:pick(rng,c.choices.filter(x=>x!==lost).length?c.choices.filter(x=>x!==lost):c.choices);}
-      case 'logic':return pick(rng,c.choices).id;
+      case 'logic':return keyLockVisibleAnswer(rng,c,skill);
       case 'sequence':return c.kind==='train-dispatch'?trainVisibleAnswer(rng,c,skill):pick(rng,c.choices).id;
       case 'boxes':return rng()<.27?[...c.choices].sort((a,b)=>b.value-a.value)[0].id:pick(rng,c.choices).id;
       case 'risk':return pick(rng,[1,1,2,2,3]);

@@ -55,6 +55,15 @@ def solve_garland(c):
  rot=visit(c['source'],8,{c['source']},{})
  assert rot is not None,c
  return [rot.get(i,t['rotation']) for i,t in enumerate(c['tiles'])]
+def solve_keylock(c):
+ def walk(i,path):
+  if i==4:return path
+  for k in c['keys']:
+   if k['id'] not in path and all(k['shape'][f]==v for f,v in c['locks'][i]['rules']):
+    out=walk(i+1,path+[k['id']])
+    if out:return out
+  return None
+ result=walk(0,[]);assert result;return result
 def solve_train(c):
  from itertools import product
  for starts in product(*(range(c['slots']-t['length']+1) for t in c['trains'])):
@@ -271,6 +280,10 @@ try:
       phone.locator('[data-symbol="'+char+'"]:not(:disabled)').first.click()
      assert phone.locator('#word-input').input_value()==correct
      phone.locator('#word-send').click();phone.wait_for_selector('.waiting')
+    if rid=='logic':
+     for j,key in enumerate(solve_keylock(c)):
+      phone.locator(f'[data-keylock-key="{key}"]').click();phone.locator(f'[data-keylock-lock="{j}"]').click()
+     phone.locator('#keylock-send').click();phone.wait_for_selector('.waiting')
     if rid=='sequence':
      sel=solve_train(c);phone.wait_for_selector('.train-controller')
      phone.locator('[data-train-start="0:0"]').click();phone.locator('[data-train-start="1:0"]').click();assert 'Наложение' in phone.locator('#train-plan-status').inner_text()
@@ -305,7 +318,7 @@ try:
      elif rid=='signal':value=radio_answer
      elif rid=='word':value='Снег'
      elif rid=='bluff':value='Праздничная вещь '+str(i)
-     elif rid=='logic':value=c['choices'][0]['id']
+     elif rid=='logic':value=solve_keylock(c)
      elif rid=='sequence':value=solve_train(c)
      elif rid=='estimate':value=min(c['max'],inventory_count+i)
      elif rid=='dial':value='0'*c['digits']
@@ -330,14 +343,14 @@ try:
   tv.close();host.close();phone.close()
   # Exhaust every authored logic prompt with the real TV renderer, including
   # the longest prompt that a randomized session did not always select.
-  fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {logic,rooms} from './src/content.mjs';
-let cases=[];for(const item of logic){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);const q=g.shuffledQuestion(item);g.currentChallenge={room:rooms.find(r=>r.id==='logic'),data:{...q,prompt:item.text,choices:q.options}};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
+  fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {KEYLOCK_ROOM,KEYLOCK_VARIANTS,createKeyLock} from './src/keylock-room.mjs';
+let cases=[];for(const item of KEYLOCK_VARIANTS){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:KEYLOCK_ROOM,data:createKeyLock(item,g.rng)};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
   def fixture_page(sample):
    page=browser.new_page(viewport={'width':1920,'height':1080})
    page.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(sample)))
    page.goto(base+'/tv');return page
   for i,sample in enumerate(fixtures):
-   fixture=fixture_page(sample);fixture.wait_for_selector('.room-play[data-room="logic"]')
+   fixture=fixture_page(sample);fixture.wait_for_selector('.keylock-stage[data-room="logic"]')
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'logic variant {i+1} {width}x{height}',f'20-logic-worst-{width}x{height}.png' if i==0 else None)
    fixture.close()

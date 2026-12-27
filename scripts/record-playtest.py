@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
             tokens=[ht]+[req('/api/join',{'name':name,'avatar':i})['token'] for i,name in enumerate(names,2)]
             bank=req('/api/editor/bank')['pack'];questions={q['text']:q for q in bank['quiz']+bank['final']}
             post('config',ht,automatic=not FULL,seed='director-full' if FULL else 'adaptive-playtest-7',**({'rounds':state()['totalRoomTypes']} if FULL else {}))
-            room_bank=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {words,bluffs,logic} from './src/content.mjs';console.log(JSON.stringify({words,bluffs,logic}));"],cwd=ROOT))
+            room_bank=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {words,bluffs} from './src/content.mjs';console.log(JSON.stringify({words,bluffs}));"],cwd=ROOT))
             tv.bring_to_front();tv.wait_for_function("() => document.querySelectorAll('.guest').length===5")
             tv.screenshot(path=str(OUT/'expected-lobby.png'));
             if not DRY:
@@ -186,7 +186,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         elif rid=='word':val=next(x['answer'] for x in room_bank['words'] if x['clue']==c['prompt']) if i==0 else 'Труп'
                         elif rid=='bluff':val=['Старинное проклятье на оливье','Человека замели снегом','Советский сорт конфет','Тайное имя консьержа','Гость, который не платит'][i]
                         elif rid=='logic':
-                            bank=room_bank['logic'];correct=next(x['correct'] for x in bank if x['text']==c['prompt']);val=correct if i==0 else next(x['id'] for x in c['choices'] if x['id']!=correct)
+                            val=solve_visible('keylock',[c]);val=val if i==0 else [k if j<i%4 else None for j,k in enumerate(val)]
                         elif rid=='sequence':val=solve_visible('train',[c]) if i==0 else [0,0,None]
                         elif rid=='estimate':val=min(c['max'],inventory_count+i)
                         elif rid=='snowball':val=solve_visible('snowball',[now['challenge'],i])

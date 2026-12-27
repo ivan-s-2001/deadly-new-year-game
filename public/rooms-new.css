@@ -588,3 +588,21 @@
 .tv .room-live-shot[data-room="bluff"] .bluff-prop>.bluff-term.long-term strong{font-size:clamp(23px,min(2.5vw,5.3vh),50px);overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}
 .storm-warning{font:800 clamp(12px,1.8vh,22px)/1.16 Golos,system-ui,sans-serif;color:#63271b;margin:.3em 0}
 .live-storm-warning{display:inline-block;background:#142b36d9;color:#e4f2ff;padding:.25em .6em;border-radius:4px;text-shadow:none}
+/* TV compositions: the tree and archive ballot are the subject, not a tiny
+   decoration below a wall or a thin line of type across empty paper. */
+.tv .room-live-shot[data-room="memory"] .room-action{width:min(65%,1130px)}
+.tv .room-live-shot[data-room="memory"] .memory-board{height:clamp(270px,72vh,782px);aspect-ratio:1.07;max-height:100%;max-width:100%;align-self:end}
+.tv .room-live-shot[data-room="memory"] .tree-ornament .ornament-sprite{height:clamp(40px,9vh,100px)}
+.tv .room-live-shot[data-room="memory"] .tree-ornament span{font-size:clamp(13px,min(2vw,2.4vh),26px);font-weight:770}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio{min-height:min(80%,520px);padding:clamp(22px,3.8vh,45px) clamp(30px,4vw,70px)}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-answers.bluff-sparse{grid-template-columns:1fr;gap:clamp(7px,1.3vh,16px);width:100%;max-width:none}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio .bluff-sparse .tv-option{font-size:clamp(17px,min(2.4vw,3.2vh),35px);line-height:1.15;grid-template-columns:1.3em minmax(0,1fr);gap:.66em;padding:clamp(3px,.5vh,7px) 0}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio .bluff-medium .tv-option{font-size:clamp(15px,min(2vw,2.8vh),31px);line-height:1.16}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio:has(.bluff-dense){padding:clamp(18px,3.2vh,38px) clamp(25px,3.5vw,58px);height:min(100%,520px)}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-dense{gap:clamp(5px,.9vh,12px) clamp(10px,1.2vw,24px)}
+/* The portrait sprite is narrower than its layout box; align its actual
+   trunk to the slot coordinate origin, rather than left-aligning the PNG. */
+.tv .room-theatre[data-room="memory"] .memory-board .memory-preview-tree{left:50%;right:auto;transform:translateX(-50%);width:auto}
+.tv .room-outcome-shot[data-room="memory"] .memory-board{height:clamp(220px,62vh,670px);aspect-ratio:1.07;max-height:100%;max-width:100%}
+.tv .room-outcome-shot[data-room="memory"] .tree-ornament .ornament-sprite{height:clamp(32px,8vh,80px)}
+.tv .room-outcome-shot[data-room="memory"] .tree-ornament span{font-size:clamp(12px,min(1.7vw,2.1vh),24px)}

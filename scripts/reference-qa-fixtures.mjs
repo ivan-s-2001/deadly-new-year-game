@@ -1,4 +1,4 @@
-import {train} from './visible-playtest.mjs';
+import {train,keylock} from './visible-playtest.mjs';
 /* Independent visual fixtures: the same Game class and public state as the
  * production entry point. Controlled clock and deterministic choices. No
  * private solution is added to the browser state. Not a real phone playtest. */
@@ -55,6 +55,7 @@ function choice(room,d,p,i){
  if(room==='signal'){const pair=radioCorrect(d);return good?pair:[...pair].reverse();}
  if(room==='snowball')return d.roles[p.id]==='hide'?{type:'hide',bank:d.banks[i%d.banks.length].id,cover:good}:{type:'throw',bank:d.banks[0].id};
  if(room==='garland')return good?d.solution:d.tiles.map(t=>t.rotation);
+ if(room==='logic')return good?keylock(d):keylock(d).map((id,j)=>j<2?id:null);
  if(room==='sequence')return good?train(d):[0,0,null];
  return good?d.correct:d.choices.find(x=>x.id!==d.correct).id;
 }

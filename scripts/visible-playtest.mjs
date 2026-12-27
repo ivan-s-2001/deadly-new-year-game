@@ -1,3 +1,7 @@
+export function keylock(c){
+ function walk(i,path){if(i===4)return path;for(const k of c.keys)if(!path.includes(k.id)&&c.locks[i].rules.every(([f,v])=>k.shape[f]===v)){const a=walk(i+1,[...path,k.id]);if(a)return a;}}
+ const result=walk(0,[]);if(!result)throw Error('No visible key matching');return result;
+}
 // Solve only visible labels/tiles, never read hidden server challenge answers.
 export function kitchen(c){
  return c.items.filter(x=>{const n=x.tags.filter(t=>c.rules.includes(t)).length;return c.mode==='either'?n>=1:c.mode==='one'?n===1:n===2;}).map(x=>x.id);

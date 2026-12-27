@@ -1,0 +1,128 @@
+/* One physical keeper's cabinet, exact key silhouettes and separate mechanisms. */
+.tv:has(>.keylock-stage){grid-template-rows:auto minmax(0,1fr);grid-template-areas:"status" "stage";gap:5px}
+.tv:has(>.keylock-stage)>.cast{display:none!important}
+.tv .stage.keylock-stage{grid-area:stage;display:grid;grid-template-rows:auto minmax(0,1fr) clamp(96px,20vh,204px) auto;grid-template-columns:minmax(0,1fr);width:100%;height:100%;min-height:0;gap:clamp(4px,.75vh,10px);align-items:stretch;justify-items:stretch;overflow:hidden;padding:0 1%;isolation:isolate}
+.keylock-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#1d130e15 25%,#170b06a0 95%);pointer-events:none}
+.keylock-heading{min-width:0;max-width:76%;justify-self:center;align-self:start;color:#fff0c8;text-shadow:0 2px 6px #160c08;text-align:center}
+.keylock-heading small{font:800 clamp(10px,1vw,17px)/1.13 Golos,var(--font);letter-spacing:.09em;text-transform:uppercase;color:#e3c28d}
+.tv .keylock-heading h2{max-width:100%;font:850 clamp(22px,min(3.2vw,5.1vh),53px)/1.04 var(--display);margin:.07em 0;overflow-wrap:anywhere}
+.keylock-heading p{font:750 clamp(11px,min(1.38vw,2.1vh),22px)/1.2 Golos,var(--font);max-width:70ch;margin:0 auto;text-wrap:pretty}
+.keylock-clock,.keylock-count{position:absolute;top:3%;z-index:4;font-size:clamp(10px,1vw,19px);max-width:13%}
+.keylock-clock{left:0}.keylock-count{right:0}
+.tv .keylock-clock .clock{min-width:0;width:clamp(44px,6.1vw,113px);font-size:clamp(19px,2.6vw,46px)}
+.keylock-cabinet{position:relative;width:min(100%,1600px);height:100%;max-height:min(62vh,600px);min-height:0;justify-self:center;align-self:center;isolation:isolate;filter:drop-shadow(0 10px 12px #100905a0)}
+.keylock-board-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1}
+.keylock-board-content{position:absolute;inset:7% 4.5% 10%;display:grid;grid-template-rows:minmax(0,1.08fr) auto minmax(0,.82fr);gap:clamp(2px,.65vh,9px);min-height:0;min-width:0}
+.keylock-locks,.keylock-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,18px);align-items:stretch;min-height:0;min-width:0}
+.keylock-slot{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;justify-items:center;min-height:0;min-width:0;gap:clamp(1px,.4vh,5px);color:#fbe2aa;text-shadow:0 2px 3px #1e0e07}
+.keylock-slot>strong{font:850 clamp(14px,min(2vw,3vh),32px)/1.06 var(--display);white-space:nowrap}
+.keylock-rule{font:800 clamp(10px,min(1.25vw,1.9vh),20px)/1.15 Golos,var(--font);text-align:center;min-width:0;max-width:100%;color:#fff3d4;overflow-wrap:anywhere}
+.keylock-hardware-space{width:100%;height:100%;min-height:0;min-width:0;container-type:size;display:grid;place-items:center}.keylock-lock-hardware{position:relative;width:min(100cqw,207.5cqh,260px);height:min(100cqh,48.19277cqw,125.3px);min-height:0;min-width:0;aspect-ratio:2.075;isolation:isolate}
+.keylock-lock-hardware .keylock-lockplate{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:drop-shadow(0 3px 4px #1a0e07)}
+.keylock-bolt{position:absolute;left:8%;top:43%;width:35%;height:17%;border:1px solid #39200d;border-radius:4px;background:#3a2320;box-shadow:inset 0 0 6px #110c07;overflow:hidden}
+.keylock-bolt::after{content:"";position:absolute;inset:14% 12% 14% 0;background:linear-gradient(180deg,#efcb86,#875321 55%,#c19446);border:1px solid #5b361e;border-radius:2px;box-shadow:0 1px 3px #080501}
+.keylock-insert{position:absolute;left:calc(62.1% - var(--shift));top:40%;width:66%;transform:translateY(-50%);transform-origin:var(--tip) 50%;opacity:0;z-index:3;filter:drop-shadow(0 2px 2px #1e0c04)}
+.keylock-key-svg{width:100%;height:100%;display:block;max-height:100%;overflow:visible}
+.keylock-status{font:800 clamp(10px,min(1.28vw,1.8vh),18px)/1.08 Golos,var(--font);min-height:1em;margin-top:3px;color:#eaba9c;white-space:nowrap}
+.keylock-slot[data-fits=true] .keylock-status{color:#d0f0b4}
+.keylock-divider{position:relative;display:grid;place-items:center;min-height:20px;min-width:0;color:#e6c18a;text-shadow:0 2px 5px #221006}
+.keylock-divider>span:last-child{position:relative;background:#402219;padding:0 .7em;font:850 clamp(10px,min(1.3vw,2vh),21px)/1.1 Golos,var(--font);letter-spacing:.04em}
+.keylock-bar{position:absolute;left:0;right:0;top:43%;height:4px;border-radius:2px;background:linear-gradient(#ddb77b,#805425);box-shadow:0 2px 3px #180d07}
+.keylock-bar:before,.keylock-bar:after{content:"";position:absolute;top:-2px;width:9px;height:9px;border-radius:50%;background:#c59b5c;border:1px solid #3b2515}.keylock-bar:before{left:0}.keylock-bar:after{right:0}
+.keylock-tray{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.9vw,13px)}
+.keylock-tray-key{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;gap:2px;min-height:0;min-width:0;position:relative;text-shadow:0 2px 3px #130a03;color:#ffebc5}
+.keylock-tray-key>b{font:850 clamp(14px,min(2vw,2.8vh),28px)/1 Oswald,Golos,sans-serif;color:#f6cb84}
+.keylock-tray-key .keylock-key-svg{width:100%;max-width:180px;height:100%;filter:drop-shadow(0 4px 3px #231006)}
+.keylock-tray-key>span{font:750 clamp(10px,min(1.15vw,1.8vh),19px)/1.18 Golos,var(--font);max-width:100%;text-align:center;overflow-wrap:anywhere}
+.keylock-actors{display:grid;grid-template-columns:repeat(var(--guests),minmax(0,1fr));gap:clamp(3px,.7vw,10px);padding:0 1.5%;min-height:0;align-items:stretch;justify-items:stretch}
+.keylock-actor{height:100%;align-self:stretch;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:1px;min-height:0;min-width:0;align-items:end;justify-items:center;color:#fff0ca;text-shadow:0 2px 5px #16100b}
+.keylock-actor-model{height:100%;width:100%;min-height:0;position:relative;container-type:size;isolation:isolate}
+.keylock-actor-before,.keylock-actor-after{position:absolute;inset:0;container-type:size}
+.keylock-actor-model>.avatar-layered,.keylock-actor-model>img.keylock-avatar,.keylock-actor-before>.avatar-layered,.keylock-actor-after>.avatar-layered{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100cqw,75cqh);height:min(100cqh,133.33333cqw);min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:3/4;display:block;object-fit:contain;object-position:center bottom}
+.keylock-actor-model .avatar-layered>.puppet-slot,.keylock-actor-model .avatar-layered img[data-avatar],.keylock-actor-model .wearable-overlay{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}
+.keylock-actor>strong{font:850 clamp(10px,min(1.25vw,1.8vh),21px)/1.1 Golos,var(--font);max-width:100%;min-width:0;overflow-wrap:anywhere;text-align:center}
+.keylock-actor>strong small{font-size:.77em;color:#d4b888}
+.keylock-actor-note{font:700 clamp(10px,min(1.05vw,1.55vh),16px)/1.1 Golos,var(--font);color:#e4cda6;max-width:100%;white-space:nowrap}
+.keylock-points{font:850 clamp(13px,min(1.55vw,2.3vh),28px)/1.1 Oswald,Golos,sans-serif;color:#f4d28e}.keylock-points.good{color:#c6edac}.keylock-points.bad{color:#ebad95}
+.keylock-next{text-align:center;color:#e9d4b1;min-height:0;font:700 clamp(10px,min(1.14vw,1.65vh),18px)/1.15 Golos,var(--font)}
+.keylock-next:empty{display:none}
+/* A real submitted key appears at the aperture, pivots, then the bolt
+   retracts only if the authoritative compatibility check succeeded. */
+.keylock-outcome .keylock-insert{animation:keylockInsert .58s steps(1,end) calc(140ms + var(--slot-i)*245ms + var(--keylock-offset)) both}
+.keylock-outcome[data-fits=true] .keylock-insert{animation-name:keylockTurn}
+.keylock-outcome[data-fits=true] .keylock-bolt::after{animation:keylockBolt .46s steps(1,end) calc(330ms + var(--slot-i)*245ms + var(--keylock-offset)) both}
+.keylock-outcome .keylock-status{animation:keylockReveal .28s steps(1,end) calc(540ms + var(--slot-i)*245ms + var(--keylock-offset)) both}
+.keylock-result .keylock-tray-key[data-used=true] .keylock-key-svg{animation:keylockTrayOut .145s steps(1,end) calc(140ms + var(--slot-i)*245ms + var(--keylock-offset)) both}
+.keylock-bar-retract{animation:keylockBar .48s steps(2,end) calc(1380ms + var(--keylock-offset)) both;transform-origin:left center}
+.keylock-result .keylock-heading p,.keylock-result .keylock-heading h2,.keylock-result .keylock-divider>span:last-child{display:grid}.keylock-divider i{font-style:normal}
+.keylock-summary-before,.keylock-summary-after{grid-area:1/1}
+.keylock-summary-before,.keylock-actor-before{animation:keylockBefore 1.45s steps(1,end) var(--keylock-offset) both}
+.keylock-summary-after,.keylock-actor-after,.keylock-result .keylock-actor-note,.keylock-result .keylock-points,.keylock-solution{animation:keylockReveal .30s steps(1,end) calc(1450ms + var(--keylock-offset)) both}
+@keyframes keylockInsert{0%,24%{opacity:0;transform:translateY(-50%) translateX(-8%)}25%,60%{opacity:1;transform:translateY(-50%)}61%,100%{opacity:1;transform:translateY(-50%) rotate(-7deg)}}
+@keyframes keylockTurn{0%,24%{opacity:0;transform:translateY(-50%) translateX(-8%)}25%,60%{opacity:1;transform:translateY(-50%)}61%,100%{opacity:1;transform:translateY(-50%) rotate(-18deg)}}
+@keyframes keylockBolt{0%,50%{transform:none}51%,100%{transform:translateX(65%)}}
+@keyframes keylockTrayOut{from{opacity:1}to{opacity:.12}}
+@keyframes keylockBar{0%,40%{transform:none}41%,100%{transform:scaleX(.74);background:linear-gradient(#c6e7ab,#537c47)}}
+@keyframes keylockBefore{from{opacity:1}to{opacity:0}}
+@keyframes keylockReveal{from{opacity:0}to{opacity:1}}
+@media(max-height:700px){.tv .stage.keylock-stage{grid-template-rows:auto minmax(0,1fr) clamp(88px,17vh,120px) auto}.keylock-board-content{inset:8% 4% 10%;gap:3px}.keylock-heading p{font-size:12px}.keylock-slot>strong{font-size:15px}.keylock-rule,.keylock-tray-key>span{font-size:11px}.keylock-actors{gap:4px;padding-inline:0}.keylock-actor>strong{font-size:11px}}
+/* The phone keeps every key visible and a clear assignment for each lock. */
+.keylock-phone{display:grid;gap:8px;min-width:0;width:100%;max-width:470px;margin:auto;padding-bottom:5px}
+.keylock-phone-help,.keylock-selection,.keylock-criterion{margin:0;color:#e9d9b7;font:700 13px/1.22 Golos,var(--font);text-align:center;overflow-wrap:anywhere}
+.keylock-phone-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0;touch-action:none}
+.keylock-phone-key,.keylock-phone-lock{appearance:none;min-width:0;display:grid;align-content:start;justify-items:center;gap:2px;background:#33231c;border:1px solid #987448;color:#f8e4ba;border-radius:6px;padding:5px;min-height:70px;text-align:center;position:relative}
+ .keylock-phone-key{grid-template-rows:auto 28px auto;touch-action:none;user-select:none;cursor:grab}
+.keylock-phone-key>b{font:850 16px/1 Oswald,Golos,sans-serif}
+.keylock-phone-key .keylock-key-svg{width:100%;height:28px;max-width:110px}
+.keylock-phone-key small{display:grid;gap:1px;font:750 11px/1.13 Golos,var(--font);max-width:100%;overflow-wrap:anywhere}
+.keylock-assigned{font:700 10px/1.1 Golos,var(--font);color:#d7b98b}
+.keylock-phone-key[data-assigned=true] .keylock-assigned{color:#b9dfa8}
+.keylock-phone-key[aria-pressed=true],.keylock-phone-lock.keylock-drop{background:#59402a;border:2px solid #ffe2a2;box-shadow:0 0 9px #e3b86866;padding:4px}
+.keylock-phone-locks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.keylock-phone-lock{grid-template-rows:auto auto 34px;min-height:77px;cursor:pointer;background:#3c281c}
+.keylock-phone-lock strong{font:850 14px/1.15 Golos,var(--font)}
+.keylock-phone-lock .keylock-rule{font-size:12px;color:#ffe9bf}
+.keylock-phone-slot{background:url('/art/prop-keylock-lockplate.webp') center/contain no-repeat;height:34px;width:100%;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}
+.keylock-phone-slot .keylock-key-svg{height:29px;width:min(82%,110px)}
+.keylock-phone-slot small{font-size:11px;color:#ffedc5;text-shadow:0 1px 2px #120a04}
+.keylock-phone-slot>b{font:850 15px/1 Oswald,Golos,sans-serif;color:#fff1b7}
+.keylock-empty-hole{height:13px;width:10px;border-radius:50% 50% 2px 2px;background:#23150e;box-shadow:0 0 0 1px #e4ba6a}
+.keylock-phone-actions{display:grid;grid-template-columns:1fr 1.65fr;gap:6px}
+.keylock-phone-actions .action{min-height:44px;font-size:14px;padding:7px;min-width:0}
+.keylock-selection{min-height:1.3em;font-weight:850;color:#f5d490}
+@media(min-width:480px){.keylock-phone-keys{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:350px){.keylock-phone{gap:6px}.keylock-phone-help{font-size:12px}.keylock-phone-key small{font-size:10px}.keylock-phone-key{padding:4px;grid-template-rows:auto 24px auto}.keylock-phone-key .keylock-key-svg{height:24px}.keylock-phone-lock{min-height:68px;grid-template-rows:auto auto 29px}.keylock-phone-slot{height:29px}.keylock-phone-slot .keylock-key-svg{height:25px}.keylock-criterion{font-size:11px}}
+@media(prefers-reduced-motion:reduce){
+ .keylock-stage *{animation:none!important}
+ .keylock-outcome .keylock-insert{opacity:1;transform:translateY(-50%) rotate(-7deg)}
+ .keylock-outcome[data-fits=true] .keylock-insert{transform:translateY(-50%) rotate(-18deg)}
+ .keylock-outcome[data-fits=true] .keylock-bolt::after{transform:translateX(65%)}
+ .keylock-result .keylock-tray-key[data-used=true] .keylock-key-svg{opacity:.12}
+ .keylock-bar-retract{transform:scaleX(.74)}
+ .keylock-summary-before,.keylock-actor-before{opacity:0}
+ .keylock-summary-after,.keylock-actor-after,.keylock-status,.keylock-actor-note,.keylock-points,.keylock-solution{opacity:1}
+}
+
+/* Keep the compact controller legible without the generic page's large gaps. */
+@media(max-width:540px){
+ .phone:has(.keylock-phone){padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));gap:5px}
+ .phone:has(.keylock-phone)>.phone-header{padding:1px 0;font-size:12px;flex-shrink:0}
+ .phone:has(.keylock-phone)>.status-group{padding:1px 0 4px;line-height:1.2;font-size:11px;gap:4px;min-width:0}
+ .phone:has(.keylock-phone)>.status-group>span:first-child{min-width:0;overflow-wrap:anywhere}
+ .phone:has(.keylock-phone)>.status-group>.score{flex:none;font-size:15px;white-space:nowrap}
+ .phone:has(.keylock-phone)>.personal-effects{padding:2px 6px;font-size:10px;line-height:1.15;margin:0}
+ .phone:has(.keylock-phone)>.bottom-note{display:none}
+ .phone:has(.keylock-phone)>.host-controls{margin:0;padding:2px 0 0;gap:3px}
+ .phone-stage:has(.keylock-phone){gap:5px;padding:0;animation:none}
+ .phone-stage:has(.keylock-phone)>.eyebrow{font-size:11px;line-height:1.1}
+ .phone-stage:has(.keylock-phone)>.timer-line{gap:5px;font-size:11px;min-height:24px}
+ .phone-stage:has(.keylock-phone)>.timer-line strong{font-size:1.3rem;min-width:30px;line-height:1.15}
+ .phone-stage .keylock-phone-help{line-height:1.22}
+}
+.keylock-actor-model{animation:keylockActorIdle 3.6s steps(2,end) infinite}
+@keyframes keylockActorIdle{0%,100%{transform:none}50%{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.keylock-actor-model{animation:none!important}}
+
+.tv .keylock-heading .keylock-storm{display:block;color:#ffceb0;font-size:clamp(10px,1vw,17px);letter-spacing:0;text-transform:none;margin-top:3px}
+.keylock-actor[data-ready="true"] .keylock-actor-note{color:#c3e6af}
+.tv .keylock-next .keylock-caption{max-width:min(100%,84ch);min-height:1.15em;margin:2px auto;border:0;background:none;color:#f4d8ac;font:700 clamp(11px,min(1.13vw,1.8vh),19px)/1.2 Golos,var(--font);text-shadow:0 2px 6px #160c08;padding:0;text-align:center}

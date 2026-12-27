@@ -1,3 +1,5 @@
+import {KEYLOCK_ROOM,KEYLOCK_VARIANTS} from './keylock-room.mjs';
+import {rybinskWinterQuiz,rybinskWinterFinals} from './rybinsk-winter-questions.mjs';
 import {TRAIN_DISPATCH_ROOM,TRAIN_DISPATCH_VARIANTS} from './train-dispatch-room.mjs';
 import {curatedQuestions} from './curated-questions.mjs';
 import {INVENTORY_ROOM,INVENTORY_VARIANTS} from './inventory-room.mjs';
@@ -121,7 +123,7 @@ const festive=[
 ].filter(x=>!x.text.includes('из стекла')&&!x.text.includes('предмет мебели')&&!x.text.includes('литератур')); 
 const preferredLegacy = new Set([0,1,2,3,4,6,10,12,13,14,16,17,20,21,22,24,27,29,31,32,33,36,38,39,41,42,45,46,48,49,50,51,53,55,56,57,60,62,63,66,69,70,72,74,76,80,82,83,84,89,91,94,96,98,102,103,104]);
 const legacyBank=[...festive.map(x=>({...x,seasonal:true})),...questions.filter(x=>!x.note.includes('неоднозначен')&&!x.text.includes('все буквы разные'))];
-export const quizBank=[...curatedQuestions.map(x=>({...x,curated:true})),...legacyBank.map((x,i)=>({...x,difficulty:preferredLegacy.has(i)?'medium':'easy'}))];
+export const quizBank=[...curatedQuestions.map(x=>({...x,curated:true})),...legacyBank.map((x,i)=>({...x,difficulty:preferredLegacy.has(i)?'medium':'easy'})),...rybinskWinterQuiz];
 export const ornamentNames=['Звезда','Колокольчик','Шишка','Снеговик','Домик','Снежинка','Шар','Мандарин','Конфета','Варежка','Ключ','Фонарик'];
 const order=(prompt,items,note)=>({prompt,items,note});
 export const orders=[
@@ -176,7 +178,7 @@ export const rooms=[
  KITCHEN_SORT_ROOM,
  {id:'word',criterion:'Найти загаданное слово — 220 очков. Регистр и Ё/Е не важны.',name:'Телеграмма Деду Морозу',tag:'Слово',prop:'word',intro:'В шифре переставлены буквы. Восстановите слово по подсказке.'},
  {id:'bluff',criterion:'Найти истину или убедить хотя бы одного гостя — успех. 150 за истину, 100 за голос; совпавшие версии делят бонус.',name:'Комната странных слов',tag:'Блеф',prop:'mask',intro:'Придумайте убедительное значение странного правила пансионата. Затем найдите запись из архива среди чужих выдумок.'},
- {id:'logic',criterion:'Одно верное решение спасает. Награда — 220.',name:'Номер с загадкой',tag:'Логика',prop:'key',intro:'Дверь откроется только после решения задачи.'},
+ KEYLOCK_ROOM,
  {id:'signal',criterion:'Два верных соседних знака — 220 очков и спасение. Один верный — 70 без спасения.',name:'Радиорубка',tag:'Внимание',prop:'bell',intro:'Радио передаст пять знаков. Запомните знак до и после контрольного. Настройте два регулятора после эфира.'},
  {id:'auction',criterion:'Приз и спасение — наибольшей неповторившейся ставке. Первый жетон бесплатный; каждый следующий 40 очков. Платит только победитель.',name:'Ночной аукцион',tag:'Торг',prop:'coin',intro:'Тайно выберите ставку. Повторившиеся ставки выбывают; самый высокий уникальный участник получает приз. Первый жетон бесплатный, платит только победитель.'},
  {id:'unique',criterion:'Дверь должна остаться только вашей — 220 очков.',name:'Тихий коридор',tag:'Интуиция',prop:'key',intro:'Выберите дверь, которую не выберет никто другой.'},
@@ -237,6 +239,7 @@ export const finals=[
  q('Какое имя носил древнеримский бог, в честь которого назван январь?',['Янус','Марс','Меркурий','Сатурн'],0,'Янус — бог дверей, переходов и начал.'),
  q('К какой группе языков относится финский язык?',['Романской','Славянской','Германской','Финно-угорской'],3,'Финский относится к финно-угорской группе уральской языковой семьи.'),
  ].map(x=>({...x,category:'Необычное'})),
+ ...rybinskWinterFinals,
 ];
 
 // Additional room content is appended; prior question IDs and audio prompt hashes remain stable.
@@ -251,6 +254,6 @@ logic.push(...newLogic);
 estimates.push(...newEstimates);
 sequences.push(...newSequences);
 rooms.push(...EXTRA_ROOMS,SNOWBALL_ROOM,GARLAND_ROOM);
-export const ROOM_VARIANTS={...createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences}),estimate:INVENTORY_VARIANTS,order:KITCHEN_SORT_VARIANTS,snowball:SNOWBALL_VARIANTS,garland:GARLAND_VARIANTS,sequence:TRAIN_DISPATCH_VARIANTS};
+export const ROOM_VARIANTS={...createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences}),estimate:INVENTORY_VARIANTS,order:KITCHEN_SORT_VARIANTS,logic:KEYLOCK_VARIANTS,snowball:SNOWBALL_VARIANTS,garland:GARLAND_VARIANTS,sequence:TRAIN_DISPATCH_VARIANTS};
 // Public room catalog for the local editor: never include solution data.
 export function roomCatalog(){return rooms.map(({id,name,tag,criterion,intro,prop})=>({id,name,tag,criterion,intro,prop,variants:ROOM_VARIANTS[id].map(({id,label})=>({id,label}))}));}

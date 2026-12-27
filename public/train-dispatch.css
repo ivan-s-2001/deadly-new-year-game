@@ -54,10 +54,22 @@
 .train-exhibit-title{background:#26190ecc;border:1px solid #b98e54;padding:2px 10px 3px;box-shadow:0 2px 5px #160e0a99}
 
 .train-running .train-miniature.moving{animation-delay:calc(var(--depart)*.68s - var(--train-elapsed,0ms))}
-.train-reveal .train-result-flag{animation:train-show-result .25s steps(2,end) both;animation-delay:calc(4900ms - var(--train-elapsed,0ms))}
+.train-reveal .train-result-flag{animation:train-show-result .25s steps(2,start) both;animation-delay:calc(4900ms - var(--train-elapsed,0ms))}
 @keyframes train-show-result{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.train-reveal .train-result-flag{animation:none!important;opacity:1}}
 /* The original hall remains visible through a warm vignette, but mobile
    station sign text must never sit directly over the bright chandelier. */
 .phone:has(.train-controller){background:linear-gradient(180deg,#20160cf5,#21170ce8 26%,#21170cde 73%,#17110ded);color:#f3e5c4}
 .tv [data-room="sequence"] .room-task h2,.tv [data-room="sequence"] .room-outcome-title{text-shadow:0 2px 3px #160d08,0 0 12px #160d08}
+
+/* The display clock releases one small physical latch as the printed flags
+   appear; neutral for a parked or failed plan as well as a successful run. */
+.train-running .train-clock{transform-origin:50% 85%;animation:train-clock-stop .20s steps(2,start) both;animation-delay:calc(4900ms - var(--train-elapsed,0ms))}
+@keyframes train-clock-stop{0%{transform:none}38%{transform:rotate(-2deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.train-running .train-clock{animation:none!important}}
+/* The station backdrop includes a real table beneath the exhibit. Put the
+   result explanation above the timetable, not between the base and table. */
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-content>.room-action{order:5}
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-content>.room-outcome-note,
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-content>.story-caption,
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-content>.advance-hint{order:2}

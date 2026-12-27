@@ -1,3 +1,5 @@
+import {createKeyLock,KEYLOCK_VARIANTS,solveKeyLock,resolveKeyLock} from '../src/keylock-room.mjs';
+import {keyLockTv} from '../public/keylock-ui.js';
 import {rooms} from '../src/content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,7 +51,7 @@ test('three outdoor challenges and the interior railway exhibit use their verifi
  assert.match(physicalClock(art),/clock-hand-minute/);
 });
 test('physical solution is registered to the lock and the actual radio log remains present',()=>{
- const key=roomReveal({},{correct:'4',meta:{room:'logic'}},options);assert.match(key,/key-pivot/);assert.match(key,/lock-action/);assert.match(key,/logic-answer-slip numeric-answer/);
+ const d=createKeyLock(KEYLOCK_VARIANTS[0],()=>.4),players=[{id:'one',name:'Один',sparks:3}],e=resolveKeyLock(d,new Map([['one',solveKeyLock(d)]]),players);const key=keyLockTv({phase:'challengeResult',challenge:d,players,result:{...e,meta:e.meta},serverNow:2000,phaseStarted:0},{...options,avatar:()=>'',clock:()=>'',count:()=>'',nextHint:()=>''});assert.equal((key.match(/data-lock=/g)||[]).length,4);assert.match(key,/keylock-bolt/);assert.match(key,/prop-keylock-lockplate/);
  const signal=roomReveal({},{meta:{room:'signal',target:'Ключ',sequence:['Шар','Ключ']}},options);assert.match(signal,/ЖУРНАЛ ЭФИРА/);assert.match(signal,/class="caught"/);assert.match(signal,/prop-room-radio/);
 });
 test('an identical shared choice has one real ensemble outside the physical object columns',()=>{

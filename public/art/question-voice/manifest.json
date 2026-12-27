@@ -2998,6 +2998,236 @@
       "seconds": 5.9,
       "sha256": "5038a514406ab607a5b963fb9be98e37ec8fb07a8a013d8cf72f44710e0335f5",
       "text_sha256": "aa00c7d1bcfa16c56e890a24d6b3f1d24c47937f3bc3b909da0c38f1f4b11e1b"
+    },
+    {
+      "id": "q-ce495c7f2695956104a8",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-ce495c7f2695956104a8.ogg",
+      "seconds": 7.3,
+      "sha256": "c6068134b458ced19430c91a07fd679e75eef3eaf12d6716168291f5ce940a30",
+      "text_sha256": "ce495c7f2695956104a8af8f63e7505c2eebf0f96e432c4714c79ede576254d2"
+    },
+    {
+      "id": "q-a2f5989a5f5a75ff01c3",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-a2f5989a5f5a75ff01c3.ogg",
+      "seconds": 6.4,
+      "sha256": "ab9e78c0f6e48e632fb02cc584408c090b8545d838b765ed4b472b45b67a885e",
+      "text_sha256": "a2f5989a5f5a75ff01c3cb30f1f35d8d1064b789fe0939a96819118c6365f780"
+    },
+    {
+      "id": "q-eed19922911b74732cab",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-eed19922911b74732cab.ogg",
+      "seconds": 5.9,
+      "sha256": "374a40603ac67b330be3c0e823a14e2e4aed2230bcaad5c4f63615723afb7263",
+      "text_sha256": "eed19922911b74732cabeaa04025fc3e3a926c64410579f8f5388e7280c48c0d"
+    },
+    {
+      "id": "q-c426f97508a572818f89",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-c426f97508a572818f89.ogg",
+      "seconds": 4.0,
+      "sha256": "5320f4407b6281885eebb686127e73851f2cfce0608e0b5bcd52f4ad16ba2fca",
+      "text_sha256": "c426f97508a572818f892048e2c09f71af8c448a0fbd8d2e9a19b6493683e986"
+    },
+    {
+      "id": "q-bca54b030687e7ad75f9",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-bca54b030687e7ad75f9.ogg",
+      "seconds": 8.3,
+      "sha256": "dd0a947663675d48c41963e5d53d5b075aedddf5304cf5cf58e219ebdd3d4f1e",
+      "text_sha256": "c2186a2d08ed1a02fc4a9b1665dda02f27ee157f60e4520a064519e7eb842b94"
+    },
+    {
+      "id": "q-d837c3290d5fbf8e5316",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-d837c3290d5fbf8e5316.ogg",
+      "seconds": 4.2,
+      "sha256": "3bfbb09442477df4f533d13bc49332dd5ded00367513cbb4aed1fc013a8f702e",
+      "text_sha256": "d837c3290d5fbf8e53164721b32a17a5b37e3e291f3c68923452719ad299b948"
+    },
+    {
+      "id": "q-e3ca0f6873c75ab76ba1",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-e3ca0f6873c75ab76ba1.ogg",
+      "seconds": 6.9,
+      "sha256": "bdc6a5672891414bc77e38942f0fbaae01a96e6cf8700f8402772f6071f683fb",
+      "text_sha256": "e3ca0f6873c75ab76ba19f82dd8939e19e621643d7a8855e0ab3b66c9a0bd8ac"
+    },
+    {
+      "id": "q-cc520f5bcf7ae08d35ea",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-cc520f5bcf7ae08d35ea.ogg",
+      "seconds": 6.5,
+      "sha256": "97c12977282ebc144efc7d627b0bd00a87b87c34ea82f543ef35e7788a5aa7cd",
+      "text_sha256": "cc520f5bcf7ae08d35eaca49ca401d685b8ba0dfead1be96c73c05a4a948c974"
+    },
+    {
+      "id": "q-af6d962d9db707c7b94d",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-af6d962d9db707c7b94d.ogg",
+      "seconds": 6.0,
+      "sha256": "1a9fdb86bccd215a54392bc14c0babf416bb94762f4d571ad918275f0227cec6",
+      "text_sha256": "cd0db3de95d8379839cb53f51df9dc1eea7e25d53d4b0c9d1ff192ce7c1dcab4"
+    },
+    {
+      "id": "q-00d236a8898c4e59d9be",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-00d236a8898c4e59d9be.ogg",
+      "seconds": 9.1,
+      "sha256": "d5ae05a70210830b871a6116829bdcd578151928e4b66351393bca1749815aca",
+      "text_sha256": "c044991eb7ee6a99e624aa6540717a6f0de273b58406eef543cc796940392826"
+    },
+    {
+      "id": "q-477cd18c8fb350e5ef3f",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-477cd18c8fb350e5ef3f.ogg",
+      "seconds": 8.0,
+      "sha256": "39e68ad6b73fd8c1b33a0731054b4a0e8dcb91602e7438363fb21e10d3aa8c23",
+      "text_sha256": "477cd18c8fb350e5ef3f074bfd11cf9112a296555bbbfb52b598353d38eb8bc2"
+    },
+    {
+      "id": "q-977710d29c3ca9f98e2f",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-977710d29c3ca9f98e2f.ogg",
+      "seconds": 8.6,
+      "sha256": "166d96e044e5810316084a939113f5d05fba1ddd457ab76faa5bd89525fbfe63",
+      "text_sha256": "003681ed775a6f7bb4ec82734231d0dc8974de53ba8cf731938851a0f338abaa"
+    },
+    {
+      "id": "q-f5055940a4c99900e654",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-f5055940a4c99900e654.ogg",
+      "seconds": 7.6,
+      "sha256": "cd488930af72c0c724402ff62de4d97f6caf882e772ba20c4c98613aeeeb4273",
+      "text_sha256": "f5055940a4c99900e6543b5b5a1e9f10ed16d7bbcd29c206f2589085289fd737"
+    },
+    {
+      "id": "q-3bcc338be6851cb7b539",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-3bcc338be6851cb7b539.ogg",
+      "seconds": 5.6,
+      "sha256": "f69d5d50ce558594d5d11b46be9c64684fb61588ae3fd6267d54f11e452228cf",
+      "text_sha256": "3bcc338be6851cb7b53940d6f765d94f4433896575eb1831eb09feeb4f554fbe"
+    },
+    {
+      "id": "q-10a45210c8c77890c492",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-10a45210c8c77890c492.ogg",
+      "seconds": 7.9,
+      "sha256": "fb888d189cdbbb3ed094e21a55f779068d5a038868ce50e58bba9de9933df902",
+      "text_sha256": "0bae5b7ed902381a9c065c7a6bb317e9e83c4a63b71e5bc713f69f1a64eed893"
+    },
+    {
+      "id": "q-4feaf025d889f8c707f1",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-4feaf025d889f8c707f1.ogg",
+      "seconds": 8.8,
+      "sha256": "095be004d4ebdbb5fa50ed851b05f2b49e5c731b9ca2d41f228420e2cdeae1da",
+      "text_sha256": "be2ff5307597ba8678425a4b21cc6ad3e06cc91bd9f374c57c4fd61de353324e"
+    },
+    {
+      "id": "q-cedbaacf1124a1591472",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-cedbaacf1124a1591472.ogg",
+      "seconds": 6.0,
+      "sha256": "7306519f8b440fa2c8d1eab43d38471327cfd676ef44afc8c6aa49a3bc976a3e",
+      "text_sha256": "cedbaacf1124a159147271cec7a62bb625ff2360efadc5a21848aa4e30535f07"
+    },
+    {
+      "id": "q-32e4addcbcc7d453baac",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-32e4addcbcc7d453baac.ogg",
+      "seconds": 6.1,
+      "sha256": "638f27d6c7d3731bd813ce22ce207784bd606c523017fc0cab84a03d20425008",
+      "text_sha256": "32e4addcbcc7d453baac126bcbd69480a4b341ba2bc06e4ac0225415bb79f6c9"
+    },
+    {
+      "id": "q-ed877ccfe5a3056210de",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-ed877ccfe5a3056210de.ogg",
+      "seconds": 6.6,
+      "sha256": "de444bb0fac3cf135167496b14e85fa5b5b3f944c4ad21b577b94ac2cce67845",
+      "text_sha256": "ed877ccfe5a3056210de058fb264a113ae338902f5d688c1d9dbcaffa094c943"
+    },
+    {
+      "id": "q-8321fa5158d965b1e7d8",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-8321fa5158d965b1e7d8.ogg",
+      "seconds": 7.0,
+      "sha256": "34427cab7989c322609de50e2d5824562b63dd8adc3367a47c1fd3c60b49a3b6",
+      "text_sha256": "8321fa5158d965b1e7d8ca90b3638334095914ca09b09a853d28f6b13254e185"
+    },
+    {
+      "id": "q-c61d9b7cc9ade4cf1ef5",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-c61d9b7cc9ade4cf1ef5.ogg",
+      "seconds": 5.8,
+      "sha256": "14d8b61b16effb8c770a3dc2bb48f2c2ceea22435a37c593303b1c89f6281122",
+      "text_sha256": "c61d9b7cc9ade4cf1ef5a225b28c22b9b8b7f7c7c4d0dc582c2f1c54999ed483"
+    },
+    {
+      "id": "q-ec86e37a8541544f0d86",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "question",
+      "file": "q-ec86e37a8541544f0d86.ogg",
+      "seconds": 9.1,
+      "sha256": "473fc9d7a2821728c693e6967359eae5850059ae0a117c7d4dc588bd6d9542cd",
+      "text_sha256": "9f1149c6575351b7e2427b8af67f3ad32ce8fe7c3c84f369416abc8e3ef3021e"
+    },
+    {
+      "id": "q-936bdd1113df0eaf35d6",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-936bdd1113df0eaf35d6.ogg",
+      "seconds": 4.7,
+      "sha256": "901549bc42fa3b2e85fd23b0a14bee9710b0e153cdc5c4e7aa740f8d8dd7f65a",
+      "text_sha256": "936bdd1113df0eaf35d66ecd3d85752e28dc7b8d8f33bd230a1dfb478ce87039"
     }
   ],
   "skipped": []
