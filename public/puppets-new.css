@@ -19,9 +19,31 @@
 .tv .opening-cast .avatar-layered[data-pin-x]>.puppet-slot{display:block;width:100%!important;height:100%!important;max-height:none!important}
 .avatar-layered[data-role="race-avatar"],.avatar-layered[data-role="race-avatar"]>.puppet-slot{height:100%;width:100%}
 .avatar-layered img[data-avatar],.avatar-layered .puppet-canvas{filter:none!important;animation:none!important}
-.avatar-layered:has(img.frozen){filter:grayscale(.83) sepia(.35) hue-rotate(133deg) saturate(.95) drop-shadow(0 0 1px #e4faff) drop-shadow(0 0 5px #9adcff)}
-.avatar-layered:has(img.frozen)::after{content:'';position:absolute;inset:0;background:url('/art/puppet-frost-fx.svg') center bottom/contain no-repeat;z-index:3;pointer-events:none;animation:puppetIceGlint 2.8s steps(2,end) infinite}
-@keyframes puppetIceGlint{0%,100%{opacity:.55}50%{opacity:.95}}
+/* A physical rectangular ice block: front glaze and rear slab are distinct
+   assets on opposite sides of the actual painted and dressed puppet. The
+   actor, cube and rope share the same 360x480 object-fit axis. Never tint or
+   blur the whole wrapper: labels and its suspension line must stay legible. */
+.avatar-layered .puppet-ice-back,.avatar-layered .puppet-ice-front{position:absolute;inset:0;pointer-events:none;background-position:center bottom;background-size:contain;background-repeat:no-repeat;display:block;opacity:0}
+.avatar-layered .puppet-ice-back{z-index:-1;background-image:url('/art/puppet-ice-back.webp')}
+.avatar-layered .puppet-ice-front{z-index:3;background-image:url('/art/puppet-ice-front.webp')}
+.avatar-layered:has(img.frozen)>.puppet-ice-back,.avatar-layered:has(img.frozen)>.puppet-ice-front{opacity:1}
+.avatar-layered:has(img.frozen){filter:drop-shadow(0 3px 4px #0008)!important}
+.avatar-layered:has(img.frozen)::after{content:none!important}
+.avatar-layered:has(img.frozen)>.puppet-slot,.avatar-layered:has(img.frozen)>img[data-avatar],.avatar-layered:has(img.frozen)>.wearable-overlay,
+:is(.tv .quiz-cast,.cutscene .score-puppet) .avatar-layered:has(img.frozen):has(>.puppet-ice-front)>.puppet-slot,
+:is(.tv .quiz-cast,.cutscene .score-puppet) .avatar-layered:has(img.frozen):has(>.puppet-ice-front)>img[data-avatar],
+:is(.tv .quiz-cast,.cutscene .score-puppet) .avatar-layered:has(img.frozen):has(>.puppet-ice-front)>.wearable-overlay{filter:grayscale(.28) saturate(.75)!important}
+.tv .guest[data-freeze="true"] .avatar-layered:has(img.frozen)>.puppet-ice-front{animation:iceForm .68s steps(1,end) both}
+.tv .guest[data-freeze="true"] .avatar-layered:has(img.frozen)>.puppet-ice-back{animation:iceBackForm .68s steps(1,end) both}
+.tv .guest[data-thaw="true"] .avatar-layered:not(:has(img.frozen))>.puppet-ice-front{animation:iceThaw .72s steps(1,end) both}
+.tv .guest[data-thaw="true"] .avatar-layered:not(:has(img.frozen))>.puppet-ice-back{animation:iceBackThaw .72s steps(1,end) both}
+@keyframes iceForm{0%{opacity:.35;background-image:url('/art/puppet-ice-front.webp')}45%{opacity:.82;background-image:url('/art/puppet-ice-front.webp')}100%{opacity:1;background-image:url('/art/puppet-ice-front.webp')}}
+@keyframes iceBackForm{0%{opacity:.35}45%{opacity:.82}100%{opacity:1}}
+@keyframes iceThaw{0%{opacity:1;background-image:url('/art/puppet-ice-crack.webp')}45%{opacity:.7;background-image:url('/art/puppet-ice-thaw.webp')}100%{opacity:0;background-image:url('/art/puppet-ice-thaw.webp')}}
+@keyframes iceBackThaw{0%{opacity:1}45%{opacity:.6}100%{opacity:0}}
+/* Finale dolls still move and answer, but carry the physical ice with them. */
+.tv .shared-race .road-marker[data-frozen="true"] .race-pose:has(.puppet-ice-front){filter:none!important;opacity:1!important}
+.road-marker:has(.puppet-ice-front) .race-frost-halo{display:none!important}
 .avatar-layered:has(img.offline){opacity:.42}
 .avatar-layered:has(img.offline) .puppet-canvas{opacity:1!important}
 .avatar-layered:not(:has(.puppet-ready)) img.offline{opacity:1}
@@ -31,7 +53,7 @@
 .tv .guest[data-thaw="true"] .avatar-layered{animation:layeredThaw .7s steps(3,end) var(--react-delay,0ms) both}
 @keyframes layeredIceLock{0%{transform:none}33%{transform:translateX(-2px) rotate(-1.5deg)}67%{transform:translateX(2px) rotate(1.5deg)}100%{transform:none}}
 @keyframes layeredThaw{0%{transform:scale(.97)}45%{transform:scale(1.025);filter:drop-shadow(0 0 7px #f4c77c)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.avatar-layered .puppet-slot.puppet-ready img[data-avatar]{opacity:1!important}.avatar-layered .puppet-slot.puppet-ready .puppet-canvas{display:none!important}.avatar-layered:has(img.frozen)::after,.tv .guest[data-freeze="true"] .avatar-layered,.tv .guest[data-thaw="true"] .avatar-layered{animation:none}}
+@media(prefers-reduced-motion:reduce){.avatar-layered .puppet-slot.puppet-ready img[data-avatar]{opacity:1!important}.avatar-layered .puppet-slot.puppet-ready .puppet-canvas{display:none!important}.avatar-layered .puppet-ice-front,.avatar-layered .puppet-ice-back,.tv .guest[data-freeze="true"] .avatar-layered,.tv .guest[data-thaw="true"] .avatar-layered{animation:none!important}}
 
 /* The phone is a compact costume booth, not another TV scoreboard. The live
    preview stays above three consistently-sized horizontal pickers. */

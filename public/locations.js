@@ -2,7 +2,7 @@
    One editorial mapping, independent of server room mechanics and settings. */
 const location=(id,name)=>Object.freeze({id,name,asset:'scene-location-'+id});
 const LOCATIONS=Object.freeze({
- square:location('square','Красная площадь'),
+ square:location('square','Соборная площадь'),
  arcades:location('arcades','Мучной гостиный двор'),
  tower:location('tower','Стоялая · пожарная каланча'),
  station:location('station','Железнодорожный вокзал'),

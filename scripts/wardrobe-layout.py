@@ -49,7 +49,7 @@ try:
    p.evaluate('window.scrollTo(0,0)');snapshot(p,f'wardrobe-phone-{name}.jpg');p.locator('[data-shelf="detail"]').scroll_into_view_if_needed();snapshot(p,f'wardrobe-phone-{name}-shelves.jpg')
   tv.wait_for_function(f"()=>document.querySelector('[data-player=\"{pid}\"] .avatar-layered')?.dataset.wearHat==='8'")
   assert tv.locator(f'[data-player="{pid}"] .wearable-back image').count()==1
-  assert tv.locator(f'[data-player="{pid}"] .wearable-front image').count()==3
+  assert tv.locator(f'[data-player="{pid}"] .wearable-front image').count()==5
   tokens=[ht,pt]
   for id in range(3,9):
    a=req('/api/join',{'name':'Игрок '+str(id),'avatar':id});tokens.append(a['token']);post('edit',a['token'],hat=[1,2,3,4,8][id%5],detail=[5,6,7][id%3])
@@ -66,7 +66,7 @@ try:
   # only one player's sparks in a separate fixture page; this is a visual test,
   # not a claim that the fixture played the round that froze the player.
   frozen=copy.deepcopy(state());frozen['players'][0]['sparks']=0
-  fixture_ctx=browser.new_context(viewport={'width':1280,'height':720},bypass_csp=True);fixture=fixture_ctx.new_page();fixture.route('**/api/state*',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(frozen,ensure_ascii=False)));fixture.goto(base+'/tv');fixture.wait_for_selector(f'[data-player="{pid}"] img.frozen');fixture.wait_for_timeout(900);assert fixture.locator(f'[data-player="{pid}"] .avatar-layered').evaluate("e=>getComputedStyle(e).filter.includes('grayscale')&&getComputedStyle(e,'::after').backgroundImage.includes('puppet-frost-fx.svg')");snapshot(fixture,'wardrobe-tv-frozen-fixture.jpg');fixture_ctx.close()
+  fixture_ctx=browser.new_context(viewport={'width':1280,'height':720},bypass_csp=True);fixture=fixture_ctx.new_page();fixture.route('**/api/state*',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(frozen,ensure_ascii=False)));fixture.goto(base+'/tv');fixture.wait_for_selector(f'[data-player="{pid}"] img.frozen');fixture.wait_for_timeout(900);assert fixture.locator(f'[data-player="{pid}"] .avatar-layered').evaluate("e=>getComputedStyle(e.querySelector('.puppet-ice-back')).opacity==='1'&&getComputedStyle(e.querySelector('.puppet-ice-front')).backgroundImage.includes('puppet-ice-front.webp')");snapshot(fixture,'wardrobe-tv-frozen-fixture.jpg');fixture_ctx.close()
   # Actual game round: response state moves thinking → answered with no costume detach.
   post('start',ht);await_state('questionIntro');post('next',ht);q=await_state('question')
   tv.wait_for_function(f"()=>document.querySelector('[data-player=\"{pid}\"] img[data-avatar]')?.dataset.art?.endsWith('-thinking')")

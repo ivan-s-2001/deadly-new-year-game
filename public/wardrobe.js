@@ -36,7 +36,11 @@ export function wardrobeGeometry(p,mood='calm',col=6){
  const eyeGap=Math.hypot(rx-lx,ry-ly),crownGap=Math.hypot(cx-eyeX,cy-eyeY),items=[];
  const headTransform=`translate(${eyeX} ${eyeY}) rotate(${angle})`;
  const put=(slot,id,x,y,width,height,transform,preserve='xMidYMid meet',file=null,layer='front')=>items.push({slot,id,x,y,width,height,transform,preserve,file,layer});
- const big=[2,4,6,8].includes(Number(p.avatar)),eyeR=big?20:16;
+ const body=Number(p.avatar),big=[2,4,6,8].includes(body),eyeR=big?20:16;
+ // Separate sewn patterns for every skull/neck section. The image file is
+ // selected by anatomy; pose transforms still come from measured landmarks.
+ const tailored=name=>name+'-body-'+String(body).padStart(2,'0');
+ const padHeight=[1.05,.96,1.08,.94,1.07,.91,1,.95][body-1],flapHeight=[1.08,.92,1.12,.94,1.02,.92,1.06,.94][body-1];
  if(validHat(p.hat)&&p.hat){
   // Actual ear-pad and flap layers are kept OUTSIDE the eye buttons. They
   // can be spread across wildly different head shapes without hiding faces.
@@ -44,29 +48,43 @@ export function wardrobeGeometry(p,mood='calm',col=6){
   const neutralGap=Math.hypot(neutral[4]-(neutral[0]+neutral[2])/2,neutral[5]-(neutral[1]+neutral[3])/2);
   const contact=seat+(crownGap-neutralGap)*.75;
   if(p.hat===8){
-   const w=[28,49,35,53,35,44,33,49][Number(p.avatar)-1],h=w*166/127;
+   const w=[28,49,35,53,35,44,33,49][Number(p.avatar)-1],h=w*166/127*padHeight;
    const side=eyeGap/2+eyeR+w/2+3,bandW=side*2+w*.28,archTop=-Math.min(crownGap,90)-9;
    // The band is BEHIND the original head; the pads lie beside it.
-   put('hat-band',8,-bandW/2,archTop,bandW,-h*.23-archTop,headTransform,'none','wearable-08-band','back');
-   put('hat-left',8,-side-w/2,-h*.50,w,h,headTransform,'none','wearable-08-left');
-   put('hat-right',8,side-w/2,-h*.50,w,h,headTransform,'none','wearable-08-right');
+   put('hat-band',8,-bandW/2,archTop,bandW,-h*.23-archTop,headTransform,'none',tailored('wearable-08-band'),'back');
+   put('hat-left',8,-side-w/2,-h*.50,w,h,headTransform,'none',tailored('wearable-08-left'));
+   put('hat-right',8,side-w/2,-h*.50,w,h,headTransform,'none',tailored('wearable-08-right'));
   }else if(p.hat===2){
-   const w=hatW,flapW=w*.32,flapH=flapW*138/105;
+   const w=hatW,flapW=w*.32,flapH=flapW*138/105*flapHeight;
    const side=eyeGap/2+eyeR+flapW*.42+3,capW=Math.max(w,2*(side-flapW*.10)),h=capW*167/275,flapY=-contact-h*.17;
-   put('hat-left',2,-side-flapW/2,flapY,flapW,flapH,headTransform,'none','wearable-02-left');
-   put('hat-right',2,side-flapW/2,flapY,flapW,flapH,headTransform,'none','wearable-02-right');
-   put('hat-cap',2,-capW/2,-contact-h,capW,h,headTransform,'none','wearable-02-cap');
+   put('hat-left',2,-side-flapW/2,flapY,flapW,flapH,headTransform,'none',tailored('wearable-02-left'));
+   put('hat-right',2,side-flapW/2,flapY,flapW,flapH,headTransform,'none',tailored('wearable-02-right'));
+   put('hat-cap',2,-capW/2,-contact-h,capW,h,headTransform,'none',tailored('wearable-02-cap'));
   }else{
    const w=p.hat===3?hatW*.9:p.hat===4?hatW*.91:hatW,h=w/ASPECT[p.hat];
-   put('hat',p.hat,-w/2,-contact-h*.94,w,h,headTransform);
+   put('hat',p.hat,-w/2,-contact-h*.94,w,h,headTransform,'none',tailored('wearable-'+String(p.hat).padStart(2,'0')));
   }
  }
  if(validDetail(p.detail)&&p.detail){
-  if(p.detail===7){const w=eyeGap/.525,h=w/ASPECT[7];put('detail',7,-w/2,-h/2,w,h,headTransform);}
-  else{const scarf=p.detail===6,w=scarf?scarfW*.74:bowW,h=w/ASPECT[p.detail],y=scarf?ny-h*.14:ny+7-h/2;
-   // Shorter, offset scarf tails leave the left hand and folded hands free.
-   // The garment has the SAME dimensions and offset in every pose.
-   put('detail',p.detail,nx-w/2+(scarf?w*.14:0),y,w,h,'');}
+  if(p.detail===7){
+   // Each button gets its own fitted ring, not an inflexible two-eye stamp.
+   // Lens aspect and diameter reflect each sewn face. The bridge stretches
+   // between inner rims without changing the lens centres.
+   const frame=[1.00,.96,1.04,1.0,1.02,.98,1.01,.95][body-1],aspect=[1.07,.98,1.02,.94,1.06,1.01,1.04,.98][body-1];
+   const sl=eyeGap/160*frame,sr=sl*[1,.99,1.02,1.02,.99,1.01,1.01,.98][body-1],hl=123*sl*aspect,hr=123*sr*aspect;
+   const bl=-eyeGap/2+57*sl,br=eyeGap/2-57*sr,bw=Math.max(9,br-bl),bh=43*(sl+sr)/2;
+   put('detail-bridge',7,(bl+br-bw)/2,-bh*.66,bw,bh,headTransform,'none','wearable-07-bridge');
+   put('detail-left',7,-eyeGap/2-80*sl,-hl/2,146*sl,hl,headTransform,'none','wearable-07-left');
+   put('detail-right',7,eyeGap/2-66*sr,-hr/2,146*sr,hr,headTransform,'none','wearable-07-right');
+  }else if(p.detail===6){
+   const w=scarfW*.81,h=w/ASPECT[6],x=nx-w/2,y=ny-h*.14;
+   // Centre the woven collar around the throat; only the tailored fabric
+   // tails lean. Rear wrap goes behind the actual neck, front knot goes above.
+   put('detail-back',6,x,y,w,h,'','none',tailored('wearable-06-back'),'back');
+   put('detail-front',6,x,y,w,h,'','none',tailored('wearable-06-front'));
+  }else{
+   const w=bowW,h=w/ASPECT[5];put('detail',5,nx-w/2,ny+7-h/2,w,h,'','none',tailored('wearable-05'));
+  }
  }
  return {items,frameTransform:`translate(0 ${cel.dy}) rotate(${cel.angle} ${FOOT.x} ${FOOT.y})`,pin:puppetAnchor(p.avatar,mood,col)};
 }

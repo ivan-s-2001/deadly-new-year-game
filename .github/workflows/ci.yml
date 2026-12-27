@@ -29,6 +29,7 @@ jobs:
       - run: python scripts/lobby-layout.py
       - run: python scripts/stage-controls-qa.py
       - run: python scripts/check-prologue-wardrobe.py
+      - run: python scripts/check-ice-cube.py
       - run: python scripts/theatre-voice-qa.py
       - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
       - run: python scripts/location-layout.py

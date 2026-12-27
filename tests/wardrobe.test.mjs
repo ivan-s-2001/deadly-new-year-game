@@ -28,9 +28,20 @@ test('крепление и экипировка внутри игрового �
   for(const h of HATS)for(const d of DETAILS){const g=wardrobeGeometry({avatar:id,hat:h.id,detail:d.id},mood,col);assert.deepEqual(g.pin,anchor);for(const v of g.items){assert.ok(v.width>0&&v.height>0);for(const [x,y] of bounds(v,celSpec(mood,col)))assert.ok(x>=-1&&x<=361&&y>=-1&&y<=481,`${id} ${mood} cel ${col} gear ${v.id}/${v.slot}: ${x},${y}`);}}
  }
  assert.equal(puppetAnchor(9),null);assert.equal(wardrobeLayers({avatar:9,hat:1,detail:7}),'');
- const markup=wardrobeLayers({avatar:1,hat:8,detail:6},'happy');assert.match(markup,/wearable-back/);assert.match(markup,/wearable-front/);assert.match(markup,/wearable-08-band\.webp/);assert.match(markup,/wearable-08-left\.webp/);assert.match(markup,/wearable-06\.webp/);
+ const markup=wardrobeLayers({avatar:1,hat:8,detail:6},'happy');assert.match(markup,/wearable-back/);assert.match(markup,/wearable-front/);assert.match(markup,/wearable-08-band-body-01\.webp/);assert.match(markup,/wearable-08-left-body-01\.webp/);assert.match(markup,/wearable-06-front-body-01\.webp/);
  assert.match(wardrobePicker({avatar:1,hat:8,detail:6}),/data-hat="8" aria-pressed="true"/);
  assert.ok(validHat(8)&&!validHat('8')&&validDetail(5)&&!validDetail(8));
+});
+test('Каждая форма имеет отдельные выкройки; линзы и воротник физически независимы',async()=>{
+ const patterns=['wearable-01','wearable-03','wearable-04','wearable-02-cap','wearable-02-left','wearable-02-right','wearable-08-band','wearable-08-left','wearable-08-right','wearable-05','wearable-06-back','wearable-06-front'];
+ for(const prefix of patterns){const hashes=new Set();for(let id=1;id<=8;id++){const b=await fs.readFile(pathArt(prefix+'-body-'+String(id).padStart(2,'0')));assert.ok(b.length>100);hashes.add(crypto.createHash('sha256').update(b).digest('hex'));}assert.equal(hashes.size,8,prefix);}
+ for(let id=1;id<=8;id++)for(const mood of moods)for(const col of[0,3,6]){
+  const glasses=wardrobeGeometry({avatar:id,hat:0,detail:7},mood,col).items;
+  assert.equal(glasses.length,3);const l=glasses.find(x=>x.slot==='detail-left'),r=glasses.find(x=>x.slot==='detail-right'),b=glasses.find(x=>x.slot==='detail-bridge');
+  const lx=l.x+l.width*80/146,rx=r.x+r.width*66/146;assert.ok(lx<0&&rx>0&&Math.abs(lx+rx)<.01);assert.ok(b.x>lx&&b.x+b.width<rx);assert.equal(l.transform,r.transform);
+  const scarf=wardrobeGeometry({avatar:id,hat:0,detail:6},mood,col).items;assert.deepEqual(scarf.map(v=>v.layer),['back','front']);assert.equal(scarf[0].x,scarf[1].x);assert.equal(scarf[0].width,scarf[1].width);
+ }
+ for(const a of ['wearable-07-left','wearable-07-right','wearable-07-bridge'])assert.ok((await fs.stat(pathArt(a))).size>100);
 });
 test('нейтральное принятие ответа отличается от раздумья, шарф не меняет размер',()=>{
  for(const id of [1,2,3,6,8]){

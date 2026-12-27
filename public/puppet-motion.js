@@ -35,7 +35,7 @@ function tick(now){
    if(p.slot.classList.contains('puppet-ready')){p.slot.classList.remove('puppet-ready');setWardrobeFrame(p.img,p.mood,6);p.last=-1;}
    continue;
   }
-  const f=puppetFrame(p.mood,now-p.started,p.id),key=f.row*COLS+f.col;
+  const f=p.img.classList.contains('frozen')?{row:Math.max(0,MOODS.indexOf(p.mood)),col:6}:puppetFrame(p.mood,now-p.started,p.id),key=f.row*COLS+f.col;
   if(p.last===key)continue;
   p.last=key;p.ctx.clearRect(0,0,W,H);p.ctx.drawImage(p.atlas,f.col*W,f.row*H,W,H,0,0,W,H);
   setWardrobeFrame(p.img,p.mood,f.col);p.slot.dataset.cel=String(f.col);p.slot.dataset.pose=p.mood;
