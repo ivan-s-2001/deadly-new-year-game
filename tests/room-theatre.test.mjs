@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {ROOM_LAYOUT,roomSetup,roomOutcome,roomSurface} from '../public/room-theatre.js';
+import {ROOM_LAYOUT,roomSetup,roomOutcome,roomSurface,roomBackdrop,physicalClock} from '../public/room-theatre.js';
 import {roomReveal} from '../public/room-motion.js';
 const art=(name,cls)=>`<img class="${cls}" src="/art/${name}.webp">`;
 const ornament=x=>`<em>${x}</em>`;
@@ -39,4 +39,10 @@ test('all abstentions are staged as a real separate ensemble, not assigned to a 
  const render=result=>roomOutcome({result},'Итоги','', '', '',art,true);
  assert.match(render(base),/data-no-choice="true"/);
  assert.doesNotMatch(render({...base,entries:[{answer:'Синяя'},{answer:null}]}),/data-no-choice/);
+});
+
+test('four outdoor challenges use their verified city plates, all other rooms keep local closeups',async()=>{
+ const exterior={route:'location-volga',boxes:'location-arcades',auction:'location-exchange',sequence:'location-station'};
+ for(const id of Object.keys(ROOM_LAYOUT)){assert.equal(roomBackdrop(id),exterior[id]??id);if(exterior[id])await fs.access(new URL('../public/art/scene-'+exterior[id]+'.webp',import.meta.url));}
+ assert.match(physicalClock(art),/clock-hand-minute/);
 });

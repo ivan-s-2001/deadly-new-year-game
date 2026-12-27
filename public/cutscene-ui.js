@@ -1,7 +1,7 @@
 import {renderRace,gateFrames} from './final-race.js';
 import {shotElapsed} from './cutscene.js';
 import {plateMarkup} from './shot-video.js';
-import {locationForRoom} from './locations.js';
+import {locationForRoom,roomBackdrop} from './locations.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=(name,cls)=>`<img class="${cls}" src="/art/${esc(name)}.webp" alt="" draggable="false">`;
 const bg=(id,cls='shot-layer')=>pic('scene-'+id,cls);
@@ -31,9 +31,17 @@ function locationShot(location){
  // is missing, never a broken image or a wrongly labelled landmark.
  return `<div class="location-establishing" data-location="${esc(location.id)}" style="--location-art:url('/art/${esc(location.asset)}.webp')"><div class="location-establishing-art"></div><span class="location-snow"></span><div class="location-caption"><small>РЫБИНСК · ГОРОДСКОЙ ОРИЕНТИР</small><strong>${esc(location.name)}</strong></div></div>`;
 }
+function roomPlate(dest,cls){
+ const room=esc(dest),place=esc(roomBackdrop(dest));
+ // An unavailable exterior cannot leave the destination blank: the authored
+ // interior is still the second background layer.
+ return place===room?bg(dest,cls):`<div class="${cls}" style="background-image:url('/art/scene-${place}.webp'),url('/art/scene-${room}.webp')" aria-hidden="true"></div>`;
+}
 function corridorShot(dest,title){
- const room=esc(dest),location=locationForRoom(dest);
- return `<div class="hall-location-sequence ${location?'has-location':''}">${locationShot(location)}<div class="hall-door-set"><svg class="hall-door-world" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><clipPath id="hall-aperture"><polygon points="${poly(doorAperture)}"/></clipPath></defs><image class="hall-corridor-plate" href="/art/scene-corridor-new.webp" width="1672" height="941" preserveAspectRatio="none"/><g clip-path="url(#hall-aperture)"><image class="hall-door-room" href="/art/scene-${room}.webp" x="995" y="115" width="610" height="739" preserveAspectRatio="xMidYMid slice"/><polygon class="hall-room-depth" points="${poly(doorAperture)}" fill="#060b08"/>${doorQuads.map((q,i)=>doorLeaf(q,i)).join('')}</g></svg><span class="hall-lamp-flare"></span></div>${bg(dest,'hall-destination-plate')}<div class="hall-transition-title">${title}</div></div>`;
+ const room=esc(dest),place=esc(roomBackdrop(dest)),location=locationForRoom(dest);
+ const doorway=(id)=>`<image class="hall-door-room" href="/art/scene-${id}.webp" x="995" y="115" width="610" height="739" preserveAspectRatio="xMidYMid slice"/>`;
+
+ return `<div class="hall-location-sequence ${location?'has-location':''}">${locationShot(location)}<div class="hall-door-set"><svg class="hall-door-world" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><clipPath id="hall-aperture"><polygon points="${poly(doorAperture)}"/></clipPath></defs><image class="hall-corridor-plate" href="/art/scene-corridor-new.webp" width="1672" height="941" preserveAspectRatio="none"/><g clip-path="url(#hall-aperture)">${doorway(room)}${place!==room?doorway(place):''}<polygon class="hall-room-depth" points="${poly(doorAperture)}" fill="#060b08"/>${doorQuads.map((q,i)=>doorLeaf(q,i)).join('')}</g></svg><span class="hall-lamp-flare"></span></div>${roomPlate(dest,'hall-destination-plate')}<div class="hall-transition-title">${title}</div></div>`;
 }
 function scoreScene(s,avatar,finale=false){
  // Tally captured by the server before clearing the completed room. It
@@ -65,9 +73,9 @@ export function tvTransition(s,avatar){
  }else if(k==='question'){
    body=bg('quiz-new','shot-layer opening-question-corridor')+`<div class="opening-question-light" aria-hidden="true"></div>`;
  }else if(k==='ready'){
-   const dest=t.room?.id??'quiz';body=bg(dest,'hall-ready-plate')+`<div class="hall-ready-caption">${title}</div>`;
+   const dest=t.room?.id??'quiz';body=roomPlate(dest,'hall-ready-plate')+`<div class="hall-ready-caption">${title}</div>`;
  }else if(k==='blackout'){
-   const dest=t.room?.id??'quiz';body=bg(dest,'hall-blackout-plate')+`<div class="hall-blackout-screen"></div>`;
+   const dest=t.room?.id??'quiz';body=roomPlate(dest,'hall-blackout-plate')+`<div class="hall-blackout-screen"></div>`;
  }else if(k==='finale'){
    body=`<div class="finale-entry-stage">${renderRace(s,avatar,{shot:true})}<div class="entry-clock">${pic('prop-clock','entry-clock-art')}<b>23:59</b></div>${title}</div>`+scoreScene(s,avatar,true);
  }else if(k==='verdict'){

@@ -4,7 +4,7 @@ import {Game} from '../src/game.mjs';
 import {TestBots} from '../src/test-bots.mjs';
 import {SHOTS,shotElapsed,shotMeta} from '../public/cutscene.js';
 import {rooms} from '../src/content.mjs';
-import {locationForRoom} from '../public/locations.js';
+import {locationForRoom,roomBackdrop} from '../public/locations.js';
 import {tvScene,phoneScene,hostControls} from '../public/app.js';
 import {ambientFor,cueFor} from '../public/stage-audio.js';
 import fs from 'node:fs/promises';
@@ -59,6 +59,10 @@ test('15 испытаний имеют 8 реальных опорных мес�
  assert.equal(ids.length,15);assert.ok(ids.every(Boolean));assert.equal(new Set(ids).size,8);
  assert.equal(locationForRoom('boxes').id,'arcades');assert.equal(locationForRoom('dial').id,'station');
  assert.equal(locationForRoom('route').id,'volga');assert.equal(locationForRoom('toString'),null);
+ const exterior=rooms.filter(r=>roomBackdrop(r)!==r.id).map(r=>r.id).sort();
+ assert.deepEqual(exterior,['auction','boxes','route','sequence']);
+ assert.equal(roomBackdrop('boxes'),'location-arcades');assert.equal(roomBackdrop('memory'),'memory');
+ for(const kind of ['corridor','ready','blackout']){const shot={phase:'transition',phaseStarted:1000,serverNow:1700,transition:shotMeta(kind,'challengeIntro',{room:{id:'boxes',name:'Подарки'}})};const markup=tvScene(shot);assert.match(markup,/background-image:url\('\/art\/scene-location-arcades\.webp'\),url\('\/art\/scene-boxes\.webp'\)/);}
  const s={phase:'transition',phaseStarted:1000,serverNow:1700,transition:shotMeta('corridor','challengeIntro',{room:{id:'quiz',name:'Вопрос'}})};
  const html=tvScene(s);assert.doesNotMatch(html,/location-establishing/);assert.match(html,/hall-door-world/);
 });

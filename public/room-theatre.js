@@ -7,10 +7,16 @@ export const ROOM_LAYOUT=Object.freeze({
  route:'court',word:'table',order:'table',boxes:'table',auction:'table',
  receipt:'table',logic:'folio',sequence:'folio',unique:'doors',bluff:'folio'
 });
+export {roomBackdrop} from './locations.js';
 const tableRooms=new Set(['boxes','auction','receipt','sequence','estimate','signal','dial']);
 
+/* Actual clock dial remains the generated sprite; the independently
+   pivoted hands are a tiny practical animation, not a baked decoration. */
+export function physicalClock(art,cls='sequence-prop'){
+ return `<div class="physical-clock" aria-hidden="true">${art('prop-room-clock',cls)}<i class="clock-hand-hour"></i><i class="clock-hand-minute"></i><i class="clock-hand-pin"></i></div>`;
+}
 export function roomSurface(room,art){
- return tableRooms.has(room)?art(['signal','dial','estimate'].includes(room)?'prop-room-worktable':'prop-room-shelf','room-surface '+(['signal','dial','estimate'].includes(room)?'room-surface-full':'room-surface-wide')): '';
+ return tableRooms.has(room)?art(['signal','dial','estimate','auction'].includes(room)?'prop-room-worktable':'prop-room-shelf','room-surface '+(['signal','dial','estimate','auction'].includes(room)?'room-surface-full':'room-surface-wide')): '';
 }
 export function roomSetup(s,content,screenPrompt,clock,count,art,preview=false){
  const k=s.challenge.room.id;

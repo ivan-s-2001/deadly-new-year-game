@@ -19,6 +19,17 @@ try:
    page.set_viewport_size({'width':width,'height':height});page.goto(base+'/');page.wait_for_timeout(650)
    page.screenshot(path=str(out/f'menu-{width}x{height}.jpg'),type='jpeg',quality=92)
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1 && document.documentElement.scrollHeight <= innerHeight+2'),(width,height)
+  # Check that both layer groups actually change over time, and that the
+  # accessibility preference turns both independent snow layers off.
+  page.set_viewport_size({'width':1280,'height':720});page.goto(base+'/');page.wait_for_timeout(300)
+  samples=[]
+  for i in range(12):
+   samples.append(page.locator('.window-glow,.entry-snow i').evaluate_all("(els)=>els.map(e=>{let s=getComputedStyle(e); return [s.opacity,s.backgroundPosition,s.animationName]})"))
+   page.wait_for_timeout(500)
+  assert len({str(x[:3]) for x in samples})>1 and len({str(x[3:]) for x in samples})>1
+  page.emulate_media(reduced_motion='reduce')
+  assert page.locator('.window-glow,.entry-snow i').evaluate_all("(els)=>els.every(e=>getComputedStyle(e).animationName==='none')")
+  page.emulate_media(reduced_motion='no-preference')
   page.goto(base+'/tv');page.wait_for_selector('.cabinet-slots');page.wait_for_selector('#qr');page.wait_for_function('() => document.querySelector("#qr")?.naturalWidth > 0');page.wait_for_timeout(450)
   page.screenshot(path=str(out/'lobby-empty.jpg'),type='jpeg'); assert page.locator('.join-url').inner_text()==base+'/join'; assert urllib.request.urlopen(base+'/api/qr?index=0').headers.get_content_type()=='image/svg+xml'
   for i,name in enumerate(['Ваня','Наташа','Саша','Полина','Серёжа','Очень длинное имя игрока','Гость семь','Гость восемь']):

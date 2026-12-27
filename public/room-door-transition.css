@@ -65,3 +65,4 @@
 /* Cyrillic display font has a few pixels of descending ink outside its line
    box at large sizes. Keep that ink within the caption aperture. */
 .location-caption{padding-bottom:4px}
+.hall-destination-plate,.hall-ready-plate,.hall-blackout-plate{background-size:cover;background-position:center;background-repeat:no-repeat}

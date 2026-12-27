@@ -71,15 +71,15 @@ try:
  console.log(JSON.stringify(examples));"""],cwd=root))
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
-  page=browser.new_page(viewport={'width':1920,'height':1080})
-  current={'sample':samples[0]['s']}
-  page.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(current['sample'])))
   errors=[]
-  page.on('pageerror',lambda error:errors.append(str(error)))
   for item in samples:
    sample=item['s'];name=item['name'];n=item['n']
    if os.environ.get('ROAD_CASE') and os.environ['ROAD_CASE'] not in name:continue
-   current['sample']=sample
+   if os.environ.get('ROAD_PLAYERS') and int(os.environ['ROAD_PLAYERS'])!=n:continue
+   # Separate context per sample releases atlas/image memory between shots.
+   page=browser.new_page(viewport={'width':1920,'height':1080})
+   page.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(sample)))
+   page.on('pageerror',lambda error:errors.append(str(error)))
    for width,height in SIZES:
     page.set_viewport_size({'width':width,'height':height})
     page.goto(base+'/tv')
@@ -137,6 +137,7 @@ try:
      winner=next(p for p in sample['result']['entries'] if p['id']==sample['winner'])
      assert page.locator('.winner-name>strong').text_content()==winner['name']
      assert page.locator('.finale-cast-credits li').evaluate_all('ls=>ls.map(e=>Number(e.dataset.rank))')==[p['rank'] for p in sample['result']['entries']]
+   page.close()
    print(f'{n} guests {name}: 4 sizes OK',flush=True)
   assert not errors,errors
   browser.close()
