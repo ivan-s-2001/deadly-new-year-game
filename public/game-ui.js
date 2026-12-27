@@ -3,6 +3,7 @@ export const escapeText=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const letters=['А','Б','В','Г','Д','Е','Ж','З','И'];
 const val=x=>typeof x==='object'?x.id:x;
 const label=x=>typeof x==='object'?x.label:x;
+export const doorArt=(i,open=false)=>'prop-door-'+['red','green','blue'][i%3]+(open?'-open':'');
 export function paperOptions(items,correct=null,kind='quiz'){
  return `<div class="answers paper-answers ${items.length>6?'many':''} ${kind==='bluff'?'bluff-answers':''}" style="--count:${items.length}">${items.map((x,i)=>{
  const text=label(x),revealed=correct!==null,ok=revealed&&text===correct;
@@ -10,5 +11,5 @@ export function paperOptions(items,correct=null,kind='quiz'){
 }
 export function phoneRoomControls(c,art,ornament){const k=c.room.id; if(k==='signal')return `<div class="catch-controller">${art('prop-radio','controller-radio')}<p>Следите за радио на телевизоре.<br>Ищите <strong>${escapeText(c.signal?.target??'нужный символ')}</strong>.</p><button class="action signal-button" data-value='"catch"'>ПОЙМАЛ СИГНАЛ</button><small>Одна попытка. Не торопитесь!</small></div>`;
  if(!['boxes','memory','risk','unique','auction'].includes(k))return null;
- const isAuction=k==='auction';return `<div class="room-controls room-controls-${k}">${(c.choices??[]).map((x,i)=>{const v=val(x),disabled=isAuction&&Number(v)>(c.maxBid??0);let image='',text=String(label(x)),detail='';switch(k){case'boxes':image=art('prop-box-'+['blue','gold','red'][i],'control-prop');detail=`${x.value} оч. на всех`;break;case'memory':image=ornament(x);break;case'risk':image=art('prop-coin','control-prop');detail='жет.';break;case'unique':image=art('prop-door','control-prop');text=`Дверь ${x}`;break;case'auction':detail=`${v*40} оч.`;break;}return `<button class="phone-option room-button" data-value="${escapeText(JSON.stringify(v))}" ${disabled?'disabled aria-label="Недостаточно очков"':''}>${image}<strong>${escapeText(text)}</strong>${detail?`<small>${escapeText(detail)}</small>`:''}</button>`;}).join('')}</div>`;
+ const isAuction=k==='auction';return `<div class="room-controls room-controls-${k}">${(c.choices??[]).map((x,i)=>{const v=val(x),disabled=isAuction&&Number(v)>(c.maxBid??0);let image='',text=String(label(x)),detail='';switch(k){case'boxes':image=art('prop-box-'+['blue','gold','red'][i],'control-prop');detail=`${x.value} оч. на всех`;break;case'memory':image=ornament(x);break;case'risk':image=art('prop-coin','control-prop');detail='жет.';break;case'unique':image=art(doorArt(i),'control-prop');text=`Дверь ${x}`;break;case'auction':detail=`${v*40} оч.`;break;}return `<button class="phone-option room-button" data-value="${escapeText(JSON.stringify(v))}" ${disabled?'disabled aria-label="Недостаточно очков"':''}>${image}<strong>${escapeText(text)}</strong>${detail?`<small>${escapeText(detail)}</small>`:''}</button>`;}).join('')}</div>`;
 }

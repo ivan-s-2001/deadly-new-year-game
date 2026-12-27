@@ -9,7 +9,7 @@ export const OWL_GESTURE=Object.freeze({width:360,height:240,frames:19,frameMs:8
 export const FOX_GESTURE=Object.freeze({width:220,height:240,frames:21,frameMs:85,file:'/art/motion/fox-happy-gesture.webp'});
 const GESTURES={1:FOX_GESTURE,2:OWL_GESTURE},gestureCache=new Map();
 function loadGesture(id){const cfg=GESTURES[id];if(!cfg)return Promise.resolve(null);if(!gestureCache.has(id))gestureCache.set(id,new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth===cfg.width*cfg.frames&&img.naturalHeight===H?img:null);img.onerror=()=>resolve(null);img.src=cfg.file;}));return gestureCache.get(id);}
-export function gestureFrame(mood,elapsed,available,width,height,cfg=OWL_GESTURE){if(mood!=='happy'||!available||!Number.isFinite(elapsed)||elapsed<0||elapsed>=cfg.frames*cfg.frameMs||width<height*cfg.width/cfg.height)return null;return Math.min(cfg.frames-1,Math.floor(elapsed/cfg.frameMs));}
+export function gestureFrame(mood,elapsed,available,width,height,cfg=OWL_GESTURE){if(mood!=='happy'||!available||!Number.isFinite(elapsed)||elapsed<0||elapsed>=cfg.frames*cfg.frameMs||width<height*cfg.width/cfg.height)return null;const phase=elapsed/(cfg.frames*cfg.frameMs);return phase<.16?0:phase<.67?Math.round((cfg.frames-1)*.52):cfg.frames-1;}
 
 const reduce=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const moodOf=img=>MOODS.find(m=>img.dataset.art?.endsWith('-'+m))??'calm';
@@ -22,7 +22,7 @@ export function puppetFrame(mood,elapsed,id=1){
  // Idle rests for half the cycle. Reaction always lands on frame six, the
  // exact same original anchor as frame zero, and stays there.
  const normalized=loop?Math.max(0,(time/length-.34)/.66):time/length;
- return {row,col:Math.min(COLS-1,Math.floor(normalized*(COLS-1)+.0001))};
+ return {row,col:normalized<.22?0:normalized<.72?3:6};
 }
 function load(id){
  if(atlas.has(id))return atlas.get(id);

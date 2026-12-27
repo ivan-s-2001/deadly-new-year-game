@@ -71,6 +71,13 @@ try:
      rid=s['challenge']['room']['id'];seen.append(rid);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
     if phase=='challengeResult':
      rid=s['challenge']['room']['id'];tv.wait_for_selector('[data-phase="challengeResult"]');check(tv,phase,'13-result-'+rid+'.png')
+     if rid=='unique':
+      assert tv.locator('.door-result.open img.door-art:not(.door-closed)').count()>0
+      assert tv.locator('.door-result.open .door-closed').count()==tv.locator('.door-result.open').count()
+      tv.wait_for_function("() => [...document.querySelectorAll('.door-result .door-art')].every(e=>e.complete&&e.naturalWidth===360)")
+     if rid=='auction':
+      assert tv.locator('.gavel-strike').count()==1
+      assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
      if rid=='boxes':
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
@@ -106,6 +113,9 @@ try:
       time.sleep(.15)
      if state()['phase']!='challenge':continue
      phone.locator('.signal-button').click();phone.wait_for_selector('.waiting')
+    if rid=='unique':
+     assert len(set(tv.locator('.door-visual').evaluate_all('ls=>ls.map(e=>e.src)')))==3
+     assert len(set(phone.locator('.room-controls-unique .control-prop').evaluate_all('ls=>ls.map(e=>e.src)')))==3
     if rid=='auction':
      cap=state(pt)['challenge']['maxBid']; assert phone.locator('.room-controls-auction button:disabled').count()==5-cap
     for i,p in enumerate(tokens):

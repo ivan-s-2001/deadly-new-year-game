@@ -69,7 +69,8 @@ import {gestureFrame,OWL_GESTURE} from '../public/puppet-motion.js';
 test('жест совы сохраняет первый и последний кадры и не обрезается в тесной ленте',async()=>{
  await fs.access(new URL('../public/art/motion/owl-happy-gesture.webp',import.meta.url));
  assert.equal(gestureFrame('happy',0,true,240,100),0);
- assert.equal(gestureFrame('happy',17*85,true,240,100),17);
+ assert.equal(gestureFrame('happy',17*85,true,240,100),18);
+ assert.equal(gestureFrame('happy',7*85,true,240,100),9);
  assert.equal(gestureFrame('happy',OWL_GESTURE.frames*85,true,240,100),null);
  assert.equal(gestureFrame('happy',200,true,140,100),null);
  assert.equal(gestureFrame('thinking',200,true,240,100),null);
@@ -82,3 +83,9 @@ test('жест лиса независим от совы, с точными кр
  assert.equal(gestureFrame('happy',21*85,true,120,100,FOX_GESTURE),null);
  assert.equal(gestureFrame('happy',200,true,90,100,FOX_GESTURE),null);
 });
+
+test('анимация каждой куклы состоит из трёх выразительных кадров',()=>{ for(const mood of ['calm','thinking','answered','happy','sad']) {const poses=new Set(Array.from({length:500},(_,i)=>puppetFrame(mood,i*10,1).col));assert.deepEqual([...poses].sort(),[0,3,6]);} });
+import {doorArt} from '../public/game-ui.js';
+test('все три двери имеют открытый и закрытый спрайт',async()=>{for(let i=0;i<6;i++)for(const open of [false,true]) await fs.access(new URL('../public/art/'+doorArt(i,open)+'.webp',import.meta.url));});
+
+test('молоток аукциона имеет отдельный трёхкадровый атлас',async()=>{await fs.access(new URL('../public/art/motion/gavel-strike.webp',import.meta.url));});

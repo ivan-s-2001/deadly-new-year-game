@@ -312,3 +312,33 @@ body.cinema-world::before{display:none}
 .tv[data-phase="lobby"] .guest .avatar{height:clamp(70px,19vh,220px)}
 .tv[data-phase="lobby"]:has(.cast .guest:nth-child(6)) .guest .avatar{height:clamp(48px,15vh,168px)}
 @media(max-height:700px){.tv[data-phase="lobby"] .guest .avatar{height:clamp(44px,15vh,114px)}}
+
+/* Режиссура stop-motion: неподвижный кадр, 2–3 выразительные позы.
+   Декорации и реквизит движутся независимо, без плавного скейла всей сцены. */
+.practical-lamp {animation:practicalLampHold var(--period) steps(1,end) var(--phase) infinite}
+@keyframes practicalLampHold {0%,100%{opacity:.30}25%,75%{opacity:.46}48%{opacity:.66}}
+.practical-window::before,.practical-window::after {animation-timing-function:steps(3,end);animation-duration:1.75s}
+.practical-window::after{animation-duration:2.55s}
+.practical-window.outdoors{mask-image:none;opacity:.13}
+.tv .door-result.open .door-art{animation:none;filter:none;transform:none}
+.tv .door-result.open .door-closed{z-index:0;animation:doorCut .46s steps(1,end) calc(var(--i)*65ms) both}
+@keyframes doorCut{0%,75%{opacity:1}100%{opacity:0}}
+.tv .door-result.open:before{display:none}
+.tv .door-result b,.tv .door-result span {z-index:1}
+.tv .door-result b{font-size:clamp(16px,1.9vw,31px);margin-top:11%;color:#fff1b1}
+.tv .play-door b{font-size:clamp(22px,3vw,52px);margin-top:-45%;color:#fff1b1;text-shadow:0 2px 3px #241209}
+.tv .auction-board .auction-prize,.tv .auction-board .auction-cost{grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:0;display:grid;place-items:center;place-content:normal;color:var(--gold);height:clamp(120px,24vh,240px)}
+.tv .auction-board .auction-prize-art,.tv .auction-board .auction-ledger{position:relative;inset:auto;width:auto;height:100%;max-width:100%;min-height:0;z-index:auto;object-fit:contain}
+.tv .auction-board .auction-prize>div{color:var(--gold);display:flex;align-items:baseline;gap:8px;white-space:nowrap;text-shadow:0 2px 4px #000}
+.tv .auction-board .auction-prize strong{font-size:clamp(28px,4vw,70px)}
+.tv .auction-board .auction-cost b{max-width:100%;font-size:clamp(13px,1.8vw,28px)}
+.tv .auction-board .auction-cost span{max-width:100%}
+.tv .auction-board .auction-cost{grid-template-rows:minmax(0,1fr) auto auto}
+.room-intro .intro-prop,.gift-lid,.gift-contents,.gift-closed,.memory-reveal .ornament-sprite,.signal-token,.key-moving,.letter-paper,.order-slip,.auction-coins,.sequence-clock,.thermal-needle,.vote-slip,.play-door {animation-timing-function:steps(3,end)!important}
+@media (prefers-reduced-motion:reduce){.practical-lamp,.practical-window:before,.practical-window:after{animation:none!important}.tv .door-result.open .door-closed{display:none}}
+
+/* Молоток: 3 нарисованные позы, основание и камера на месте. */
+.gavel-strike{display:block;flex-shrink:0;height:100%;aspect-ratio:1.4;background:url('/art/motion/gavel-strike.webp') 0% center/300% 100% no-repeat;animation:gavelStrike .8s steps(1,end) both}
+@keyframes gavelStrike{0%,30%{background-position:0% center}31%,53%{background-position:50% center}54%,100%{background-position:100% center}}
+@media(prefers-reduced-motion:reduce){.gavel-strike{animation:none;background-position:100% center}}
+@media(max-width:850px){.gavel-strike{max-width:23vw}}

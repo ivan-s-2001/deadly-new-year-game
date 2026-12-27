@@ -28,14 +28,14 @@ export const PRACTICALS={
 export function practicalMarkup(scene){
  const a=PRACTICALS[scene];if(!a)return '';
  const lights=a.lights.map(([x,y,r],i)=>`<i class="practical-lamp" style="--x:${x}%;--y:${y}%;--r:${r}%;--period:${3.2+i*.93}s;--phase:-${i*1.27+.2}s"></i>`).join('');
- const snow=a.outdoor?'':(a.windows??[]).map(([x,y,w,h],i)=>`<i class="practical-window" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--phase:-${i*2.7}s"></i>`).join('');
+ const snow=(a.outdoor?[[0,0,100,100]]:(a.windows??[])).map(([x,y,w,h],i)=>`<i class="practical-window ${a.outdoor?'outdoors':''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--phase:-${i*2.7}s"></i>`).join('');
  return `<div class="practical-stage" aria-hidden="true">${idlePlateMarkup(scene)}${lights}${snow}</div>`;
 }
 /* Gemini's locked-camera source includes stray particles in the room. Keep
    only the useful physical regions, with feathered boundaries. At the end
    the original painting remains in precisely the same location. */
 export function idlePlateMarkup(scene){
- return scene==='lobby'?'<video class="practical-plate" data-idle-plate="lobby" muted playsinline preload="auto" src="/art/motion/lobby.mp4" aria-hidden="true"></video>':'';
+ return ''; // The fixed room is alive through its local stop-motion effects.
 }
 export function startIdlePlate(layer){
  const v=layer.querySelector('[data-idle-plate]');if(!v)return;
