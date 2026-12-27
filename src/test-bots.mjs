@@ -1,3 +1,4 @@
+import {maxAuctionBid} from '../public/auction-rules.js';
 // Server-only synthetic players. No network requests, real-time timers or
 // knowledge of anyone else's submitted answer. Game remains the authority.
 import {seeded, shuffle} from './game.mjs';
@@ -217,7 +218,7 @@ export class TestBots {
       case 'boxes':return rng()<.27 ? [...d.choices].sort((a,b)=>b.value-a.value)[0].id : pick(rng,d.choices).id;
       case 'risk':return pick(rng,[1,1,2,2,3]);
       case 'unique':return pick(rng,d.choices);
-      case 'auction':return integer(rng,0,Math.min(5,Math.floor(p.score/40)));
+      case 'auction':return integer(rng,0,maxAuctionBid(p.score));
       case 'estimate':return estimate(rng,d,skill);
       case 'signal':return 'catch';
       case 'dial':{

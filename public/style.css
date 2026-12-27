@@ -346,3 +346,20 @@ body.cinema-world::before{display:none}
 .tv .auction-reveal .gavel-strike{height:100%;max-width:24vw}
 .tv .auction-reveal .auction-coins{max-width:22vw}
 .tv .auction-reveal > span:not(.gavel-strike){max-width:32ch;text-wrap:balance}
+
+/* Снег и старые ворота — настоящее игровое поле, не плоская сетка.
+   Текст и знаки остаются живыми для контраста и доступности. */
+.route-board{background:#251d1a;gap:3px;padding:4px;border:3px solid #9c835c;box-shadow:0 6px 12px #0008}
+.route-cell{background:#1b303e url('/art/route-tile-open.webp') center/100% 100% no-repeat;color:#f8edcc;text-shadow:0 2px 3px #000,0 0 4px #000;line-height:1;font-weight:850}
+.route-cell.blocked{background:#24313a url('/art/route-tile-blocked.webp') center/100% 100% no-repeat;color:#fff4d8;text-shadow:0 0 3px #2c1913,0 2px 3px #000}
+.route-cell.start,.route-cell.goal{color:#fff1c8;align-content:end;padding-bottom:13%;font-size:clamp(12px,1.42vw,22px)}
+.route-cell.start{background:#30271f url('/art/route-tile-start.webp') center/100% 100% no-repeat}
+.route-cell.goal{background:#30271f url('/art/route-tile-goal.webp') center/100% 100% no-repeat}
+.route-cell.selected{color:#fff5cb;background-color:#3a2615!important;box-shadow:inset 0 0 0 3px #f6dfa2,inset 0 0 15px #e1a541b0}
+.route-cell.selected.open,.route-cell.selected:not(.blocked):not(.start):not(.goal){background:#3a2615 url('/art/route-tile-open.webp') center/100% 100% no-repeat!important}
+.route-cell.selected.start{background:#3a2615 url('/art/route-tile-start.webp') center/100% 100% no-repeat!important}
+.route-cell.selected.goal{background:#3a2615 url('/art/route-tile-goal.webp') center/100% 100% no-repeat!important}
+.route-line{color:#ffd27b;filter:drop-shadow(0 1px 3px #180b08)}
+.route-line polyline{animation-timing-function:steps(3,end)}
+.phone .route-cell.start,.phone .route-cell.goal{font-size:.77rem}
+.phone .route-cell:disabled{opacity:.72}.phone .route-cell.selected:disabled{opacity:1}

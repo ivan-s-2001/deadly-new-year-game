@@ -27,7 +27,7 @@ test('dynamic configurations have valid public choices and are distinguishable f
    const seen=new Set();
    for(const v of variants){const d=C.makeConfiguredChallenge(id,v,rng(1),players(n));assert.equal(d.variantId,v.id);
      if(id==='memory'){assert.equal(d.preview.length,6);assert.equal(new Set(d.preview).size,6);assert.equal(d.remaining.length,5);assert.ok(d.preview.includes(d.correct));assert.equal(d.choices.filter(x=>d.preview.includes(x)).length,1);assert.equal(d.choices.length,4);}
-     if(id==='boxes'){assert.equal(d.choices.length,3);assert.ok(d.choices.some(x=>x.value>=120));}
+     if(id==='boxes'){assert.equal(d.choices.length,3);assert.ok(d.choices.reduce((s,x)=>s+Math.floor(x.value/120),0)>=n,'все могут спастись при идеальном распределении');}
      if(id==='risk'){assert.ok(d.capacity>n&&d.capacity<3*n);}
      if(id==='signal'){assert.equal(d.signals.length,5);assert.equal(new Set(d.signals).size,5);assert.ok(d.signals.slice(1,-1).includes(d.target));}
      if(id==='auction'){assert.ok(d.prize>200);assert.deepEqual(d.choices,[0,1,2,3,4,5]);}
@@ -57,3 +57,6 @@ test('all 36 extra variants solve, score fairly for 2–8 and no secret in chall
    assert.equal(result.entries.length,n);assert.equal(result.entries[0].good,true);assert.ok(result.entries[0].points>0);assert.equal(result.entries[1].good,false);assert.equal(result.entries[1].points,0);if(n>2){assert.equal(result.entries[2].good,false);assert.equal(result.entries[2].points,0);}
  }
 });
+
+import {fitGiftValues} from '../src/room-variants.mjs';
+test('ценность подарков неизменна для малой компании; невозможные варианты получают минимальную надбавку до начала комнаты',()=>{assert.deepEqual(fitGiftValues([100,220,420],4),[100,220,420]);assert.deepEqual(fitGiftValues([100,220,420],5),[120,220,420]);for(let n=2;n<=8;n++){const initial=[100,220,420],v=fitGiftValues(initial,n);assert.ok(v.reduce((s,x)=>s+Math.floor(x/120),0)>=n);assert.ok(v.every((x,i)=>x>=initial[i]));assert.ok(v.some(x=>Math.floor(x/n)<120));} });

@@ -16,6 +16,21 @@ def req(path,data=None):
  r=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'content-type':'application/json'});return json.load(urllib.request.urlopen(r,timeout=4))
 def state(token=None):return req('/api/state'+('?token='+token if token else ''))
 def post(path,token,**data):return req('/api/'+path,{'token':token,**data})
+def solve_route(c):
+ cells={v['id']:v for v in c['cells']}; queue=[[c['start']]]
+ while queue:
+  p=queue.pop(0)
+  if p[-1]==c['goal']:return p
+  if len(p)>c['maxSteps']:continue
+  a=cells[p[-1]]
+  queue += [p+[b['id']] for b in cells.values() if b['type']!='blocked' and b['id'] not in p and abs(a['row']-b['row'])+abs(a['col']-b['col'])==1]
+ raise AssertionError('No valid route')
+def solve_receipt(c):
+ from itertools import combinations
+ for n in range(1,len(c['items'])+1):
+  for items in combinations(c['items'],n):
+   if sum(v['value'] for v in items)==c['target']:return [v['id'] for v in items]
+ raise AssertionError('No valid receipt')
 def check(page,phase,file=None):
  page.wait_for_function("() => document.body.innerText.length>10")
  page.wait_for_timeout(800)
@@ -78,6 +93,12 @@ try:
      if rid=='auction':
       assert tv.locator('.gavel-strike').count()==1
       assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
+     if rid=='route':
+      assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
+      assert tv.locator('.route-line polyline').count()==1
+     if rid=='receipt':
+      assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
+      assert tv.locator('.receipt-stamp.good').count()==1
      if rid=='boxes':
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
@@ -118,6 +139,23 @@ try:
      assert len(set(phone.locator('.room-controls-unique .control-prop').evaluate_all('ls=>ls.map(e=>e.src)')))==3
     if rid=='auction':
      cap=state(pt)['challenge']['maxBid']; assert phone.locator('.room-controls-auction button:disabled').count()==5-cap
+    if rid=='route':
+     path=solve_route(c)
+     assert len(path)>2
+     assert 'route-tile' in tv.locator('.route-cell.open').first.evaluate('e=>getComputedStyle(e).backgroundImage')
+     def tap(cell):phone.locator('[data-route-cell="'+cell+'"]').click()
+     tap(path[1]); phone.locator('#route-back').click(); assert phone.locator('#route-send').is_disabled()
+     tap(path[1]); phone.locator('#route-clear').click(); assert phone.locator('#route-send').is_disabled()
+     for cell in path[1:]:tap(cell)
+     assert 'У ворот' in phone.locator('#route-count').inner_text()
+     phone.locator('#route-send').click();phone.wait_for_selector('.waiting')
+    if rid=='receipt':
+     sel=solve_receipt(c)
+     def tap_item(item):phone.locator('[data-receipt-item="'+item+'"]').click()
+     tap_item(sel[0]);tap_item(sel[0]);assert phone.locator('#receipt-send').is_disabled()
+     for item in sel:tap_item(item)
+     assert phone.locator('#receipt-total').inner_text()==str(c['target'])+' / '+str(c['target'])+' ₽'
+     phone.locator('#receipt-send').click();phone.wait_for_selector('.waiting')
     for i,p in enumerate(tokens):
      if phase=='bluffVote':own=state(p)['challenge'].get('own');value=next(x['id'] for x in c['choices'] if x['id']!=own)
      elif rid=='memory':value=c['choices'][0]
