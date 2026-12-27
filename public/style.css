@@ -414,3 +414,11 @@ body.cinema-world::before{display:none}
 @media (max-width:900px){.tv .room-still-life .intro-composition{width:99%;gap:clamp(12px,2.5vw,25px);grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}.tv .room-still-life .intro-right{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}.intro-visual{height:clamp(135px,39vh,310px)}.intro-rule-paper{padding:10px 19px}}
 @media (max-height:700px){.tv .room-still-life .intro-copy{gap:6px}.tv .room-still-life .intro-copy h1{font-size:clamp(25px,min(4.1vw,6.5vh),44px)}.tv .room-still-life .intro-copy .story-caption{font-size:clamp(14px,min(2vw,2.65vh),20px);line-height:1.23}.intro-rule-paper{padding-block:8px}.tv .room-still-life .intro-rule-paper .room-criterion{font-size:clamp(12px,min(1.8vw,2.5vh),18px)}}
 @media(prefers-reduced-motion:reduce){.intro-object{animation:none}}
+/* The radio's receiver is an actual transparent-front game prop. Live symbols
+   are projected INSIDE its glass and the target is printed in its tuning slot. */
+.tv .radio-board{height:clamp(215px,43vh,465px);aspect-ratio:1314/1197;width:auto;max-width:95%;}
+.radio-screen{left:24%;right:24%;top:20%;bottom:51%;border:0;background:none;border-radius:0;gap:3px;color:#ffebbb;text-shadow:0 2px 6px #101008;}
+.radio-screen .ornament-sprite{height:clamp(37px,8.5vh,92px);max-height:68%;object-fit:contain;filter:drop-shadow(0 3px 4px #0f140c)}
+.radio-screen strong{font-size:clamp(14px,min(2.2vw,2.7vh),29px);line-height:1.04;max-width:100%;text-align:center;}
+.radio-target{position:absolute;left:28%;right:29%;top:58%;bottom:31%;display:flex;align-items:center;justify-content:center;gap:.22em;margin:0;text-shadow:none;color:#402716;font-size:clamp(10px,min(1.55vw,2.25vh),23px);line-height:1.1;white-space:nowrap;}
+@media(max-height:700px){.tv .radio-board{height:clamp(170px,41vh,280px)}.radio-target{font-size:clamp(10px,1.8vh,16px)}.radio-screen strong{font-size:clamp(13px,2.45vh,19px)}}

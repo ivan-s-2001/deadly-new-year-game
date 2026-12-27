@@ -9,7 +9,7 @@ export const ROOM_STAGING={
  dial:['left','dial'],
  risk:['right','thermal-dial','token-pile'],
  bluff:['left','mask','ledger'],
- signal:['right','radio'],
+ signal:['right','radio-glass'],
  auction:['left','gavel','token-pile'],
  receipt:['right','receipt','coin'],
  logic:['left','keyhole','key'],
