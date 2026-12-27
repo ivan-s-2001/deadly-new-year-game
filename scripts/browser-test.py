@@ -99,6 +99,9 @@ try:
       geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
       assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
      tv.set_viewport_size({'width':1920,'height':1080})
+    if phase in ['finalIntro','finalResult']:
+     tv.wait_for_selector('.road-wide');check(tv,phase,'24-final-'+phase+'-5.jpg')
+     assert tv.locator('.road-lane').count()==5
     if phase=='challengeResult':
      rid=s['challenge']['room']['id'];tv.wait_for_selector('[data-phase="challengeResult"]');check(tv,phase,'13-result-'+rid+'.png')
      if rid=='unique':
@@ -108,7 +111,7 @@ try:
      if rid=='auction':
       assert tv.locator('.gavel-strike').count()==1
       assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
-     if rid=='word':
+     if rid in ['word','signal']:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
      if rid=='route':
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
@@ -137,6 +140,9 @@ try:
      if state(p)['me'].get('canTie'):post('answer',p,turn=s['turn'],value=min(s['tie']['max'],s['tie']['min']+i))
     continue
    if phase in ['question','finalQuestion']:
+    if phase=='finalQuestion' and s['finalRound']==1:
+     tv.wait_for_selector('.road-compact');check(tv,phase,'24-final-question-5.jpg')
+     assert tv.locator('.road-lane').count()==5
     for p in tokens:
      if state()['phase']==phase and not state(p)['me']['submitted']:post('answer',p,turn=s['turn'],value=s['question']['options'][0]['id'])
     if state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
@@ -157,6 +163,8 @@ try:
       if current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
       time.sleep(.1)
      assert current['challenge']['signal']['current']==current['challenge']['signal']['target']
+     target=current['challenge']['signal']['target']
+     tv.wait_for_function("t=>document.querySelector('#signal-display strong')?.textContent===t",arg=target,timeout=1600)
      assert tv.locator('.radio-body').evaluate("e=>e.src.endsWith('prop-radio-glass.webp')")
      geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.23&&(b.right-s.right)/b.width>=.23&&(s.top-b.top)/b.height>=.19&&s.bottom<=b.top+.50*b.height,dial:r.left>=b.left+.27*b.width&&r.right<=b.right-.27*b.width&&t.scrollWidth<=t.clientWidth+3}}''')
      assert geometry['glass'] and geometry['dial'],geometry
@@ -277,6 +285,18 @@ let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'
     actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
     for a_idx,a in enumerate(actors):
      for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
+  # Fixed-order lanes through real snow and goal distances. Test eight
+  # players including zero and goal-reaching positions, all three final phases.
+  races=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';const g=new Game({seed:'physical-final-test'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.prepareFinal();g.players.forEach((p,i)=>p.race=[0,1,2,3,5,7,9,10][i]);let examples=[];g.setPhase('finalIntro');examples.push(g.publicState());g.setPhase('finalQuestion',25);examples.push(g.publicState());const q=g.finalPlan[0];for(let i=0;i<8;i++){g.answer(guests[i].token,{turn:g.turn,value:i%2===0?q.correct:q.options.find(x=>x.id!==q.correct).id});}examples.push(g.publicState());console.log(JSON.stringify(examples));"""],cwd=root))
+  for i,sample in enumerate(races):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.road-race')
+   assert fixture.locator('.road-lane').evaluate_all('ls=>ls.map(e=>e.dataset.player)')==[p['id'] for p in sample['players']]
+   for p in sample['players']:
+    lane=fixture.locator('.road-lane[data-player="'+p['id']+'"]');actual=min(p['race'],sample['raceGoal']);assert lane.locator('.road-marker').get_attribute('data-position')==str(actual);assert lane.locator('.road-footprint').count()==actual
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'road {i+1} {width}x{height}',f'24-road-8guests-{i+1}-{width}x{height}.png')
+    metrics=fixture.locator('.road-field').evaluate("""e=>{const box=e.getBoundingClientRect(),g=e.querySelector('.road-finish').getBoundingClientRect();return [...e.querySelectorAll('.road-lane')].map(l=>{const a=l.querySelector('.road-marker').getBoundingClientRect(),t=l.querySelector('.road-track').getBoundingClientRect();return {x:a.left>=t.left-3&&a.right<=t.right+3,gate:a.right<=g.left+2,y:a.top>=box.top-2&&a.bottom<=box.bottom+2}})}""")
+    assert all(v['x'] and v['gate'] and v['y'] for v in metrics),(i,width,height,metrics)
   fixture.close();browser.close()
   print('Browser: 15 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:

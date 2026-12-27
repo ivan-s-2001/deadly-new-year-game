@@ -47,7 +47,7 @@ test('кинопланы синхронизируются с сервером и
 });
 import {PRACTICALS,practicalMarkup} from '../public/practical-world.js';
 test('локальные источники света и окна существуют для каждой игровой локации',()=>{
- for(const scene of ['quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','story-table','story-exterior']){
+ for(const scene of ['quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','final-race','story-table','story-exterior']){
   assert.ok(PRACTICALS[scene]?.lights.length,scene);
   assert.match(practicalMarkup(scene),/practical-lamp/);
   if(!PRACTICALS[scene].outdoor)assert.match(practicalMarkup(scene),/practical-window/);

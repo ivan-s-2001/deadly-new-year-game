@@ -9,6 +9,7 @@ export const PRACTICALS={
  dial:{lights:[[14,25,7],[85,26,10]],windows:[[91,0,9,65]]},
  estimate:{lights:[[86,62,11]],windows:[[91,0,9,62]]},
  'final-open':{lights:[[8,59,12],[84,47,19]],outdoor:true},
+ 'final-race':{lights:[[8,56,12]],outdoor:true},
  final:{lights:[[8,59,12],[83,47,16]],outdoor:true},
  lobby:{lights:[[27,38,19],[83,11,7],[93,8,7]],windows:[[87,5,13,51]]},
  logic:{lights:[[80,27,12]],windows:[[91,9,9,48]]},
