@@ -74,3 +74,11 @@ test('жест совы сохраняет первый и последний к
  assert.equal(gestureFrame('happy',200,true,140,100),null);
  assert.equal(gestureFrame('thinking',200,true,240,100),null);
 });
+import {FOX_GESTURE} from '../public/puppet-motion.js';
+test('жест лиса независим от совы, с точными крайними позами',async()=>{
+ await fs.access(new URL('../public/art/motion/fox-happy-gesture.webp',import.meta.url));
+ assert.equal(gestureFrame('happy',0,true,120,100,FOX_GESTURE),0);
+ assert.equal(gestureFrame('happy',20*85,true,120,100,FOX_GESTURE),20);
+ assert.equal(gestureFrame('happy',21*85,true,120,100,FOX_GESTURE),null);
+ assert.equal(gestureFrame('happy',200,true,90,100,FOX_GESTURE),null);
+});

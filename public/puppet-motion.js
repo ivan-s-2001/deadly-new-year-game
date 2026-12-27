@@ -6,9 +6,11 @@ const MOODS=['calm','thinking','answered','happy','sad'];
 const atlas=new Map(),active=new Set(),bound=new WeakMap();
 let raf=0;
 export const OWL_GESTURE=Object.freeze({width:360,height:240,frames:19,frameMs:85,file:'/art/motion/owl-happy-gesture.webp'});
-let owlPromise;
-function loadOwl(){if(!owlPromise)owlPromise=new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth===OWL_GESTURE.width*OWL_GESTURE.frames&&img.naturalHeight===H?img:null);img.onerror=()=>resolve(null);img.src=OWL_GESTURE.file;});return owlPromise;}
-export function gestureFrame(mood,elapsed,available,width,height){if(mood!=='happy'||!available||!Number.isFinite(elapsed)||elapsed<0||elapsed>=OWL_GESTURE.frames*OWL_GESTURE.frameMs||width<height*1.5)return null;return Math.min(OWL_GESTURE.frames-1,Math.floor(elapsed/OWL_GESTURE.frameMs));}
+export const FOX_GESTURE=Object.freeze({width:220,height:240,frames:21,frameMs:85,file:'/art/motion/fox-happy-gesture.webp'});
+const GESTURES={1:FOX_GESTURE,2:OWL_GESTURE},gestureCache=new Map();
+function loadGesture(id){const cfg=GESTURES[id];if(!cfg)return Promise.resolve(null);if(!gestureCache.has(id))gestureCache.set(id,new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth===cfg.width*cfg.frames&&img.naturalHeight===H?img:null);img.onerror=()=>resolve(null);img.src=cfg.file;}));return gestureCache.get(id);}
+export function gestureFrame(mood,elapsed,available,width,height,cfg=OWL_GESTURE){if(mood!=='happy'||!available||!Number.isFinite(elapsed)||elapsed<0||elapsed>=cfg.frames*cfg.frameMs||width<height*cfg.width/cfg.height)return null;return Math.min(cfg.frames-1,Math.floor(elapsed/cfg.frameMs));}
+
 const reduce=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const moodOf=img=>MOODS.find(m=>img.dataset.art?.endsWith('-'+m))??'calm';
 const url=id=>'/art/motion/puppet-'+String(id).padStart(2,'0')+'.webp';
@@ -34,13 +36,13 @@ function tick(now){
   if(reduce()){p.slot.classList.remove('puppet-ready');continue;}
   p.slot.classList.add('puppet-ready');
   const elapsed=now-p.started;
-  const g=p.id===2?gestureFrame(p.mood,elapsed,p.owl,p.slot.clientWidth,p.img.clientHeight):null;
+  const cfg=GESTURES[p.id],g=cfg?gestureFrame(p.mood,elapsed,p.gesture,p.slot.clientWidth,p.img.clientHeight,cfg):null;
   if(g!==null){
-   const key='owl:'+g;
+   const key='gesture:'+g;
    if(p.last===key)continue;
-   if(p.canvas.width!==OWL_GESTURE.width)p.canvas.width=OWL_GESTURE.width;
-   p.last=key;p.ctx.clearRect(0,0,OWL_GESTURE.width,H);
-   p.ctx.drawImage(p.owl,g*OWL_GESTURE.width,0,OWL_GESTURE.width,H,0,0,OWL_GESTURE.width,H);continue;
+   if(p.canvas.width!==cfg.width)p.canvas.width=cfg.width;
+   p.last=key;p.ctx.clearRect(0,0,cfg.width,H);
+   p.ctx.drawImage(p.gesture,g*cfg.width,0,cfg.width,H,0,0,cfg.width,H);continue;
   }
   const f=puppetFrame(p.mood,elapsed,p.id);
   if(p.last===f.row*COLS+f.col)continue;
@@ -63,7 +65,7 @@ export function bindPuppets(doc=globalThis.document){
   const slot=doc.createElement('span');slot.className='puppet-slot';img.before(slot);slot.append(img);
   const c=doc.createElement('canvas');c.width=W;c.height=H;c.className='puppet-canvas';c.setAttribute('aria-hidden','true');slot.append(c);
   const ctx=c.getContext('2d');if(!ctx)continue;
-  const p={id,slot,ctx,canvas:c,img,mood:moodOf(img),started:performance.now()-id*157,last:-1};bound.set(img,p);if(id===2)loadOwl().then(a=>{p.owl=a;});
+  const p={id,slot,ctx,canvas:c,img,mood:moodOf(img),started:performance.now()-id*157,last:-1};bound.set(img,p);if(GESTURES[id])loadGesture(id).then(a=>{p.gesture=a;});
   load(id).then(a=>{if(!a||!slot.isConnected||reduce())return;p.atlas=a;active.add(p);if(!raf)raf=requestAnimationFrame(tick);});
  }
 }
