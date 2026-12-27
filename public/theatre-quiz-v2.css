@@ -528,3 +528,10 @@
 @media(prefers-reduced-motion:reduce){
  .cutscene .score-slot:has(.avatar-layered[data-pin-x]) .score-rope{animation:none}
 }
+/* Compact 4:3 sets are read from a distance: enlarge the names slightly,
+   leaving the 720p and larger compositions, roster height and gutters alone. */
+@media(min-width:700px) and (max-width:900px) and (max-height:700px){
+ .tv[data-phase="question"]>.cast.quiz-cast .guest-name,.tv .quiz-verdict .quiz-cast .guest-name{font-size:11px}
+ .tv[data-phase="question"]>.cast.quiz-cast .guest-name.long,.tv .quiz-verdict .quiz-cast .guest-name.long{font-size:10.5px;letter-spacing:-.018em}
+ .cutscene .score-puppet .score-guest-name{font-size:11px;letter-spacing:-.04em;width:calc(100% + 4px);max-width:none}
+}

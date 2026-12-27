@@ -482,3 +482,107 @@
 .tv .room-live-shot[data-room="risk"] .risk-stack{min-width:0;max-width:100%;width:100%;align-items:center;gap:3px}
 .tv .room-live-shot[data-room="risk"] .risk-coin{height:clamp(20px,min(3.9vw,5.1vh),60px)}
 .tv .room-briefing .intro-copy .advance-hint{color:#f0d7b1;text-shadow:0 2px 3px #000,0 0 7px #000;font-weight:650}
+/* Door room: doors are real stage-scale frames at the floor line; not tiny
+   wall buttons. Their numbers live directly in the upper door panel. */
+.tv .room-live-shot[data-room="unique"] .physical-doors{align-self:end;padding-inline:clamp(8px,2.4vw,36px);transform:translateY(12px)}
+.tv .room-live-shot[data-room="unique"] .physical-doors .play-door{width:100%;height:clamp(155px,40vh,460px);min-height:0;align-self:end;position:relative;max-width:100%}
+.tv .room-live-shot[data-room="unique"] .physical-doors .door-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:0}
+.tv .room-live-shot[data-room="unique"] .physical-doors .play-door b{position:absolute;left:50%;bottom:clamp(46px,21vh,240px);transform:translateX(-50%);margin:0;z-index:2;text-shadow:0 2px 5px #000}
+@media(max-width:1050px){.tv .room-live-shot[data-room="unique"] .physical-doors .play-door b{bottom:clamp(32px,8vh,85px);font-size:clamp(16px,3.8vh,32px)}}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal{align-self:end;margin-bottom:clamp(13px,3.5vh,42px);position:relative;isolation:isolate}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal::before{content:"";position:absolute;left:1%;right:1%;top:calc(clamp(90px,31vh,340px) - 7px);height:clamp(24px,5vh,55px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1;pointer-events:none}
+/* Two physical rails on the compact four-slip evidence board, with real
+   painted wood rather than invisible UI geometry. */
+@media(max-width:1050px){
+ .tv .room-theatre[data-room="order"] .order-board::before,.tv .room-theatre[data-room="order"] .order-reveal::before{top:25%;height:17%}
+ .tv .room-theatre[data-room="order"] .order-board::after,.tv .room-theatre[data-room="order"] .order-reveal::after{content:"";position:absolute;left:1%;right:1%;top:75%;height:17%;background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+}
+/* The theatre's anonymous phrase belongs on a real playbill next to the mask. */
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;padding:clamp(24px,4.2vh,52px) clamp(24px,4vw,70px);min-width:0;filter:drop-shadow(0 8px 8px #0008);text-shadow:none}
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div small{color:#754527;text-shadow:none}
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div strong{color:#2c1e13;text-shadow:none;font-size:clamp(24px,min(3.9vw,6.8vh),76px);line-height:1.04;text-wrap:pretty}
+/* A shallow real shadow under each physical puppet, behind its transparent
+   sprite (not a new card or plaque). */
+.tv .room-outcome-shot[data-layout="grouped"] .scene-actor .avatar,.tv .room-outcome-shot[data-layout="grouped"] .scene-actor .avatar-layered{background-image:radial-gradient(ellipse at center,#130d07da,transparent 68%);background-repeat:no-repeat;background-size:72% clamp(4px,1.3vh,12px);background-position:center bottom}
+.tv .room-outcome-shot[data-room="route"] .room-outcome-note,.tv .room-outcome-shot[data-room="route"] .story-caption,.tv .room-outcome-shot[data-room="route"] .advance-hint,.tv .room-outcome-shot[data-room="auction"] .room-outcome-note,.tv .room-outcome-shot[data-room="auction"] .story-caption,.tv .room-outcome-shot[data-room="auction"] .advance-hint{position:relative;z-index:3;background:radial-gradient(ellipse at center,#160e09d9 12%,#160e0980 65%,transparent 100%);padding:1px clamp(8px,1.8vw,22px);color:#fff0d6;text-shadow:0 2px 4px #000,0 0 7px #000}
+/* The blade enters the actual generated keyhole and rotates around its
+   registered centre. The key base is occluded after insertion, leaving the
+   brass shaft and bow visible; result text belongs on the nearby evidence slip. */
+.tv .room-outcome-shot[data-room="logic"] .logic-unlock-scene{width:min(94%,1220px);height:auto;max-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(12px,3vw,54px);justify-items:center}
+.tv .room-outcome-shot[data-room="logic"] .lock-action{position:relative;height:clamp(150px,34vh,395px);aspect-ratio:1.75;max-width:100%;isolation:isolate;justify-self:center;overflow:visible}
+.tv .room-outcome-shot[data-room="logic"] .lock-action .keyhole{position:absolute;height:100%;width:auto;left:0;top:0;z-index:1;object-fit:contain;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="logic"] .key-pivot{position:absolute;left:24%;top:44%;width:63%;aspect-ratio:582/539;z-index:2;transform-origin:0 0;animation:registeredKeyTurn .9s steps(3,end) calc(var(--outcome-delay,450ms) * .5) both}
+.tv .room-outcome-shot[data-room="logic"] .key-pivot .key-moving{position:absolute;left:-8%;top:-85%;width:100%;height:100%;max-width:none;transform-origin:8% 85%;transform:rotate(44deg);animation:keyOcclusion .9s steps(3,end) calc(var(--outcome-delay,450ms) * .5) both;filter:drop-shadow(0 4px 3px #0008)}
+.tv .room-outcome-shot[data-room="logic"] .lock-click{position:absolute;left:20%;top:38%;width:8%;height:16%;border-radius:50%;box-shadow:0 0 15px #f4c767;opacity:0;z-index:3;animation:lockClick .3s steps(2,end) calc(var(--outcome-delay,450ms) * .5 + .85s) both}
+@keyframes registeredKeyTurn{0%{transform:translate(44%,13%) rotate(-12deg)}40%{transform:translate(13%,3%) rotate(0)}70%{transform:translate(-5%,0) rotate(0)}100%{transform:translate(-15%,-4%) rotate(16deg)}}
+@keyframes keyOcclusion{0%,40%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}70%,100%{clip-path:polygon(0 0,100% 0,100% 100%,43% 100%,0 57%)}}
+@keyframes lockClick{0%{opacity:0}50%{opacity:.75}100%{opacity:0}}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;width:100%;max-width:100%;padding:clamp(23px,3.8vh,44px) clamp(24px,3.4vw,60px);text-align:left;color:#2c1e12;filter:drop-shadow(0 6px 7px #0009);display:grid;gap:clamp(4px,.9vh,12px);min-width:0}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip small{font-weight:800;font-size:clamp(12px,1.7vh,21px);letter-spacing:.1em;color:#795132}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip strong{font:800 clamp(24px,min(3.8vw,5.9vh),64px)/1.08 var(--display);color:#2c1e12;text-wrap:pretty;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.tv .room-outcome-shot[data-room="logic"] .key-pivot{animation:none;transform:translate(-15%,-4%) rotate(16deg)}.tv .room-outcome-shot[data-room="logic"] .key-pivot .key-moving{animation:none;clip-path:polygon(0 0,100% 0,100% 100%,43% 100%,0 57%)}.tv .room-outcome-shot[data-room="logic"] .lock-click{animation:none;opacity:0}}
+/* The kitchen's new central tile wall is the natural order board area.
+   Two painted wall rails sit between the cupboards; paper stays in that
+   physical region rather than extending over dishes and shelves. */
+.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{width:min(68%,1120px);grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vh,30px) clamp(10px,1.8vw,32px);align-items:end;align-self:center;padding:clamp(8px,2vh,22px) 0}
+.tv .room-theatre[data-room="order"] .order-board::before,.tv .room-theatre[data-room="order"] .order-reveal::before{top:41%;height:17%}
+.tv .room-theatre[data-room="order"] .order-board::after,.tv .room-theatre[data-room="order"] .order-reveal::after{content:"";position:absolute;left:1%;right:1%;top:86%;height:17%;background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+.tv .room-theatre[data-room="order"] .order-slip{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;font-size:clamp(15px,min(2.2vw,3.8vh),41px);padding:clamp(13px,2.4vh,30px) clamp(14px,2vw,34px);line-height:1.13;color:#2f2117;min-height:0;text-wrap:pretty;justify-content:center;text-align:center;filter:drop-shadow(0 3px 4px #0007)}
+@media(max-aspect-ratio:4/3){.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{width:91%}}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal::before{top:calc(clamp(90px,31vh,340px) - 4.2vh - 7px)}
+/* The actual received sequence belongs in a dispatcher's paper log, above
+   the receiver. It must not be hidden between table legs. */
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot{grid-template-rows:auto minmax(0,1fr);align-content:end;gap:clamp(4px,1vh,12px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail{grid-row:1;align-self:start;width:min(99%,900px);max-width:100%;margin:0;padding:clamp(10px,2vh,22px) clamp(12px,2.1vw,38px);background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:clamp(8px,1.3vw,24px);color:#322417;text-shadow:none;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail-title{flex-basis:100%;text-align:left;font-size:clamp(10px,1.4vh,18px);font-weight:800;letter-spacing:.08em;color:#795132}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span{opacity:1;color:#4a3424;font-size:clamp(11px,min(1.35vw,1.9vh),22px);font-weight:740;text-shadow:none;gap:2px}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span.caught{color:#71401e;font-weight:900;border-bottom:2px solid #98632c;padding-bottom:1px}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail .ornament-sprite{height:clamp(21px,4.2vh,48px);width:auto}
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot .radio-board{grid-row:2;align-self:end;margin-bottom:clamp(35px,10vh,110px)}
+.tv .room-theatre[data-room="logic"] .room-folio.short-options .paper-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vh,22px) clamp(10px,2vw,28px)}
+.tv .room-theatre[data-room="logic"] .room-folio.short-options .tv-option .label{font-size:clamp(21px,min(3.3vw,4.9vh),56px);line-height:1.09}
+/* The backstage corkboard is visible behind its actual pinned playbill and
+   ballot. Stay inside its frame at both widescreen and cropped 4:3. */
+.tv .room-live-shot[data-room="bluff"] .bluff-prop,.tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio,.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{width:min(72%,1450px);transform:translateX(5.2vw)}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop>div{max-width:65%;padding:clamp(22px,3.8vh,48px) clamp(20px,3vw,58px)}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop .bluff-mask{max-width:35%;height:clamp(115px,35vh,390px)}
+.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{align-self:center;gap:clamp(5px,.8vh,10px)}
+@media(max-aspect-ratio:4/3){.tv .room-live-shot[data-room="bluff"] .bluff-prop,.tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio,.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{width:94%;transform:translateX(4vw)}}
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot{grid-template-rows:minmax(0,1fr) minmax(0,1.35fr)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail{align-self:end;margin-bottom:clamp(4px,1vh,12px);padding:clamp(13px,2.4vh,24px) clamp(16px,2.1vw,38px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span{font-size:clamp(12px,min(1.5vw,2.2vh),24px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail .ornament-sprite{height:clamp(26px,4.8vh,52px)}
+.tv .room-live-shot[data-room="logic"] .logic-props{translate:-1.5vw 0}
+@media(max-aspect-ratio:4/3){
+ .tv .room-live-shot[data-room="logic"] .logic-props{translate:-4vw 0}
+ .tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio{transform:translateX(7vw)}
+ .tv .room-outcome-shot[data-room="bluff"] .vote-reveal{transform:translateX(5.5vw)}
+}
+/* When all selected one object, their real ensemble is outside the object
+   columns, in a reserved floor band. The chosen object still shows count. */
+.tv .room-outcome-shot[data-all-same="true"] .room-set{padding-bottom:clamp(110px,20vh,220px)}
+.tv .room-outcome-shot[data-all-same="true"] .gift-scene,.tv .room-outcome-shot[data-all-same="true"] .physical-door-reveal{align-self:end;margin-bottom:clamp(7px,2vh,22px);position:relative;width:min(98%,1500px)}
+.tv .room-outcome-shot[data-all-same="true"] .room-set>.scene-actors-common{position:absolute;left:1%;right:1%;bottom:0;width:98%;max-width:none;z-index:4}
+.tv .room-outcome-shot[data-all-same="true"] .scene-actors-common .scene-actors{display:grid;grid-template-columns:repeat(var(--actor-count),minmax(0,1fr));gap:clamp(3px,.7vw,12px);align-items:end;justify-items:center;width:100%;max-width:none}
+.tv .room-outcome-shot[data-all-same="true"] .scene-actors-common .scene-actor .avatar{height:clamp(48px,10.5vh,122px)}
+.tv .room-outcome-shot[data-all-same="true"] .gift-result:not([data-group-count="0"]) .gift-layer{filter:drop-shadow(0 0 15px #dca35a75)}
+.tv .room-outcome-shot[data-all-same="true"] .door-result:not([data-group-count="0"]) .door-layer{filter:drop-shadow(0 0 13px #dca35a7a)}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip.numeric-answer{justify-items:center;text-align:center;padding:clamp(22px,3.8vh,44px) clamp(24px,3.4vw,60px)}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip.numeric-answer strong{font:850 clamp(46px,min(7.5vw,8.5vh),112px)/1 Oswald,var(--digits);color:#322216}
+/* The loose key is stored on the actual door; tiny brass nail behind its bow. */
+.tv .room-live-shot[data-room="logic"] .logic-props::after{content:"";position:absolute;left:25%;top:33%;width:clamp(3px,.55vw,9px);height:clamp(3px,.55vw,9px);border-radius:50%;background:#a8793a;box-shadow:0 2px 3px #1a100a;z-index:0}
+/* The station post counter is the same painted wooden plane in the active
+   cipher and in the letter reveal; shelving in the backdrop is never used
+   as a fake UI card or covered by a second unrelated table. */
+.tv .room-live-shot[data-room="word"] .telegram-board{width:min(82%,1320px)}
+.tv .room-live-shot[data-room="word"] .telegram-desk::before{background-image:url('/art/prop-room-shelf.webp')}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal::before{content:"";position:absolute;left:2%;right:2%;bottom:-1%;height:clamp(35px,8vh,85px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-envelope,.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-paper{height:86%;bottom:10%}
+@media(max-aspect-ratio:4/3){.tv .room-live-shot[data-room="word"] .telegram-board{width:98%}}
+.tv .room-live-shot[data-room="word"] .telegram-desk::before{left:-3%;right:-3%}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-envelope{bottom:14%}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal strong{background:none;border:0;border-radius:0;text-shadow:none;color:#2a1c12;padding:0;line-height:1.04}
+/* The station facade is bright like the two other outdoor result scenes;
+   subtle local contrast under clue text keeps the actual scenery visible. */
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-note,.tv .room-outcome-shot[data-room="sequence"] .story-caption,.tv .room-outcome-shot[data-room="sequence"] .advance-hint{position:relative;z-index:3;background:radial-gradient(ellipse at center,#160e09d9 12%,#160e0980 65%,transparent 100%);padding:1px clamp(8px,1.8vw,22px);color:#fff0d6;text-shadow:0 2px 4px #000,0 0 7px #000}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop>.bluff-term.long-term strong{font-size:clamp(23px,min(2.5vw,5.3vh),50px);overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}

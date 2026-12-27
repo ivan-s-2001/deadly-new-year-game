@@ -46,3 +46,12 @@ test('four outdoor challenges use their verified city plates, all other rooms ke
  for(const id of Object.keys(ROOM_LAYOUT)){assert.equal(roomBackdrop(id),exterior[id]??id);if(exterior[id])await fs.access(new URL('../public/art/scene-'+exterior[id]+'.webp',import.meta.url));}
  assert.match(physicalClock(art),/clock-hand-minute/);
 });
+test('physical solution is registered to the lock and the actual radio log remains present',()=>{
+ const key=roomReveal({},{correct:'4',meta:{room:'logic'}},options);assert.match(key,/key-pivot/);assert.match(key,/lock-action/);assert.match(key,/logic-answer-slip numeric-answer/);
+ const signal=roomReveal({},{meta:{room:'signal',target:'Ключ',sequence:['Шар','Ключ']}},options);assert.match(signal,/ЖУРНАЛ ЭФИРА/);assert.match(signal,/class="caught"/);assert.match(signal,/prop-room-radio/);
+});
+test('an identical shared choice has one real ensemble outside the physical object columns',()=>{
+ const entries=[{answer:'Синяя'},{answer:'Синяя'}];let calls=[];const m={room:'boxes',boxes:[{label:'Синяя',count:2,share:100},{label:'Золотая',count:0,share:0},{label:'Красная',count:0,share:0}]};
+ const scene=roomReveal({},{entries,meta:m},{...options,actorsFor:choice=>{calls.push(choice);return `<div data-choice="${choice}"></div>`;}});
+ assert.deepEqual(calls,['Синяя']);assert.match(scene,/scene-actors-common/);assert.match(roomOutcome({result:{entries,meta:m}},'Результат',scene,'','',art,true),/data-all-same="true"/);
+});

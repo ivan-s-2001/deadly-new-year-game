@@ -633,3 +633,12 @@ body.cinema-world::before{display:none}
 .wearable-choice span{font-size:11px;line-height:1.15;text-align:center}
 .wearable-choice .bare-wearable{font-size:24px;align-self:center}
 .wearable-choice.selected{border-color:#e1bd7c;background:#3a4536;box-shadow:0 0 0 1px #e1bd7c}
+
+/* The shared screen is the stage, not a settings dashboard. Controls remain
+   discoverable at the upper-right edge with mouse/focus; lobby stays explicit. */
+@media (hover:hover) and (pointer:fine){
+ .tv:not([data-phase="lobby"]):not([data-phase="transition"])>.tv-header:not(:hover):not(:focus-within):not(:has(.sound-panel)) .tv-meta button{opacity:0}
+ .tv:not([data-phase="lobby"]):not([data-phase="transition"])>.tv-header .tv-meta button{transition:opacity .16s ease}
+ .tv:not([data-phase="lobby"]):not([data-phase="transition"])>.tv-header:hover .tv-meta button,.tv:not([data-phase="lobby"]):not([data-phase="transition"])>.tv-header:focus-within .tv-meta button{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){.tv .tv-meta button{transition:none!important}}

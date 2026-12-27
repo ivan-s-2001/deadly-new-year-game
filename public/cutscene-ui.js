@@ -77,7 +77,7 @@ export function tvTransition(s,avatar){
  }else if(k==='blackout'){
    const dest=t.room?.id??'quiz';body=roomPlate(dest,'hall-blackout-plate')+`<div class="hall-blackout-screen"></div>`;
  }else if(k==='finale'){
-   body=`<div class="finale-entry-stage">${renderRace(s,avatar,{shot:true})}<div class="entry-clock">${pic('prop-clock','entry-clock-art')}<b>23:59</b></div>${title}</div>`+scoreScene(s,avatar,true);
+   body=`<div class="finale-entry-stage">${renderRace(s,avatar,{shot:true})}<div class="entry-clock">${pic('prop-pocket-watch-new','entry-clock-art')}<b>23:59</b></div>${title}</div>`+scoreScene(s,avatar,true);
  }else if(k==='verdict'){
    body=`<div class="finale-verdict-stage"><div class="verdict-city-reveal"></div><div class="final-verdict-gate">${gateFrames('verdict-gate-frames')}</div>${title}</div>`;
  }else if(k==='pursuit'){

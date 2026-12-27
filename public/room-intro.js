@@ -3,7 +3,7 @@ import {locationForRoom} from './locations.js';
 // actual illustrated objects that will be played with, not generic icons.
 // Entries: [placement, primary object, supporting object(s)].
 export const ROOM_STAGING={
- memory:['left','room-tree','ornament','branch'],
+ memory:['left','room-tree','ornament-01','ornament-03'],
  boxes:['right','box-gold','box-blue','box-red'],
  order:['left','room-book','letter-open','room-clock'],
  word:['right','word-open'],
@@ -17,14 +17,15 @@ export const ROOM_STAGING={
  unique:['right','door-red','door-blue','door-green'],
  estimate:['left','room-book','coin'],
  sequence:['right','room-clock','room-book'],
- route:['left','route'],
+ route:['left','final-gate'],
 };
 import {escapeText as esc} from './game-ui.js';
+export const introAsset=p=>p.startsWith('ornament-')?p:'prop-'+p;
 export function roomIntro(s,art,caption,nextHint){
  const c=s.challenge,room=c.room,[side,...props]=ROOM_STAGING[room.id]??['left',room.prop];
  const tabletop= !['route','unique'].includes(room.id);
  // A briefing must not leak the actual riddle before the round starts.
- const label=['word','order','logic','sequence','estimate','bluff'].includes(room.id)?null:c.variantLabel;
- const still=props.map((p,i)=>art('prop-'+p,'intro-object intro-object-'+i)).join('');
+ const label=['memory','word','order','logic','sequence','estimate','bluff','dial'].includes(room.id)?null:c.variantLabel;
+ const still=props.map((p,i)=>art(introAsset(p),'intro-object intro-object-'+i)).join('');
  return `<section class="stage room-intro room-still-life room-theatre room-briefing" data-layout="brief" data-phase="challengeIntro" data-room="${esc(room.id)}"><div class="stage-content intro-composition intro-${side}"><div class="intro-visual ${tabletop?'intro-on-table':''}" data-props="${props.length}" aria-hidden="true"><div class="intro-shadow"></div>${tabletop?art('prop-room-shelf','intro-table'):''}${still}${room.id==='word'?'<span class="envelope-opening" aria-hidden="true"></span>':''}</div><div class="intro-copy"><span class="eyebrow room-location-label">${esc(locationForRoom(room)?.name??'Рыбинск')} <i>·</i> испытание ${String(s.round).padStart(2,'0')}</span><h1>${esc(room.name)}</h1>${label?`<span class="variant-caption">${esc(label)}</span>`:''}${caption}<div class="intro-rule-paper"><span class="intro-rule-title">Условие спасения</span><p class="room-criterion">${esc(room.criterion)}</p></div>${nextHint}</div></div></section>`;
 }

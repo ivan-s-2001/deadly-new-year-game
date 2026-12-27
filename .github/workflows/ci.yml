@@ -27,6 +27,7 @@ jobs:
       - run: python scripts/gift-geometry.py
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/lobby-layout.py
+      - run: python scripts/stage-controls-qa.py
       - run: python scripts/check-prologue-wardrobe.py
       - run: python scripts/theatre-voice-qa.py
       - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
@@ -172,6 +173,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Версия уже существует"; exit 1; fi
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes "15 комнат, 180 вариантов, 390 локальных голосовых записей. Режиссёрские переходы, неподвижные живые игровые фоны, стоп-моушн в 2–3 выразительных кадра, независимые фоновые эффекты, три цветных двери с раздельными состояниями и трёхкадровый удар молотком, собственная озвученная атмосфера, тестовые игроки и редактор комнат. Проведены обычная партия и прохождение всех 15 комнат. Телефоны по LAN, нативный Windows EXE." release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4 release/DeadlyNewYear-trailer.mp4
+          if [ ! -f "CHANGELOG-$VERSION.md" ]; then echo "Проверенная Windows-сборка и запись игрового процесса" > "CHANGELOG-$VERSION.md"; fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Смертельный Новый год $VERSION" --notes-file "CHANGELOG-$VERSION.md" release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4 release/DeadlyNewYear-trailer.mp4
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

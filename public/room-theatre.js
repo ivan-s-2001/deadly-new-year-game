@@ -34,7 +34,8 @@ export function roomOutcome(s,headline,scene,caption,next,art,grouped=false){
  const r=s.result,k=r.meta?.room;
  const layout=grouped?'grouped':ROOM_LAYOUT[k]??'ring';
  const noChoice=grouped&&r.entries?.length&&r.entries.every(e=>e.answer==null);
- return `<section class="stage result-stage room-theatre room-outcome-shot" data-phase="challengeResult" data-room="${esc(k)}" data-layout="${layout}"${noChoice?' data-no-choice="true"':''} style="--outcome-delay:${s.outcomeDelay??450}ms">
+ const oneChoice=grouped&&r.entries?.length>1&&r.entries[0].answer!=null&&r.entries.every(e=>e.answer===r.entries[0].answer);
+ return `<section class="stage result-stage room-theatre room-outcome-shot" data-phase="challengeResult" data-room="${esc(k)}" data-layout="${layout}"${noChoice?' data-no-choice="true"':''}${oneChoice?' data-all-same="true"':''} style="--outcome-delay:${s.outcomeDelay??450}ms">
   <div class="result-content room-outcome-content">
     <h2 class="room-outcome-title">${esc(headline)}</h2>
     <div class="room-action"><div class="room-set">${grouped?'':roomSurface(k,art)}${scene}</div></div>
