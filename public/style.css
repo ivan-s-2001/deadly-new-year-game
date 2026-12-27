@@ -383,3 +383,123 @@ body.cinema-world::before{display:none}
 .tv .tree-ornament span{font-size:clamp(14px,min(1.33vw,2.1vh),25px);padding:2px 6px;background:#172b20f0}
 .tv .preview-stage[data-room="memory"] .copy{margin:0}
 @media (max-height:720px){.tv .memory-board{height:clamp(205px,40vh,285px)}.tv .tree-ornament span{font-size:clamp(12px,1.8vh,16px)}.tv .tree-ornament .ornament-sprite{height:clamp(34px,7.6vh,57px)}}
+/* The briefing is a shot, not a slide. A large illustrated still life is
+   composed against the room, with the dossier set in its negative space. */
+.tv .room-still-life .intro-composition{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(20px,4.2vw,82px);width:min(94%,1500px);min-height:0;padding:clamp(4px,1vh,14px) 0;}
+.tv .room-still-life .intro-right{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.intro-right .intro-visual{grid-column:2;grid-row:1}.intro-right .intro-copy{grid-column:1;grid-row:1}
+.intro-visual{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:clamp(165px,43vh,510px);min-width:0;}
+.intro-visual::before{content:'';position:absolute;inset:8% -7%;background:radial-gradient(ellipse at 50% 45%,#c98b3b20,transparent 65%);z-index:-1;pointer-events:none}
+.intro-shadow{position:absolute;left:8%;right:8%;height:12%;bottom:4%;border-radius:50%;background:#15100ac2;filter:blur(16px);z-index:-1;transform:scaleX(.9)}
+.intro-object{position:absolute;display:block;width:94%;height:90%;object-fit:contain;filter:drop-shadow(0 11px 8px #0e090ab0);bottom:6%;left:3%;animation:introObjectSettle .72s steps(3,end) both;transform-origin:50% 90%}
+.intro-visual[data-props="2"] .intro-object-0{width:77%;height:88%;left:7%;bottom:8%;z-index:2}
+.intro-visual[data-props="2"] .intro-object-1{width:57%;height:53%;left:47%;bottom:3%;z-index:3;animation-delay:.12s}
+.intro-visual[data-props="3"] .intro-object-0{width:70%;height:77%;left:16%;bottom:15%;z-index:2}
+.intro-visual[data-props="3"] .intro-object-1{width:46%;height:46%;left:0;bottom:2%;z-index:3;animation-delay:.12s}
+.intro-visual[data-props="3"] .intro-object-2{width:46%;height:46%;left:54%;bottom:0;z-index:4;animation-delay:.22s}
+.room-still-life[data-room="unique"] .intro-object-0{width:40%;height:88%;left:30%;bottom:8%}.room-still-life[data-room="unique"] .intro-object-1{width:35%;height:77%;left:0;bottom:9%}.room-still-life[data-room="unique"] .intro-object-2{width:35%;height:77%;left:65%;bottom:9%}
+.room-still-life[data-room="memory"] .intro-object-0{width:82%;height:94%;left:9%;bottom:5%}.room-still-life[data-room="memory"] .intro-object-1{width:24%;height:28%;left:5%;bottom:0}.room-still-life[data-room="memory"] .intro-object-2{width:37%;height:38%;left:60%;bottom:1%}
+.room-still-life[data-room="order"] .intro-object-1,.room-still-life[data-room="order"] .intro-object-2{width:28%;height:38%;bottom:3%}.room-still-life[data-room="order"] .intro-object-2{left:72%}
+.room-still-life[data-room="risk"] .intro-object-1,.room-still-life[data-room="receipt"] .intro-object-1,.room-still-life[data-room="estimate"] .intro-object-1{width:34%;height:35%;left:64%;bottom:3%}
+@keyframes introObjectSettle{0%{opacity:0;transform:translateY(-13px) rotate(-2deg)}65%{opacity:1;transform:translateY(3px) rotate(.6deg)}100%{opacity:1;transform:none}}
+.intro-copy{display:grid;justify-items:start;gap:clamp(6px,1.2vh,16px);min-width:0;text-align:left;align-content:center;position:relative;isolation:isolate}
+.intro-copy::before{content:'';position:absolute;inset:-12% -10%;background:radial-gradient(ellipse,#0e100bc2 4%,#0e100b30 64%,transparent 80%);z-index:-1;pointer-events:none}
+.tv .room-still-life .intro-copy h1{background:none;padding:0;transform:none;animation:none;color:#f6dfa9;text-shadow:0 3px 8px #160e08,0 1px 1px #000;max-width:100%;font-size:clamp(27px,min(3.9vw,6.6vh),72px);line-height:1.04;text-align:left;text-wrap:balance;letter-spacing:-.025em}
+.tv .room-still-life .intro-copy .variant-caption{font-size:clamp(13px,min(1.7vw,2.1vh),22px);color:#e8bc78;font-weight:650;letter-spacing:.015em;text-align:left}
+.tv .room-still-life .intro-copy .story-caption{font-size:clamp(16px,min(1.75vw,3vh),32px);line-height:1.28;max-width:39ch;text-align:left;text-wrap:pretty;min-height:2.55em;margin:0;color:#f2e7d2}
+.intro-rule-paper{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;width:100%;padding:clamp(9px,1.7vh,18px) clamp(18px,2.7vw,42px);filter:drop-shadow(0 5px 5px #09070599);text-align:left;transform:rotate(-.6deg);color:#352617}
+.intro-rule-title{display:block;font:800 clamp(10px,1.2vw,17px)/1.1 Golos,var(--font);letter-spacing:.08em;text-transform:uppercase;color:#7a4b29;margin-bottom:.3em}
+.tv .room-still-life .intro-rule-paper .room-criterion{color:#362517;text-shadow:none;font-size:clamp(14px,min(1.65vw,2.55vh),27px);line-height:1.22;margin:0;max-width:none;text-wrap:pretty;text-align:left;font-weight:700}
+.tv .room-still-life .intro-copy .advance-hint{margin:0;font-size:clamp(11px,min(1.05vw,1.85vh),19px);line-height:1.2;text-align:left;max-width:46ch}
+@media (max-width:900px){.tv .room-still-life .intro-composition{width:99%;gap:clamp(12px,2.5vw,25px);grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}.tv .room-still-life .intro-right{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}.intro-visual{height:clamp(135px,39vh,310px)}.intro-rule-paper{padding:10px 19px}}
+@media (max-height:700px){.tv .room-still-life .intro-copy{gap:6px}.tv .room-still-life .intro-copy h1{font-size:clamp(25px,min(4.1vw,6.5vh),44px)}.tv .room-still-life .intro-copy .story-caption{font-size:clamp(14px,min(2vw,2.65vh),20px);line-height:1.23}.intro-rule-paper{padding-block:8px}.tv .room-still-life .intro-rule-paper .room-criterion{font-size:clamp(12px,min(1.8vw,2.5vh),18px)}}
+@media(prefers-reduced-motion:reduce){.intro-object{animation:none}}
+/* The radio's receiver is an actual transparent-front game prop. Live symbols
+   are projected INSIDE its glass and the target is printed in its tuning slot. */
+.tv .radio-board{height:clamp(215px,43vh,465px);aspect-ratio:1314/1197;width:auto;max-width:95%;}
+.radio-screen{left:24%;right:24%;top:20%;bottom:51%;border:0;background:none;border-radius:0;gap:3px;color:#ffebbb;text-shadow:0 2px 6px #101008;}
+.radio-screen .ornament-sprite{height:clamp(37px,8.5vh,92px);max-height:68%;object-fit:contain;filter:drop-shadow(0 3px 4px #0f140c)}
+.radio-screen strong{font-size:clamp(14px,min(2.2vw,2.7vh),29px);line-height:1.04;max-width:100%;text-align:center;}
+.radio-target{position:absolute;left:28%;right:29%;top:58%;bottom:31%;display:flex;align-items:center;justify-content:center;gap:.22em;margin:0;text-shadow:none;color:#402716;font-size:clamp(10px,min(1.55vw,2.25vh),23px);line-height:1.1;white-space:nowrap;}
+@media(max-height:700px){.tv .radio-board{height:clamp(170px,41vh,280px)}.radio-target{font-size:clamp(10px,1.8vh,16px)}.radio-screen strong{font-size:clamp(13px,2.45vh,19px)}}
+/* Keep theatrical light and the skewed paper inside the authored composition.
+   Negative pseudo-element insets had enlarged the scroll area on 16:10. */
+.intro-visual::before{inset:8% 0}
+.intro-copy::before{inset:-8% 0}
+.intro-rule-paper{width:calc(100% - 6px);margin-inline:3px}
+/* Standalone physical oak tabletop under tabletop-room props. It is rendered
+   behind the objects, with their bases at progressively nearer points on the
+   surface, not directly on the wall. Gates/doors remain outdoor diorama shots. */
+.intro-table{position:absolute;display:block;width:100%;height:auto;max-height:28%;object-fit:fill;bottom:0;left:0;z-index:0;filter:drop-shadow(0 11px 9px #0e090ab0)}
+.intro-on-table .intro-object{bottom:11%;height:83%}
+.intro-on-table[data-props="2"] .intro-object-0{bottom:13%;height:79%}
+.intro-on-table[data-props="2"] .intro-object-1{bottom:8%}
+.intro-on-table[data-props="3"] .intro-object-0{bottom:17%;height:72%}
+.intro-on-table[data-props="3"] .intro-object-1,.intro-on-table[data-props="3"] .intro-object-2{bottom:7%}
+.room-still-life[data-room="memory"] .intro-on-table .intro-object-0{bottom:11%;height:85%}
+.room-still-life[data-room="memory"] .intro-on-table .intro-object-1,.room-still-life[data-room="memory"] .intro-on-table .intro-object-2,.room-still-life[data-room="order"] .intro-on-table .intro-object-1,.room-still-life[data-room="order"] .intro-on-table .intro-object-2,.room-still-life[data-room="risk"] .intro-on-table .intro-object-1,.room-still-life[data-room="receipt"] .intro-on-table .intro-object-1,.room-still-life[data-room="estimate"] .intro-on-table .intro-object-1{bottom:8%}
+/* Two-prop foreground was 104% wide; keep both objects inside the shot. */
+.intro-visual[data-props="2"] .intro-object-1{width:53%;left:47%}
+.room-still-life[data-room="risk"] .intro-object-1,.room-still-life[data-room="receipt"] .intro-object-1,.room-still-life[data-room="estimate"] .intro-object-1{width:34%;left:64%}
+.tv .room-still-life .intro-copy>*{min-width:0;max-width:100%;overflow-wrap:break-word}
+/* Gift payoff is a physical ensemble shot, not a second scoreboard. The
+   people who touched each gift stand by that gift when the lid opens. */
+.tv:has(.gift-scene){grid-template-rows:auto minmax(0,1fr)}
+.tv .result-stage:has(.gift-scene) .result-content{max-width:min(100%,1500px);width:min(97%,1500px);gap:clamp(5px,1vh,14px)}
+.tv .gift-scene{width:min(100%,1450px);align-items:start;gap:clamp(10px,2.4vw,36px);padding-top:clamp(10px,2vh,20px);position:relative;isolation:isolate}
+.gift-scene .gift-result{align-content:start;grid-template-rows:max-content max-content max-content minmax(0,1fr);position:relative;isolation:isolate;min-width:0;gap:clamp(2px,.55vh,8px)}
+.gift-scene .gift-result::before{content:'';position:absolute;inset:auto 0 0;height:45%;background:radial-gradient(ellipse at 50% 80%,#150e0db0,transparent 72%);z-index:-1}
+.tv .gift-scene .gift-layer{height:clamp(105px,26vh,270px);max-width:100%;margin-top:0}
+.scene-actors{display:grid;grid-template-columns:repeat(var(--actor-columns,1),minmax(0,1fr));align-content:end;align-items:end;justify-items:center;gap:clamp(3px,.8vw,15px);width:100%;min-width:0;padding:2px 0;}
+.scene-actors .scene-actor{width:100%;min-width:0;align-content:end;gap:2px;animation:sceneActorEnter .5s steps(3,end) both}
+.scene-actor:nth-child(even){animation-delay:.1s}
+@keyframes sceneActorEnter{0%{opacity:0;translate:0 12px}100%{opacity:1;translate:0 0}}
+.tv .scene-actors .scene-actor .avatar{height:clamp(48px,12vh,138px);max-width:100%;width:100%;object-fit:contain;object-position:center bottom}
+.tv .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(35px,8.5vh,94px)}
+.tv .scene-actor .scene-name{font:800 clamp(10px,min(1.25vw,1.8vh),22px)/1.1 Golos,var(--font);width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 4px;color:#2d2014;text-shadow:none;background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat}
+.tv .scene-actor .scene-actor-score{font:800 clamp(11px,min(1.4vw,2.2vh),25px)/1.1 Oswald,var(--digits);color:#e6d4ad;white-space:nowrap;animation:sceneVerdict .28s steps(2,end) var(--react-delay,1380ms) both}
+.tv .scene-actor .scene-actor-score.safe{color:#c1e3ae}.tv .scene-actor .scene-actor-score.loss{color:#f2a58d}
+@keyframes sceneVerdict{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.scene-actors-missed{width:min(100%,480px);grid-template-columns:repeat(var(--actor-columns,1),minmax(0,1fr))}
+.scene-missed-label{grid-column:1/-1;color:var(--gold);font-size:clamp(12px,1.35vw,22px);font-weight:750}
+.tv .scene-actors-missed .scene-actor .avatar{height:clamp(30px,7vh,65px)}
+@media(max-height:720px){.tv .gift-scene .gift-layer{height:clamp(80px,21vh,160px)}.tv .scene-actors .scene-actor .avatar{height:clamp(37px,10.5vh,85px)}.tv .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(29px,7.2vh,60px)}.tv .scene-actor .scene-name{font-size:clamp(9px,1.9vh,15px)}}
+@media(prefers-reduced-motion:reduce){.scene-actors .scene-actor,.tv .scene-actor .scene-actor-score{animation:none}}
+.tv .scene-actor .scene-actor-score{display:grid;justify-items:center;gap:2px;max-width:100%}
+.tv .scene-actor .scene-actor-score b{font-size:clamp(17px,3.8vh,38px);line-height:1;font-weight:800}
+.tv .scene-actor .scene-actor-score small{font:700 clamp(9px,min(1.05vw,1.65vh),18px)/1.1 Golos,var(--font);color:#e4d7b6;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+@media(max-height:720px){.tv .scene-actor .scene-actor-score b{font-size:clamp(15px,3.1vh,25px)}}
+/* The seal is broken once, in three aligned stop-motion frames. The opened
+   envelope survives the cut into the puzzle and into the answer reveal. */
+.room-still-life[data-room="word"] .intro-object-0{visibility:hidden}
+.envelope-opening{position:absolute;height:83%;aspect-ratio:440/484;max-width:94%;bottom:11%;left:50%;transform:translateX(-50%);background:url('/art/motion/envelope-opening.webp') 0% center/300% 100% no-repeat;z-index:2;filter:drop-shadow(0 11px 8px #0e090ab0);animation:envelopeBreak 1.65s steps(1,end) both}
+@keyframes envelopeBreak{0%{background-position:0% center}35%{background-position:50% center}70%,100%{background-position:100% center}}
+.telegram-board{width:min(99%,1450px)}
+.telegram-desk{display:grid;grid-template-columns:minmax(90px,.25fr) minmax(0,1fr);align-items:end;gap:clamp(10px,2.4vw,36px);width:100%;padding:0 3% clamp(12px,2.5vh,28px);position:relative;isolation:isolate;min-width:0}
+.telegram-desk::before{content:'';position:absolute;inset:auto 0 0;height:clamp(62px,13vh,155px);background:url('/art/prop-stage-table.webp') center bottom/100% 100% no-repeat;z-index:-1;filter:drop-shadow(0 10px 10px #0f0908b0)}
+.telegram-envelope{height:clamp(105px,26vh,270px);width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 9px 5px #0f0908b0)}
+.telegram-desk .telegram-tiles{display:grid;grid-template-columns:repeat(var(--letter-count),minmax(0,1fr));gap:clamp(4px,.75vw,13px);width:100%;align-items:center;margin-bottom:clamp(4px,1.3vh,16px)}
+.telegram-desk .telegram-tile{width:100%;max-width:116px;font-size:clamp(20px,min(4.5vw,7.5vh),76px)}
+@media(max-width:900px){.telegram-desk{grid-template-columns:minmax(74px,.19fr) minmax(0,1fr);padding-inline:1%;gap:8px}.telegram-desk .telegram-tile{font-size:clamp(18px,4vw,34px)}.telegram-envelope{height:clamp(90px,18vh,140px)}}
+@media(prefers-reduced-motion:reduce){.room-still-life[data-room="word"] .intro-object-0{visibility:visible}.envelope-opening{display:none}}
+/* The quiz has its own verdict shot before the corridor: the answer is
+   legible, and the actual endangered guests are separated by stage light. */
+.tv:has(.quiz-verdict){grid-template-rows:auto minmax(0,1fr)}
+.tv .quiz-verdict .result-content{width:min(98%,1460px);max-width:1460px;gap:clamp(7px,1.3vh,17px)}
+.tv .quiz-verdict .eyebrow{max-width:72ch;white-space:normal;text-wrap:pretty;text-align:center;line-height:1.2;font-size:clamp(12px,min(1.35vw,2.1vh),24px)}
+.verdict-answer{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,30px);max-width:95%;animation:revealOutcome .28s var(--outcome-delay,330ms) both}
+.verdict-check{width:clamp(43px,8vh,92px);height:auto;object-fit:contain;filter:drop-shadow(0 5px 5px #0009);transform:rotate(-8deg)}
+.tv .quiz-verdict .verdict-answer h2{color:#f7e0ab;font:850 clamp(25px,min(4.5vw,7.2vh),75px)/1.07 var(--display);text-wrap:balance;max-width:36ch;min-width:0}
+.tv .quiz-verdict .result-copy{max-width:72ch;text-wrap:pretty;color:#e5d8c1}
+.verdict-ensemble{display:grid;grid-template-columns:repeat(var(--group-count),minmax(0,1fr));align-items:end;gap:clamp(12px,3vw,60px);width:min(100%,1400px);padding:clamp(15px,3vh,40px) 2% 0;position:relative;isolation:isolate;}
+.verdict-ensemble[style*="--group-count:1"]{width:min(85%,1000px)}
+.verdict-group{display:grid;align-content:end;justify-items:center;gap:clamp(5px,1vh,12px);position:relative;min-width:0;isolation:isolate;animation:verdictGroupIn .6s steps(3,end) calc(var(--outcome-delay,330ms) + 180ms) both}
+.verdict-group::before{content:'';position:absolute;inset:-1.5em 0 -12px;background:radial-gradient(ellipse at 50% 80%,var(--verdict-light),transparent 72%);z-index:-1}
+.verdict-risk{--verdict-light:#6f3044b0;--verdict-ink:#ffb5a2}.verdict-safe{--verdict-light:#7b69429c;--verdict-ink:#f2d594}.verdict-ghost{--verdict-light:#426073b0;--verdict-ink:#b6d2e8}
+.verdict-group h3{margin:0;color:var(--verdict-ink);font:800 clamp(20px,min(3vw,4.4vh),44px)/1.03 var(--display);text-shadow:0 3px 8px #000;text-wrap:balance}
+.verdict-group>p{margin:0;color:#e7d9c2;font-size:clamp(11px,min(1.28vw,2vh),20px);line-height:1.25;text-align:center;text-wrap:balance;max-width:33ch}
+.tv .verdict-ensemble .scene-actor .avatar{height:clamp(60px,17vh,185px)}
+.tv .verdict-ensemble .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(45px,11vh,120px)}
+@keyframes verdictGroupIn{0%{opacity:0;translate:0 15px}100%{opacity:1;translate:0 0}}
+@media(max-height:720px){.tv .verdict-ensemble .scene-actor .avatar{height:clamp(45px,12vh,95px)}.tv .verdict-ensemble .scene-actors:has(.scene-actor:nth-child(5)) .scene-actor .avatar{height:clamp(30px,8.5vh,65px)}.verdict-ensemble{padding-top:12px;gap:10px}.verdict-group h3{font-size:clamp(18px,3.8vh,29px)}}
+@media(prefers-reduced-motion:reduce){.verdict-answer,.verdict-group{animation:none}}

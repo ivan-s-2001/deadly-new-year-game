@@ -9,7 +9,7 @@ import soundfile as sf
 from huggingface_hub import snapshot_download
 from qwen_tts import Qwen3TTSModel
 p=argparse.ArgumentParser()
-p.add_argument('--shard',type=int,required=True);p.add_argument('--shards',type=int,default=4);p.add_argument('--out',required=True)
+p.add_argument('--shard',type=int,required=True);p.add_argument('--shards',type=int,default=4);p.add_argument('--out',required=True);p.add_argument('--plan',default='new-room-voice-plan.json')
 a=p.parse_args()
 assert 0<=a.shard<a.shards
 root=Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ folder=snapshot_download(model_id,revision=revision)
 model=Qwen3TTSModel.from_pretrained(folder,device_map='cpu',dtype=torch.float32,attn_implementation='eager')
 prompt=model.create_voice_clone_prompt(ref_audio=str(refwav),ref_text=meta['text'],x_vector_only_mode=False)
 refwav.unlink()
-lines=json.loads((root/'narration/new-room-voice-plan.json').read_text())['lines']
+lines=json.loads((root/'narration'/a.plan).read_text())['lines']
 results=[]
 # Short reflections rather than audible repeated words. No pitch shifting.
 filter_chain='highpass=f=65,equalizer=f=160:t=q:w=1:g=1.1,equalizer=f=280:t=q:w=1:g=-1,equalizer=f=2450:t=q:w=1:g=1.1,acompressor=threshold=-21dB:ratio=1.7:attack=15:release=100,aecho=0.98:0.96:29|57:0.035|0.018,loudnorm=I=-17:TP=-1.5:LRA=9'

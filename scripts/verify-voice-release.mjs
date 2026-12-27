@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {LINES} from '../public/story-lines.js';
-import {quizBank,finals,orders,words,bluffs,logic,sequences,estimates} from '../src/content.mjs';
+import {quizBank,finals,orders,words,bluffs,logic,sequences,estimates,DYNAMIC_VARIANTS,makeConfiguredChallenge} from '../src/content.mjs';
 import {voiceId} from '../src/question-pack.mjs';
 const plan=JSON.parse(await readFile(new URL('../narration/question-voice-plan.json',import.meta.url)));
 async function check(path,expected,story=false){
@@ -14,10 +14,11 @@ async function check(path,expected,story=false){
 }
 const roomPlan=JSON.parse(await readFile(new URL('../narration/room-voice-plan.json',import.meta.url)));
 const more=JSON.parse(await readFile(new URL('../narration/new-room-voice-plan.json',import.meta.url)));
-const roomExpected=new Map([...roomPlan.lines,...more.lines].map(c=>[c.id,c.text]));
-const prompts=[...orders.map(x=>x.prompt),...words.map(x=>x.clue),...bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...logic.map(x=>x.text),...sequences.map(x=>x.text),...estimates.map(x=>x.prompt)];
+const radio=JSON.parse(await readFile(new URL('../narration/radio-voice-plan.json',import.meta.url)));
+const roomExpected=new Map([...roomPlan.lines,...more.lines,...radio.lines].map(c=>[c.id,c.text]));
+const prompts=[...orders.map(x=>x.prompt),...words.map(x=>x.clue),...bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...logic.map(x=>x.text),...sequences.map(x=>x.text),...estimates.map(x=>x.prompt),...DYNAMIC_VARIANTS.signal.map(v=>makeConfiguredChallenge('signal',v,()=>.5,[]).prompt)];
 for(const text of prompts)assert.equal(roomExpected.get(voiceId(text)),text,'Stale room prompt: '+text);
-const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines].map(c=>c.id));
+const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines,...radio.lines].map(c=>c.id));
 for(const q of [...quizBank,...finals])assert.ok(expected.has(voiceId(q.text)),'No recorded question: '+q.text);
 await check('voice',new Set(Object.keys(LINES)),true);
 await check('question-voice',expected);

@@ -71,6 +71,10 @@ try:
   first=state();host.locator('[data-value]').first.click();host.wait_for_selector('.waiting');phone.locator('[data-value]').nth(1).click();phone.wait_for_selector('.waiting');phone.reload();phone.wait_for_selector('.waiting');assert state(pt)['me']['submitted']
   for p in tokens[2:]:post('answer',p,turn=first['turn'],value=first['question']['options'][0]['id'])
   tv.wait_for_selector('.result-content');check(tv,'question-result','09-result.png');check(phone,'phone-result','10-phone-result.png')
+  assert tv.locator('.quiz-verdict .scene-actor').count()==5 and tv.locator('.cast').count()==0
+  for e in state()['result']['entries']:
+   group='ghost' if e['sparks']==0 else 'risk' if e['atRisk'] else 'safe'
+   assert tv.locator('[data-verdict="'+group+'"] [data-player="'+e['id']+'"]').count()==1
   seen=[];guard=0
   while True:
    s=state();phase=s['phase'];guard+=1;assert guard<220,(phase,seen)
@@ -84,6 +88,17 @@ try:
    if phase in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
     if phase=='challengeIntro':
      rid=s['challenge']['room']['id'];seen.append(rid);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
+     assert tv.locator('.intro-visual .intro-object').count()>=1
+     if rid=='word':
+      assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundImage.includes('envelope-opening.webp')")
+      tv.wait_for_timeout(1200);tv.screenshot(path=str(out/'11-intro-word-open.jpg'),type='jpeg',quality=92)
+      assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundPositionX==='100%'")
+     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object')].every(e=>e.complete&&e.naturalWidth>0)")
+     for width,height in [(1920,1200),(1280,720),(800,600)]:
+      tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' briefing '+str(width)+'x'+str(height),'11-intro-'+rid+'-'+str(width)+'x'+str(height)+'.png')
+      geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
+      assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
+     tv.set_viewport_size({'width':1920,'height':1080})
     if phase=='challengeResult':
      rid=s['challenge']['room']['id'];tv.wait_for_selector('[data-phase="challengeResult"]');check(tv,phase,'13-result-'+rid+'.png')
      if rid=='unique':
@@ -102,6 +117,10 @@ try:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
       assert tv.locator('.receipt-stamp.good').count()==1
      if rid=='boxes':
+      assert tv.locator('.cast').count()==0
+      assert tv.locator('.scene-actor').count()==5
+      for e in s['result']['entries']:
+       assert tv.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
       geometry=tv.locator('.gift-layer').evaluate_all('''ls=>ls.map(l=>{const c=l.querySelector('.gift-contents'), b=l.querySelector('.gift-lid'), z=l.querySelector('.gift-closed');return {gap:b.getBoundingClientRect().left-c.getBoundingClientRect().right,content:getComputedStyle(c).opacity,closed:getComputedStyle(z).visibility}})''')
@@ -129,12 +148,19 @@ try:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'12-'+rid+'-'+phase+'-'+str(width)+'x'+str(height)+'.png')
      tv.set_viewport_size({'width':1920,'height':1080})
     if rid=='signal':
-     phone.wait_for_selector('.signal-button'); assert phone.locator('.signal-button').is_enabled()
-     for _ in range(60):
+     phone.wait_for_selector('.signal-button')
+     current=state()
+     if not current['challenge']['signal']['active']:assert phone.locator('.signal-button').is_disabled()
+     for _ in range(200):
       current=state()
-      if current['phase']!='challenge' or current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
-      time.sleep(.15)
-     if state()['phase']!='challenge':continue
+      assert current['phase']=='challenge','Radio ended before the target could be caught'
+      if current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
+      time.sleep(.1)
+     assert current['challenge']['signal']['current']==current['challenge']['signal']['target']
+     assert tv.locator('.radio-body').evaluate("e=>e.src.endsWith('prop-radio-glass.webp')")
+     geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.23&&(b.right-s.right)/b.width>=.23&&(s.top-b.top)/b.height>=.19&&s.bottom<=b.top+.50*b.height,dial:r.left>=b.left+.27*b.width&&r.right<=b.right-.27*b.width&&t.scrollWidth<=t.clientWidth+3}}''')
+     assert geometry['glass'] and geometry['dial'],geometry
+     tv.screenshot(path=str(out/'12-signal-target.jpg'),type='jpeg',quality=92)
      phone.locator('.signal-button').click();phone.wait_for_selector('.waiting')
     if rid=='unique':
      assert len(set(tv.locator('.door-visual').evaluate_all('ls=>ls.map(e=>e.src)')))==3
@@ -142,6 +168,8 @@ try:
     if rid=='auction':
      cap=state(pt)['challenge']['maxBid']; assert phone.locator('.room-controls-auction button:disabled').count()==5-cap
     if rid=='word':
+     assert tv.locator('.telegram-envelope').evaluate("e=>e.complete&&e.naturalWidth===440")
+     assert tv.locator('.telegram-desk').count()==1
      cases=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {words} from './src/content.mjs';console.log(JSON.stringify(words));"],cwd=root))
      correct=next(x['answer'] for x in cases if x['clue']==c['prompt']).lower()
      pool=phone.locator('[data-letter]');assert pool.count()>=4
@@ -222,6 +250,33 @@ for(const item of words){const g=new Game({seed:'layout'});const guests=Array.fr
       for b in boxes[a_idx+1:]:assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(room,i,width,height,boxes)
     else:
      tiles=fixture.locator('.telegram-tile');assert tiles.count()>=4
+  # An eight-person gift reveal is a real grouped ensemble scene, including
+  # the extreme where all choose one box and where nobody sends a choice.
+  gifts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';import {rooms,ROOM_VARIANTS,makeConfiguredChallenge} from './src/content.mjs';
+let cases=[];for(const values of [['a','a','a','a','a','a','a','a'],['a','b','c','a','b','c','a','b'],['a','a',null,'b','b','c',null,'c'],[null,null,null,null,null,null,null,null]]){const g=new Game({seed:'gift-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:rooms.find(r=>r.id==='boxes'),data:makeConfiguredChallenge('boxes',ROOM_VARIANTS.boxes[0],g.rng,g.players)};g.setPhase('challenge',35);for(let i=0;i<8;i++){if(values[i]!=null)g.answer(guests[i].token,{turn:g.turn,value:values[i]});}if(g.phase==='challenge')g.resolveChallenge();cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
+  for i,sample in enumerate(gifts):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.gift-scene')
+   assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
+   for e in sample['result']['entries']:
+    assert fixture.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'gift ensemble {i+1} {width}x{height}',f'22-gift-8guests-{i+1}-{width}x{height}.png')
+    actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
+    for a_idx,a in enumerate(actors):
+     for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
+  verdicts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';
+let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'verdict-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.setPhase('question',35);const q=g.quizPlan[0];if(mode==='mixed'){g.players[0].sparks=0;g.players[1].sparks=0;}for(let i=0;i<8;i++){const value=mode==='safe'||mode==='mixed'&&i%2===0?q.correct:q.options.find(x=>x.id!==q.correct).id;g.answer(guests[i].token,{turn:g.turn,value});}cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
+  for i,sample in enumerate(verdicts):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.quiz-verdict')
+   assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
+   for e in sample['result']['entries']:
+    group='ghost' if e['sparks']==0 else 'risk' if e['atRisk'] else 'safe'
+    assert fixture.locator('[data-verdict="'+group+'"] [data-player="'+e['id']+'"]').count()==1
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'quiz verdict {i+1} {width}x{height}',f'23-verdict-8guests-{i+1}-{width}x{height}.png')
+    actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
+    for a_idx,a in enumerate(actors):
+     for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
   fixture.close();browser.close()
   print('Browser: 15 комнат, 5/8 участников, переподключение, 320/390 px и 4 TV viewport; OK')
 finally:

@@ -31,3 +31,8 @@ test('все эмоциональные эффекты содержат реал
  const {readFile}=await import('node:fs/promises');const {createHash}=await import('node:crypto');const root=new URL('../public/art/audio/',import.meta.url),m=JSON.parse(await readFile(new URL('horror-manifest.json',root),'utf8'));
  assert.equal(m.clips.length,5);for(const c of m.clips){assert.equal(c.license,'CC0-1.0');assert.ok(c.source.startsWith('https://freesound.org/'));const b=await readFile(new URL(c.file,root));assert.equal(b.subarray(0,4).toString('ascii'),'OggS');assert.equal(createHash('sha256').update(b).digest('hex'),c.sha256);}
 });
+test('повторное включение звука не проигрывает инструкцию поверх начавшегося радиоэфира',()=>{
+ const played=[];const a=new StageAudio({makeAudio:src=>({src,play(){played.push(src);return Promise.resolve()},pause(){}}),now:()=>0,frame:()=>{},schedule:fn=>{fn();return 0;}});
+ a.voiceOn=true;const s={phase:'challenge',turn:10,readUntil:5000,serverNow:8000,challenge:{room:{id:'signal'},voice:'/art/question-voice/q-00000000000000000000.ogg'}};
+ a.speakStory(s,true);assert.equal(played.length,0);a.speakStory({...s,serverNow:1000},true);assert.equal(played.length,1);
+});
