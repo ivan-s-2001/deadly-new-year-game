@@ -71,6 +71,10 @@ try:
   first=state();host.locator('[data-value]').first.click();host.wait_for_selector('.waiting');phone.locator('[data-value]').nth(1).click();phone.wait_for_selector('.waiting');phone.reload();phone.wait_for_selector('.waiting');assert state(pt)['me']['submitted']
   for p in tokens[2:]:post('answer',p,turn=first['turn'],value=first['question']['options'][0]['id'])
   tv.wait_for_selector('.result-content');check(tv,'question-result','09-result.png');check(phone,'phone-result','10-phone-result.png')
+  assert tv.locator('.quiz-verdict .scene-actor').count()==5 and tv.locator('.cast').count()==0
+  for e in state()['result']['entries']:
+   group='ghost' if e['sparks']==0 else 'risk' if e['atRisk'] else 'safe'
+   assert tv.locator('[data-verdict="'+group+'"] [data-player="'+e['id']+'"]').count()==1
   seen=[];guard=0
   while True:
    s=state();phase=s['phase'];guard+=1;assert guard<220,(phase,seen)
@@ -257,6 +261,19 @@ let cases=[];for(const values of [['a','a','a','a','a','a','a','a'],['a','b','c'
     assert fixture.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'gift ensemble {i+1} {width}x{height}',f'22-gift-8guests-{i+1}-{width}x{height}.png')
+    actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
+    for a_idx,a in enumerate(actors):
+     for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
+  verdicts=json.loads(subprocess.check_output(['node','--input-type=module','-e', """import {Game} from './src/game.mjs';
+let cases=[];for(const mode of ['safe','risk','mixed']){const g=new Game({seed:'verdict-stage'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.setPhase('question',35);const q=g.quizPlan[0];if(mode==='mixed'){g.players[0].sparks=0;g.players[1].sparks=0;}for(let i=0;i<8;i++){const value=mode==='safe'||mode==='mixed'&&i%2===0?q.correct:q.options.find(x=>x.id!==q.correct).id;g.answer(guests[i].token,{turn:g.turn,value});}cases.push(g.publicState());}console.log(JSON.stringify(cases));"""],cwd=root))
+  for i,sample in enumerate(verdicts):
+   current['state']=sample;fixture.goto(base+'/tv');fixture.wait_for_selector('.quiz-verdict')
+   assert fixture.locator('.scene-actor').count()==8 and fixture.locator('.cast').count()==0
+   for e in sample['result']['entries']:
+    group='ghost' if e['sparks']==0 else 'risk' if e['atRisk'] else 'safe'
+    assert fixture.locator('[data-verdict="'+group+'"] [data-player="'+e['id']+'"]').count()==1
+   for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
+    fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'quiz verdict {i+1} {width}x{height}',f'23-verdict-8guests-{i+1}-{width}x{height}.png')
     actors=fixture.locator('.scene-actor').evaluate_all('ls=>ls.map(e=>e.getBoundingClientRect().toJSON())')
     for a_idx,a in enumerate(actors):
      for b in actors[a_idx+1:]: assert min(a['right'],b['right'])-max(a['left'],b['left'])<=2 or min(a['bottom'],b['bottom'])-max(a['top'],b['top'])<=2,(i,width,height,actors)
