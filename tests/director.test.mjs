@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {speechPlan,directedAdvance,BEAT_PAUSE,revealLead} from '../public/director.js';
 import {resultBanter,addressedGuest} from '../public/banter.js';
 import {Game} from '../src/game.mjs';
-import {rooms,ornamentNames,words,estimates,logic,orders,sequences} from '../src/content.mjs';
+import {rooms,ornamentNames,words,estimates,logic,orders,sequences,DYNAMIC_VARIANTS,makeConfiguredChallenge} from '../src/content.mjs';
 import {voiceId} from '../src/question-pack.mjs';
 import {LINES} from '../public/story-lines.js';
 const p=(id,good,sparks=3,other={})=>({id,good,sparks,answer:'ответ',...other});
@@ -105,4 +105,23 @@ test('события фактической озвучки нельзя отпр
    assert.equal((await fetch(url,{method:'POST',headers:{'content-type':'application/json','origin':'https://example.invalid'},body})).status,403);
    assert.equal((await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body})).status,200);
  }finally{await server.close();}
+});
+
+// The timed radio is unlike other rooms: the target must not advance during
+// the spoken instruction, including the actual playback extension.
+test('радио: все 12 вариантов начинают эфир после фактического чтения, ранний тап не расходует попытку',()=>{
+ for(const variant of DYNAMIC_VARIANTS.signal){
+  for(const actual of [false,true]){
+   let now=1000;const g=new Game({now:()=>now,seed:'radio-voice'}),a=g.join({name:'А'}),b=g.join({name:'Б'});
+   g.start(a.token);const room=rooms.find(r=>r.id==='signal'),d=makeConfiguredChallenge('signal',variant,()=>.5,g.players);
+   d.voiceSeconds=5;g.currentChallenge={room,data:d};g.startChallenge();const turn=g.turn;
+   assert.equal(g.signalNow().active,false);assert.equal(g.publicState().deadline-g.readUntil,14000);
+   if(actual){now+=800;g.stageVoice({turn,kind:'primary',event:'start'});now+=9000;assert.equal(g.signalNow().current,null);g.stageVoice({turn,kind:'primary',event:'done'});}
+   assert.throws(()=>g.answer(a.token,{turn,value:'catch'}),/Попытка не использована/);assert.equal(g.answers.size,0);
+   now=g.readUntil+d.lead-1;assert.equal(g.signalNow().current,null);
+   now++;assert.equal(g.signalNow().current,d.signals[0]);
+   now=g.readUntil+d.lead+d.signals.indexOf(d.target)*d.interval+100;assert.equal(g.signalNow().current,d.target);
+   for(const p of [a,b])g.answer(p.token,{turn,value:'catch'});assert.equal(g.phase,'challengeResult');assert.ok(g.result.entries.every(x=>x.good));
+  }
+ }
 });

@@ -129,12 +129,15 @@ try:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'12-'+rid+'-'+phase+'-'+str(width)+'x'+str(height)+'.png')
      tv.set_viewport_size({'width':1920,'height':1080})
     if rid=='signal':
-     phone.wait_for_selector('.signal-button'); assert phone.locator('.signal-button').is_enabled()
-     for _ in range(60):
+     phone.wait_for_selector('.signal-button')
+     current=state()
+     if not current['challenge']['signal']['active']:assert phone.locator('.signal-button').is_disabled()
+     for _ in range(200):
       current=state()
-      if current['phase']!='challenge' or current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
-      time.sleep(.15)
-     if state()['phase']!='challenge':continue
+      assert current['phase']=='challenge','Radio ended before the target could be caught'
+      if current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
+      time.sleep(.1)
+     assert current['challenge']['signal']['current']==current['challenge']['signal']['target']
      phone.locator('.signal-button').click();phone.wait_for_selector('.waiting')
     if rid=='unique':
      assert len(set(tv.locator('.door-visual').evaluate_all('ls=>ls.map(e=>e.src)')))==3
