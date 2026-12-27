@@ -34,6 +34,18 @@ const unique=make('unique',[
  ]);
 export const DYNAMIC_VARIANTS={memory,boxes,risk,signal,auction,unique};
 function shuffle(r,items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Не меняется после ответа: заранее подбираем фонды трёх подарков под
+// размер компании. Идеальное распределение всегда позволяет спастись всем;
+// если гости выбирают одну коробку, конфликт по-прежнему наказывается.
+export function fitGiftValues(values,playerCount,minShare=120){
+ const result=[...values],n=Math.max(2,Math.min(8,Number(playerCount)||2));
+ const capacity=()=>result.reduce((sum,value)=>sum+Math.floor(value/minShare),0);
+ while(capacity()<n){
+  const next=result.map((value,i)=>({i,raise:minShare-value%minShare})).sort((a,b)=>a.raise-b.raise||a.i-b.i)[0];
+  result[next.i]+=next.raise;
+ }
+ return result;
+}
 export function makeConfiguredChallenge(roomId,variant,rng=Math.random,players=[]){
  const options=DYNAMIC_VARIANTS[roomId];
  if(!options)throw new Error('Неизвестная динамическая комната.');
@@ -42,7 +54,7 @@ export function makeConfiguredChallenge(roomId,variant,rng=Math.random,players=[
  const d=v.data,base={variantId:v.id,label:v.label};
  switch(roomId){
  case'memory':{const shown=d[0].map(i=>names[i]),removed=shown[d[1]];return {...base,preview:shown,remaining:shown.filter(x=>x!==removed),remainingSlots:shown.flatMap((label,index)=>label===removed?[]:[{label,index}]),choices:shuffle(rng,[removed,...shuffle(rng,names.filter(x=>!shown.includes(x))).slice(0,3)]),correct:removed,prompt:'Какое украшение исчезло с ёлки?'};}
- case'boxes':return {...base,choices:d[0].map((value,i)=>({id:'abc'[i],label:['Синяя коробка','Золотая коробка','Красная коробка'][i],value})),prompt:'Выберите коробку. Её очки разделятся между всеми, кто выбрал её. Доля от 120 очков спасает тепло.'};
+ case'boxes':return {...base,choices:fitGiftValues(d[0],players.length).map((value,i)=>({id:'abc'[i],label:['Синяя коробка','Золотая коробка','Красная коробка'][i],value})),prompt:'Выберите коробку. Её очки разделятся между всеми, кто выбрал её. Доля от 120 очков спасает тепло.'};
  case'risk':{const n=Math.max(2,players.length),capacity=n+Math.max(1,Math.min(2*n-1,Math.round(n*d[0])));return {...base,choices:[1,2,3],capacity,prompt:'Возьмите 1, 2 или 3 жетона тепла. Если суммарно превышен лимит, рискнувшие проиграют.'};}
  case'signal':{const seq=d[0].map(i=>signals[i]);return {...base,signals:seq,target:seq[d[1]],interval:2200,lead:1200,prompt:'Когда радио покажет символ «'+seq[d[1]]+'», нажмите «Поймал сигнал».'};}
  case'auction':return {...base,choices:[0,1,2,3,4,5],prize:d[0],prompt:'Сделайте закрытую ставку от 0 до 5. Каждая единица стоит 40 очков. Один максимальный участник получает приз; при равенстве приз остаётся в отеле.'};
