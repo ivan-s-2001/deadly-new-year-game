@@ -34,3 +34,10 @@ export function snowball(c,i){
  const bank=c.banks[i%c.banks.length].id;
  return c.role==='hide'?{type:'hide',bank,cover:i%2===0}:{type:'throw',bank};
 }
+export function train(c){
+ // Enumerate the printed toy intervals, not a private solution key.
+ for(let a=0;a<=c.slots-c.trains[0].length;a++)for(let b=0;b<=c.slots-c.trains[1].length;b++)for(let z=0;z<=c.slots-c.trains[2].length;z++){
+  const p=[a,b,z];if(p.every((start,i)=>start+c.trains[i].length>=c.trains[i].arrival[0]&&start+c.trains[i].length<=c.trains[i].arrival[1]&&!p.some((other,j)=>j!==i&&Math.max(start,other)<Math.min(start+c.trains[i].length,other+c.trains[j].length))))return p;
+ }
+ throw Error('Нет расписания по видимым правилам');
+}

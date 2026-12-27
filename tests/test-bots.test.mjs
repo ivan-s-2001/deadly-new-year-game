@@ -1,3 +1,4 @@
+import {trainSolution} from './room-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../src/game.mjs';
@@ -30,7 +31,8 @@ function hostValue(g,h){
     case 'order':return d.kind==='kitchen-sort'?[d.items[0].id]:[...d.choices];
     case 'garland':return d.tiles.map(t=>t.rotation);
     case 'snowball':return d.roles[h.playerId]==='throw'?{type:'throw',bank:d.banks[0].id}:{type:'hide',bank:d.banks[0].id,cover:true};
-    case 'boxes':case 'logic':case 'sequence':return d.choices[0].id;
+    case 'boxes':case 'logic':return d.choices[0].id;
+    case 'sequence':return trainSolution(d);
     case 'auction':return 0;
     case 'word':return 'мандарин';
     case 'bluff':return 'Секретный приказ Деда Мороза';

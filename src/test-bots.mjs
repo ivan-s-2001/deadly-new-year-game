@@ -56,6 +56,13 @@ export function radioVisibleAnswer(rng,signal,seen,skill){
  if(!after||after===before||!candidates.includes(after))after=pick(rng,candidates.filter(x=>x!==before));
  return [before,after];
 }
+// The printed toy timetable is public; enumerate only plans a real guest
+// could build, no access to the game instance, result meta or private answers.
+export function trainVisibleAnswer(rng,c,skill){
+ const ranges=c.trains.map(t=>[null,...Array.from({length:c.slots-t.length+1},(_,i)=>i)]),buckets=[[],[],[],[]];
+ for(const a of ranges[0])for(const b of ranges[1])for(const z of ranges[2]){const p=[a,b,z];const n=p.filter((start,i)=>start!==null&&start+c.trains[i].length>=c.trains[i].arrival[0]&&start+c.trains[i].length<=c.trains[i].arrival[1]&&!p.some((other,j)=>j!==i&&other!==null&&Math.max(start,other)<Math.min(start+c.trains[i].length,other+c.trains[j].length))).length;buckets[n].push(p);}
+ const u=rng(),level=u<skill*.72?3:u<skill+.18?2:u<.93?1:0;return pick(rng,buckets[level].length?buckets[level]:buckets.flat());
+}
 function snowballAnswer(rng,c,skill){const bank=pick(rng,c.banks).id;if(c.role==='throw')return {type:'throw',bank};if(c.role==='hide')return {type:'hide',bank,cover:rng()<.45+skill*.45};return undefined;}
 
 // Every cell and every receipt price is visible on the public challenge.
@@ -238,7 +245,8 @@ export class TestBots {
     if(state.phase==='bluffVote')return pick(rng,c.choices.filter(x=>x.id!==c.own))?.id;
     switch(c.room.id){
       case 'memory':{const remembered=this.#memoryPreview.get(id),lost=remembered?.filter(x=>!c.remaining.includes(x)).find(x=>c.choices.includes(x));return lost&&rng()<skill+.18?lost:pick(rng,c.choices.filter(x=>x!==lost).length?c.choices.filter(x=>x!==lost):c.choices);}
-      case 'logic':case 'sequence':return pick(rng,c.choices).id;
+      case 'logic':return pick(rng,c.choices).id;
+      case 'sequence':return c.kind==='train-dispatch'?trainVisibleAnswer(rng,c,skill):pick(rng,c.choices).id;
       case 'boxes':return rng()<.27?[...c.choices].sort((a,b)=>b.value-a.value)[0].id:pick(rng,c.choices).id;
       case 'risk':return pick(rng,[1,1,2,2,3]);
       case 'unique':return pick(rng,c.choices);

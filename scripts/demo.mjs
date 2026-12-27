@@ -1,8 +1,8 @@
 // Real server-driven stand. All runtime room observations are public state;
 // known quiz answers come from the editor content, not the current private round.
 import {createServer} from '../src/server.mjs';
-import {kitchen,garland,radio,snowball} from './visible-playtest.mjs';
-import {words,bluffs,logic,sequences} from '../src/content.mjs';
+import {kitchen,garland,radio,snowball,train} from './visible-playtest.mjs';
+import {words,bluffs,logic} from '../src/content.mjs';
 const {port,game}=await createServer({port:Number(process.env.PORT??8732),gameOptions:{seed:'demo-2027',seconds:{question:20,challenge:20,bluffVote:15,preview:5,finalQuestion:15}}});
 const guests=['Гость','Саша','Полина','Тестостерон300х','Наташа'].map((name,i)=>game.join({name,avatar:i+1}));
 const host=guests[0].token;
@@ -32,7 +32,8 @@ function answer(s,me,i){
  case'order':return good?kitchen(c):c.items.slice(0,i).map(x=>x.id);
  case'word':return good?words.find(x=>x.clue===c.prompt)?.answer??'Мандарин':'Мандарин';
  case'bluff':return 'Гостиничная легенда номер '+(i+1);
- case'logic':case'sequence':{const correct=(r==='logic'?logic:sequences).find(x=>x.text===c.prompt)?.correct;return good&&correct!==undefined?correct:c.choices.find(x=>x.id!==correct).id;}
+ case'sequence':return good?train(c):c.trains.map((t,j)=>i%2===0?0:j===i%3?null:0);
+ case'logic':{const correct=logic.find(x=>x.text===c.prompt)?.correct;return good&&correct!==undefined?correct:c.choices.find(x=>x.id!==correct).id;}
  case'signal':{const pair=radio(broadcast,c.signal.target);return good?pair:pair.reverse();}
  case'auction':return Math.min(i%4,c.maxBid);
  case'unique':return c.choices[i%c.choices.length];

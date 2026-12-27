@@ -43,8 +43,8 @@ test('all abstentions are staged as a real separate ensemble, not assigned to a 
  assert.doesNotMatch(render({...base,entries:[{answer:'Синяя'},{answer:null}]}),/data-no-choice/);
 });
 
-test('four outdoor challenges use their verified city plates, all other rooms keep local closeups',async()=>{
- const exterior={route:'location-volga',boxes:'location-arcades',auction:'location-exchange',sequence:'location-station'};
+test('three outdoor challenges and the interior railway exhibit use their verified scene plates',async()=>{
+ const exterior={route:'location-volga',boxes:'location-arcades',auction:'location-exchange',sequence:'train-station-hall'};
  for(const id of Object.keys(ROOM_LAYOUT)){assert.equal(roomBackdrop(id),exterior[id]??id);if(exterior[id])await fs.access(new URL('../public/art/scene-'+exterior[id]+'.webp',import.meta.url));}
  assert.match(physicalClock(art),/clock-hand-minute/);
 });

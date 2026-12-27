@@ -55,6 +55,12 @@ def solve_garland(c):
  rot=visit(c['source'],8,{c['source']},{})
  assert rot is not None,c
  return [rot.get(i,t['rotation']) for i,t in enumerate(c['tiles'])]
+def solve_train(c):
+ from itertools import product
+ for starts in product(*(range(c['slots']-t['length']+1) for t in c['trains'])):
+  spans=[set(range(s,s+t['length'])) for s,t in zip(starts,c['trains'])]
+  if all(t['arrival'][0]<=s+t['length']<=t['arrival'][1] for s,t in zip(starts,c['trains'])) and not any(spans[i]&spans[j] for i in range(3) for j in range(i+1,3)):return list(starts)
+ raise AssertionError('No valid toy timetable')
 def check(page,phase,file=None):
  page.wait_for_function("() => document.body.innerText.length>10")
  page.wait_for_timeout(800)
@@ -265,6 +271,13 @@ try:
       phone.locator('[data-symbol="'+char+'"]:not(:disabled)').first.click()
      assert phone.locator('#word-input').input_value()==correct
      phone.locator('#word-send').click();phone.wait_for_selector('.waiting')
+    if rid=='sequence':
+     sel=solve_train(c);phone.wait_for_selector('.train-controller')
+     phone.locator('[data-train-start="0:0"]').click();phone.locator('[data-train-start="1:0"]').click();assert 'Наложение' in phone.locator('#train-plan-status').inner_text()
+     phone.locator('[data-train-clear="0"]').click();phone.locator('[data-train-clear="1"]').click()
+     for j,start in enumerate(sel):phone.locator(f'[data-train-start="{j}:{start}"]').click()
+     assert 'Все три' in phone.locator('#train-plan-status').inner_text()
+     phone.locator('#train-submit').click();phone.wait_for_selector('.waiting')
     if rid=='route':
      path=solve_route(c)
      assert len(path)>2
@@ -292,7 +305,8 @@ try:
      elif rid=='signal':value=radio_answer
      elif rid=='word':value='Снег'
      elif rid=='bluff':value='Праздничная вещь '+str(i)
-     elif rid in ['logic','sequence']:value=c['choices'][0]['id']
+     elif rid=='logic':value=c['choices'][0]['id']
+     elif rid=='sequence':value=solve_train(c)
      elif rid=='estimate':value=min(c['max'],inventory_count+i)
      elif rid=='dial':value='0'*c['digits']
      elif rid=='garland':value=solve_garland(c)

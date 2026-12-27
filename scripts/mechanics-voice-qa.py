@@ -1,4 +1,4 @@
-"""Live radio/inventory HTTP + TV + mobile. No intercepted game state or voice events."""
+"""Live radio/inventory/train HTTP + TV + mobile. No intercepted game state or voice events."""
 import os,json,pathlib,socket,subprocess,time,urllib.request,urllib.error
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -72,6 +72,22 @@ def run(browser,room):
    for t in others:assert attempt(t,turn,observed).get('accepted')
    res=wait(lambda s:s['phase']=='challengeResult');assert all(e['good'] and e['delta']==220 for e in res['result']['entries'])
    print('RADIO:',len(read),'read lock polls; first symbol offset',first,'ms; ready offset',ended,'ms; five observed TV signs; correct five accepted',flush=True)
+  elif room=='sequence':
+   from itertools import product
+   s=wait(lambda s:s['phase']=='challenge');turn=s['turn'];c=s['challenge'];assert c['kind']=='train-dispatch' and c['voice'].endswith('q-aa00c7d1bcfa16c56e89.ogg') and s['deadline']-s['readUntil']==30000
+   tv.locator('#voice-toggle').click();ph.locator('.train-controller').wait_for();tv.locator('.train-display').wait_for()
+   wait(lambda s:any(e['turn']==turn and e['event']=='start' and e['response'].get('ok') for e in events))
+   solution=None
+   for starts in product(*(range(c['slots']-t['length']+1) for t in c['trains'])):
+    spans=[set(range(a,a+t['length'])) for a,t in zip(starts,c['trains'])]
+    if all(t['arrival'][0]<=a+t['length']<=t['arrival'][1] for a,t in zip(starts,c['trains'])) and not any(spans[i]&spans[j] for i in range(3) for j in range(i+1,3)):solution=list(starts);break
+   assert solution is not None
+   for i,x in enumerate(solution):ph.locator(f'[data-train-start="{i}:{x}"]').tap()
+   assert 'Все три' in ph.locator('#train-plan-status').inner_text();ph.locator('#train-submit').tap();wait(lambda s:s['answered']==1)
+   for token in others:assert attempt(token,turn,solution).get('accepted')
+   s=api('state');assert s['phase']=='challenge' and s['answered']==5 and s['serverNow']<s['readUntil'] and s['deadline']-s['readUntil']==30000,s
+   res=wait(lambda s:s['phase']=='challengeResult');assert all(e['good'] and e['delta']==250 for e in res['result']['entries']) and all(r['delivered']==3 for r in res['result']['meta']['reports'])
+   print('TRAIN: five valid phone answers accepted but held until spoken prompt completes; 30s preserved',flush=True)
   else:
    s=wait(lambda s:s['phase']=='preview');turn=s['turn'];tv.locator('#voice-toggle').click();ph.locator('#inventory-plus').wait_for();tv.locator('.inventory-open').wait_for()
    assert tv.locator('.inventory-item').count()==0;assert tv.locator('[data-inventory-progress]').inner_text()=='Опись сейчас начнётся'
@@ -114,5 +130,5 @@ def run(browser,room):
   server.terminate();server.wait(timeout=10)
 with sync_playwright() as pw:
  browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
- for room in os.environ.get('MECHANICS_VOICE_IDS','signal,estimate').split(','):run(browser,room)
+ for room in os.environ.get('MECHANICS_VOICE_IDS','signal,estimate,sequence').split(','):run(browser,room)
  browser.close()

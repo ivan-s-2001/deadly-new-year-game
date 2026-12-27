@@ -1,3 +1,4 @@
+import {TRAIN_DISPATCH_ROOM,TRAIN_DISPATCH_VARIANTS} from './train-dispatch-room.mjs';
 import {curatedQuestions} from './curated-questions.mjs';
 import {INVENTORY_ROOM,INVENTORY_VARIANTS} from './inventory-room.mjs';
 import {KITCHEN_SORT_ROOM,KITCHEN_SORT_VARIANTS} from './kitchen-sort-room.mjs';
@@ -180,7 +181,7 @@ export const rooms=[
  {id:'auction',criterion:'Приз и спасение — наибольшей неповторившейся ставке. Первый жетон бесплатный; каждый следующий 40 очков. Платит только победитель.',name:'Ночной аукцион',tag:'Торг',prop:'coin',intro:'Тайно выберите ставку. Повторившиеся ставки выбывают; самый высокий уникальный участник получает приз. Первый жетон бесплатный, платит только победитель.'},
  {id:'unique',criterion:'Дверь должна остаться только вашей — 220 очков.',name:'Тихий коридор',tag:'Интуиция',prop:'key',intro:'Выберите дверь, которую не выберет никто другой.'},
  INVENTORY_ROOM,
- {id:'sequence',criterion:'Правильное продолжение ряда — 220 очков.',name:'Комната головоломок',tag:'Последовательность',prop:'clock',intro:'Что продолжает последовательность? Выберите ответ.'},
+ TRAIN_DISPATCH_ROOM,
 ];
 export const estimates=[
  {prompt:'В архиве номера страниц от 1 до 100. Сколько раз в них написана цифра 9?',target:20,min:0,max:100,note:'10 девяток в разряде единиц и 10 в разряде десятков.'},
@@ -250,6 +251,6 @@ logic.push(...newLogic);
 estimates.push(...newEstimates);
 sequences.push(...newSequences);
 rooms.push(...EXTRA_ROOMS,SNOWBALL_ROOM,GARLAND_ROOM);
-export const ROOM_VARIANTS={...createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences}),estimate:INVENTORY_VARIANTS,order:KITCHEN_SORT_VARIANTS,snowball:SNOWBALL_VARIANTS,garland:GARLAND_VARIANTS};
+export const ROOM_VARIANTS={...createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences}),estimate:INVENTORY_VARIANTS,order:KITCHEN_SORT_VARIANTS,snowball:SNOWBALL_VARIANTS,garland:GARLAND_VARIANTS,sequence:TRAIN_DISPATCH_VARIANTS};
 // Public room catalog for the local editor: never include solution data.
 export function roomCatalog(){return rooms.map(({id,name,tag,criterion,intro,prop})=>({id,name,tag,criterion,intro,prop,variants:ROOM_VARIANTS[id].map(({id,label})=>({id,label}))}));}

@@ -2988,6 +2988,16 @@
       "seconds": 8.3,
       "sha256": "64140f81b753bcf594cfc5ccafdb01cb122846fa6c79846988643674b48072fb",
       "text_sha256": "f69d579806951c96bbc9291978bd64306f67837932ecf2a623a2ff876193de96"
+    },
+    {
+      "id": "q-aa00c7d1bcfa16c56e89",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-aa00c7d1bcfa16c56e89.ogg",
+      "seconds": 5.9,
+      "sha256": "5038a514406ab607a5b963fb9be98e37ec8fb07a8a013d8cf72f44710e0335f5",
+      "text_sha256": "aa00c7d1bcfa16c56e890a24d6b3f1d24c47937f3bc3b909da0c38f1f4b11e1b"
     }
   ],
   "skipped": []

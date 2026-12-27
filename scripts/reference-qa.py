@@ -66,7 +66,7 @@ def definite_errors(m):
  if m['stage'] and m['stage']['scrollHeight']>m['stage']['height']+4:out.append('stage scrolling/clipping')
  if m['badImages']:out.append('broken visible images: '+str(m['badImages']))
  if args.check_current_backdrop:
-  backdrops={'boxes':'location-arcades','auction':'location-exchange','route':'location-volga','sequence':'location-station','risk':'risk'}
+  backdrops={'boxes':'location-arcades','auction':'location-exchange','route':'location-volga','sequence':'train-station-hall','risk':'risk'}
   case=m.get('case','');id=case.removeprefix('entry-').split('-')[0]
   if id in backdrops and (case.startswith('entry-') or case.endswith(('-intro','-active','-result'))):
    actual=m['entryDestination'] if case.startswith('entry-') else m['worldBackdrop'];want='scene-'+backdrops[id]+'.webp'
