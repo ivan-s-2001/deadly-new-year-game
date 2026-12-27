@@ -48,6 +48,23 @@ try:
   assert tv.locator('.shot-video').evaluate('v=>v.currentTime')>.55
   tv.wait_for_selector('[data-phase=questionIntro]',timeout=7000)
   assert tv.locator('.shot-video').count()==0
+  # The special atlas is driven by actual correctness, never by client input.
+  st=api('state')
+  api('next',{'token':p1,'turn':st['turn']})
+  tv.wait_for_selector('.question-stage',timeout=7000)
+  st=api('state')
+  quiz=json.loads(subprocess.check_output(['node','--input-type=module','-e',
+      "import {quizBank} from './src/content.mjs';console.log(JSON.stringify(quizBank))"],cwd=root))
+  correct=next(q['correct'] for q in quiz if q['text']==st['question']['text'])
+  api('answer',{'token':p1,'turn':st['turn'],'value':(correct+1)%4})
+  api('answer',{'token':p2,'turn':st['turn'],'value':correct})
+  tv.wait_for_selector('[data-phase=questionResult]',timeout=45000)
+  owl=tv.locator('.guest:has(img[data-avatar="2"]) canvas')
+  owl.evaluate("c=>c.width") # real canvas is present, cookie-free local test
+  tv.wait_for_function("() => document.querySelector('.guest:has(img[data-avatar=\"2\"]) canvas')?.width===360",timeout=3500)
+  tv.wait_for_timeout(650)
+  tv.screenshot(path=str(out/'motion-owl-result.jpg'),type='jpeg',quality=90)
+  tv.wait_for_function("() => document.querySelector('.guest:has(img[data-avatar=\"2\"]) canvas')?.width===180",timeout=3500)
   browser.close()
  print('PASS: range, silent decoded moving plate, continuous clock, reconnect, reduced motion')
 finally:

@@ -65,3 +65,12 @@ test('спрайтовые реакции возвращаются в зафик
   }
  }
 });
+import {gestureFrame,OWL_GESTURE} from '../public/puppet-motion.js';
+test('жест совы сохраняет первый и последний кадры и не обрезается в тесной ленте',async()=>{
+ await fs.access(new URL('../public/art/motion/owl-happy-gesture.webp',import.meta.url));
+ assert.equal(gestureFrame('happy',0,true,240,100),0);
+ assert.equal(gestureFrame('happy',17*85,true,240,100),17);
+ assert.equal(gestureFrame('happy',OWL_GESTURE.frames*85,true,240,100),null);
+ assert.equal(gestureFrame('happy',200,true,140,100),null);
+ assert.equal(gestureFrame('thinking',200,true,240,100),null);
+});
