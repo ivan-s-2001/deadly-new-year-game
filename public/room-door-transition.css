@@ -68,3 +68,7 @@
 .hall-destination-plate,.hall-ready-plate,.hall-blackout-plate{background-size:cover;background-position:center;background-repeat:no-repeat}
 
 .sobornaya-clock-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.location-snow{z-index:2}.location-caption{z-index:3}
+
+.seasonal-location-glow{position:absolute;inset:0;background:var(--glow-art) center/cover no-repeat;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.22;animation:seasonalGlow 5.4s steps(2,end) infinite}
+@keyframes seasonalGlow{0%,100%{opacity:.13}40%{opacity:.31}70%{opacity:.19}}
+@media(prefers-reduced-motion:reduce){.seasonal-location-glow{animation:none;opacity:.13}}

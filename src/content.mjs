@@ -1,4 +1,8 @@
 import {curatedQuestions} from './curated-questions.mjs';
+import {INVENTORY_ROOM,INVENTORY_VARIANTS} from './inventory-room.mjs';
+import {KITCHEN_SORT_ROOM,KITCHEN_SORT_VARIANTS} from './kitchen-sort-room.mjs';
+import {SNOWBALL_ROOM,SNOWBALL_VARIANTS} from './snowball-room.mjs';
+import {GARLAND_ROOM,GARLAND_VARIANTS} from './garland-room.mjs';
 // Original questions and challenge scenarios; no third-party game content.
 const q=(text,options,correct,note)=>({text,options,correct,note});
 export const questions=[
@@ -168,14 +172,14 @@ export const rooms=[
  {id:'memory',criterion:'Узнайте, какое украшение исчезло. Верно — 220 очков.',name:'Ёлочная кладовая',tag:'Память',prop:'ornament',intro:'Запомните шесть украшений. Одно исчезнет. На телефоне четыре кандидата — только один был на ёлке.'},
  {id:'boxes',criterion:'Доля от 120 очков — тепло сохранено; меньше — провал для гостя под угрозой.',name:'Камера хранения',tag:'Расчёт',prop:'box',intro:'Три коробки с подарками. Чем больше соседей выберут вашу коробку, тем меньше достанется каждому.'},
  {id:'risk',criterion:'Если общая нагрузка в лимите — все получают очки. При перегрузке выбор 1 спасает, 2–3 проваливаются.',name:'Старая котельная',tag:'Риск',prop:'dice',intro:'Котёл выдержит только ограниченную нагрузку. Каждый выбирает, сколько тепла забрать.'},
- {id:'order',criterion:'Весь порядок — успех. За каждую верную позицию всё равно 60 очков.',name:'Кухонный переполох',tag:'Порядок',prop:'clock',intro:'Восстановите события по записи из журнала. Полный правильный порядок спасает.'},
+ KITCHEN_SORT_ROOM,
  {id:'word',criterion:'Найти загаданное слово — 220 очков. Регистр и Ё/Е не важны.',name:'Телеграмма Деду Морозу',tag:'Слово',prop:'word',intro:'В шифре переставлены буквы. Восстановите слово по подсказке.'},
  {id:'bluff',criterion:'Найти истину или убедить хотя бы одного гостя — успех. 150 за истину, 100 за голос; совпавшие версии делят бонус.',name:'Комната странных слов',tag:'Блеф',prop:'mask',intro:'Придумайте убедительное значение странного правила пансионата. Затем найдите запись из архива среди чужих выдумок.'},
  {id:'logic',criterion:'Одно верное решение спасает. Награда — 220.',name:'Номер с загадкой',tag:'Логика',prop:'key',intro:'Дверь откроется только после решения задачи.'},
- {id:'signal',criterion:'Нажать один раз, когда нужный символ на радио. Окно 2,2 секунды, скорость не даёт преимуществ.',name:'Радиорубка',tag:'Внимание',prop:'bell',intro:'Поймайте нужный сигнал на радио. Один тап на гостя: важно нажать в правильное окно, а не быстрее других.'},
+ {id:'signal',criterion:'Два верных соседних знака — 220 очков и спасение. Один верный — 70 без спасения.',name:'Радиорубка',tag:'Внимание',prop:'bell',intro:'Радио передаст пять знаков. Запомните знак до и после контрольного. Настройте два регулятора после эфира.'},
  {id:'auction',criterion:'Приз и спасение — наибольшей неповторившейся ставке. Первый жетон бесплатный; каждый следующий 40 очков. Платит только победитель.',name:'Ночной аукцион',tag:'Торг',prop:'coin',intro:'Тайно выберите ставку. Повторившиеся ставки выбывают; самый высокий уникальный участник получает приз. Первый жетон бесплатный, платит только победитель.'},
  {id:'unique',criterion:'Дверь должна остаться только вашей — 220 очков.',name:'Тихий коридор',tag:'Интуиция',prop:'key',intro:'Выберите дверь, которую не выберет никто другой.'},
- {id:'estimate',criterion:'Ближайшее к точному число — 250 очков. При равной точности победят оба.',name:'Подсобка Деда Мороза',tag:'Прикидка',prop:'box',intro:'Назовите число максимально близко к точному. Ближайшие спасаются; для гостей под угрозой промах стоит искры.'},
+ INVENTORY_ROOM,
  {id:'sequence',criterion:'Правильное продолжение ряда — 220 очков.',name:'Комната головоломок',tag:'Последовательность',prop:'clock',intro:'Что продолжает последовательность? Выберите ответ.'},
 ];
 export const estimates=[
@@ -245,7 +249,7 @@ words.push(...newWords);
 logic.push(...newLogic);
 estimates.push(...newEstimates);
 sequences.push(...newSequences);
-rooms.push(...EXTRA_ROOMS);
-export const ROOM_VARIANTS=createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences});
+rooms.push(...EXTRA_ROOMS,SNOWBALL_ROOM,GARLAND_ROOM);
+export const ROOM_VARIANTS={...createRoomVariants({order:orders,word:words,bluff:bluffs,logic,estimate:estimates,sequence:sequences}),estimate:INVENTORY_VARIANTS,order:KITCHEN_SORT_VARIANTS,snowball:SNOWBALL_VARIANTS,garland:GARLAND_VARIANTS};
 // Public room catalog for the local editor: never include solution data.
 export function roomCatalog(){return rooms.map(({id,name,tag,criterion,intro,prop})=>({id,name,tag,criterion,intro,prop,variants:ROOM_VARIANTS[id].map(({id,label})=>({id,label}))}));}

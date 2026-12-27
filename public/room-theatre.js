@@ -4,7 +4,7 @@ import {escapeText as esc} from './game-ui.js';
 
 export const ROOM_LAYOUT=Object.freeze({
  memory:'ring',signal:'ring',dial:'ring',risk:'ring',estimate:'ring',
- route:'court',word:'table',order:'table',boxes:'table',auction:'table',
+ route:'court',snowball:'court',garland:'folio',word:'table',order:'table',boxes:'table',auction:'table',
  receipt:'table',logic:'folio',sequence:'folio',unique:'doors',bluff:'folio'
 });
 export {roomBackdrop} from './locations.js';
@@ -16,14 +16,14 @@ export function physicalClock(art,cls='sequence-prop'){
  return `<div class="physical-clock" aria-hidden="true">${art('prop-room-clock',cls)}<i class="clock-hand-hour"></i><i class="clock-hand-minute"></i><i class="clock-hand-pin"></i></div>`;
 }
 export function roomSurface(room,art){
- return tableRooms.has(room)?art(['signal','dial','estimate','auction'].includes(room)?'prop-room-worktable':'prop-room-shelf','room-surface '+(['signal','dial','estimate','auction'].includes(room)?'room-surface-full':'room-surface-wide')): '';
+ return tableRooms.has(room)?art(['signal','dial','auction'].includes(room)?'prop-room-worktable':'prop-room-shelf','room-surface '+(['signal','dial','auction'].includes(room)?'room-surface-full':'room-surface-wide')): '';
 }
 export function roomSetup(s,content,screenPrompt,clock,count,art,preview=false){
  const k=s.challenge.room.id;
  const layout=s.phase==='bluffVote'?'vote':ROOM_LAYOUT[k]??'ring';
  return `<section class="stage ${preview?'preview-stage':'room-play'} room-theatre room-live-shot ${screenPrompt.length>105?'long-prompt':''}" data-layout="${layout}" data-phase="${s.phase}" data-room="${esc(k)}">
    <div class="stage-content room-live-content">
-    <div class="room-task q-header"><h2>${esc(screenPrompt)}</h2></div>
+    <div class="room-task q-header"><h2>${esc(screenPrompt)}</h2>${s.challenge?.stormTrial?`<small class="storm-warning live-storm-warning">Метель · все тёплые под угрозой · провал −${s.heat?.loss??2}</small>`:''}</div>
     <div class="room-action"><div class="room-set">${roomSurface(k,art)}${content}</div></div>
     <div class="room-time">${clock}</div>
     <div class="room-readiness">${count}</div>

@@ -1,0 +1,109 @@
+/* One snowy theatre, separate props, dolls, throw impact and clock. */
+.tv:has(>.snowball-stage){grid-template-rows:auto minmax(0,1fr);grid-template-areas:"status" "stage";gap:5px}
+.tv:has(>.snowball-stage)>.cast{display:none!important}
+.tv .snowball-stage{
+ grid-area:stage;display:grid;grid-template-rows:auto minmax(0,1fr) clamp(108px,20vh,204px) auto;grid-template-columns:minmax(0,1fr);
+ width:100%;height:100%;min-height:0;gap:clamp(4px,.9vh,12px);align-items:stretch;justify-items:stretch;
+ isolation:isolate;padding:0 clamp(2px,1vw,22px);overflow:visible;
+}
+.tv .snowball-heading{position:relative;text-align:center;align-self:start;justify-self:center;max-width:76%;min-width:0;color:#ffe9ba;text-shadow:0 2px 6px #0e1821}
+.snowball-heading small{font:800 clamp(9px,1vw,16px)/1.13 Golos,var(--font);letter-spacing:.16em;color:#e5c688}
+.tv .snowball-heading h2{font:850 clamp(20px,min(3.1vw,5.1vh),51px)/1.05 var(--display);max-width:100%;margin:.06em 0;overflow-wrap:anywhere}
+.snowball-heading p{font:700 clamp(12px,min(1.45vw,2.4vh),23px)/1.18 Golos,var(--font);max-width:60ch;margin:auto;text-wrap:pretty;color:#fff4d8}
+.snowball-clock{position:absolute;top:3%;left:0;max-width:12%;z-index:4}
+.snowball-count{position:absolute;top:2%;right:0;max-width:12%;font-size:clamp(10px,1vw,18px);z-index:4}
+.tv .snowball-clock .clock{min-width:0;width:clamp(44px,6.1vw,113px);font-size:clamp(19px,2.6vw,46px)}
+.snowball-field{
+ display:grid;grid-template-columns:repeat(var(--snow-banks),minmax(0,1fr));align-content:end;align-items:end;gap:clamp(2px,.9vw,15px);
+ width:min(100%,1700px);justify-self:center;min-height:0;min-width:0;padding:0 1% 2%;
+}
+.snowbank{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:2px;align-items:end;justify-items:center;min-width:0;min-height:0;color:#fff5d5;text-shadow:0 2px 5px #14242e;text-align:center}
+.snowbank-model{height:clamp(124px,27vh,315px);max-width:100%;min-width:0;width:100%;position:relative;isolation:isolate;display:grid;place-items:end center}
+.snowbank-prop{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 5px #152b396e)}
+.snowbank-ground{position:absolute;width:72%;height:10%;left:14%;bottom:21%;border-radius:50%;background:#10212c3a;filter:blur(3px);z-index:-1}
+.snowbank-name{font:850 clamp(15px,min(2vw,3vh),32px)/1.08 var(--display);white-space:nowrap;max-width:100%}
+.snowbank-report{font:750 clamp(10px,1.1vw,19px)/1.12 Golos,var(--font);color:#e2d9be;min-height:1em}
+.snowbank-occupants{position:absolute;inset:auto 2% 13%;display:grid;grid-template-columns:repeat(var(--occupant-cols),minmax(0,1fr));grid-auto-rows:clamp(25px,6.2vh,67px);gap:1px;align-items:end;justify-items:center;z-index:2;animation:snowOccupants .40s steps(2,end) var(--snow-offset) both}
+.snowbank-occupants:empty{display:none}
+.snowbank-occupant{position:relative;width:100%;height:100%;min-width:0;min-height:0;container-type:size}
+.snowbank-occupant.covered{transform:translateY(12%) scale(.87)}
+.snowbank-occupant.caught{animation:snowCaught .7s steps(2,end) calc(1150ms + var(--snow-offset)) both}
+.snowball-impact{position:absolute;inset:0;isolation:isolate;z-index:4;pointer-events:none}
+.snowburst{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.snowburst-0{animation:snowFling .78s steps(1,end) calc(620ms + var(--snow-offset)) both}
+.snowburst-1{animation:snowBurst .78s steps(1,end) calc(620ms + var(--snow-offset)) both}
+.snowburst-2{animation:snowSettle 1s steps(1,end) calc(620ms + var(--snow-offset)) both}
+.snowbank-hit .snowbank-report{animation:snowReport .35s steps(2,end) calc(1200ms + var(--snow-offset)) both;color:#ffdead}
+.snowball-actors{display:grid;grid-template-columns:repeat(var(--snow-actors),minmax(0,1fr));gap:clamp(3px,1vw,12px);align-items:end;align-content:stretch;justify-content:center;min-width:0;min-height:0;padding:2px 2% 0}
+.snowball-actor{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;align-items:end;min-height:0;min-width:0;text-align:center;text-shadow:0 2px 4px #07111b;color:#fff0c8;gap:2px}
+.snowball-actor>strong{font-size:clamp(11px,1.2vw,21px);line-height:1.04;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snow-role-label{font-size:clamp(9px,.93vw,16px);font-weight:750;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e1c9a0}
+.snow-actor-model{height:100%;width:100%;position:relative;display:block;min-height:0;container-type:size;isolation:isolate}
+.snow-actor-model>.avatar-layered,.snow-actor-model>img.snowball-avatar,.snowbank-occupant>.avatar-layered,.snowbank-occupant>img.snowbank-mini{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100cqw,75cqh);height:min(100cqh,133.33333cqw);min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:3/4;display:block;object-fit:contain;object-position:center bottom
+}
+.snow-actor-model .avatar-layered>.puppet-slot,.snowbank-occupant .avatar-layered>.puppet-slot,.snow-actor-model .avatar-layered img[data-avatar],.snowbank-occupant .avatar-layered img[data-avatar]{
+ position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;display:block;object-fit:contain;object-position:center bottom
+}
+.snow-actor-model .wearable-overlay,.snowbank-occupant .wearable-overlay{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
+.snow-hider .snow-actor-model{animation:snowActorIdle 3.6s steps(2,end) infinite}
+.snow-thrower .snow-actor-model{animation:snowActorIdle 4.2s steps(2,end) -900ms infinite}
+.snowball-points{font:850 clamp(12px,1.55vw,28px)/1 Oswald,Golos,sans-serif;color:#f6cb84}
+.snowball-points.good{color:#c6ebae}.snowball-points.bad{color:#e7ad9c}
+.snowball-result .snowball-points,.snowball-result .snow-role-label{animation:snowReport .35s steps(2,end) calc(1200ms + var(--snow-offset)) both}
+.snowball-ready{position:absolute;top:5%;right:15%;width:8px;height:8px;background:#aee6bc;border-radius:50%;box-shadow:0 0 7px #aee6bc}
+.snowball-next{text-align:center;min-height:0;color:#ebd2af;font-size:clamp(10px,1vw,17px)}
+.snowball-next:empty{display:none}
+@keyframes snowOccupants{0%{opacity:0;transform:translateY(7px)}100%{opacity:1;transform:none}}
+@keyframes snowFling{0%,32%{opacity:1}33%,100%{opacity:0}}
+@keyframes snowBurst{0%,32%{opacity:0}33%,67%{opacity:1}68%,100%{opacity:0}}
+@keyframes snowSettle{0%,67%{opacity:0}68%,99%{opacity:1}100%{opacity:0}}
+@keyframes snowCaught{0%{filter:none;opacity:1}60%,100%{filter:saturate(.4) drop-shadow(0 0 4px #bde8fc);opacity:.65}}
+@keyframes snowReport{0%{opacity:0}100%{opacity:1}}
+@keyframes snowActorIdle{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@media(max-height:700px){.tv .snowball-stage{grid-template-rows:auto minmax(0,1fr) clamp(92px,18vh,130px) auto}.snowbank-model{height:clamp(115px,26vh,182px)}.snowbank-occupants{grid-auto-rows:clamp(20px,5vh,36px)}.snowball-heading p{font-size:12px}.snowball-actors{gap:4px;padding-inline:0}.snowball-actor>strong{font-size:11px}}
+/* Phone is a private controller, not the public reveal. */
+.snowball-phone{display:grid;gap:10px;min-width:0;padding-bottom:8px}
+.snow-phone-role{font-weight:850;font-size:1.05rem;color:#ffe5b5;margin:0}
+.snow-phone-rule,.snowball-selection{font-size:.84rem;line-height:1.25;color:#e9dfc6;margin:0;overflow-wrap:anywhere}
+.snowbank-phone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.snowbank-phone-choice,.snowball-cover-choices button{
+ background:#223b3b;border:1px solid #6c8c8a;border-radius:5px;min-height:48px;color:#faeccd;padding:5px;min-width:0;text-align:center;display:grid;justify-items:center;align-items:center;font-weight:800
+}
+.snowbank-phone-choice{grid-template-rows:minmax(0,56px) auto;gap:3px}
+.snowbank-phone-choice span{font-size:.92rem;line-height:1.12;max-width:100%;overflow-wrap:anywhere}
+.snowbank-phone-prop{height:56px;width:100%;object-fit:contain}
+.snowbank-phone-choice[aria-pressed=true],.snowball-cover-choices button[aria-pressed=true],.snowbank-phone-choice.drag-target{background:#36554e;border:2px solid #f4d396;box-shadow:0 0 8px #f4d39655}
+.snowball-cover-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.snowball-cover-choices button{padding:9px 5px}.snowball-cover-choices b{font-size:.96rem}.snowball-cover-choices span{font-size:.75rem;color:#d4cbad}
+.snowball-drag-row{display:flex;align-items:center;gap:8px;color:#e9dfc6;font-size:.81rem;line-height:1.25}
+.snowball-drag{width:50px;height:50px;flex-shrink:0;border:1px solid #d5f1ee;background:#d6e8ed;color:#335565;border-radius:50%;font-size:28px;touch-action:none;cursor:grab;user-select:none}
+.snowball-drag.dragging{background:#f8eed3;cursor:grabbing}
+@media(prefers-reduced-motion:reduce){.snowball-stage *{animation:none!important}.snowburst{display:none}.snowbank-occupants,.snowball-result .snowball-points,.snowball-result .snow-role-label,.snowbank-hit .snowbank-report{opacity:1!important;transform:none!important}.snowbank-occupant.caught{filter:saturate(.4);opacity:.75!important}}
+/* Do not visually spoil the reveal: outcome mood, note and all reports
+   appear only after the discrete impact cells, not during the initial lock. */
+.snowball-portrait{position:absolute;inset:0;container-type:size}
+.snowball-portrait>.avatar-layered,.snowball-portrait>img.snowball-avatar{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100cqw,75cqh);height:min(100cqh,133.33333cqw);min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:3/4;display:block;object-fit:contain;object-position:center bottom
+}
+.snowball-portrait-before{animation:snowBefore 1.2s steps(1,end) var(--snow-offset) both}
+.snowball-portrait-after{animation:snowAfter 1.2s steps(1,end) var(--snow-offset) both}
+.snowball-result .snowbank-report{animation:snowReport .35s steps(2,end) calc(1200ms + var(--snow-offset)) both}
+.snowball-result .snowball-heading p{display:grid}
+.snowball-summary-before,.snowball-summary-after{grid-area:1/1}
+.snowball-summary-before{animation:snowBefore 1.2s steps(1,end) var(--snow-offset) both}
+.snowball-summary-after{animation:snowAfter 1.2s steps(1,end) var(--snow-offset) both}
+@keyframes snowBefore{0%{opacity:1}100%{opacity:0}}
+@keyframes snowAfter{0%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.snowball-portrait-before,.snowball-summary-before{opacity:0!important}.snowball-portrait-after,.snowball-summary-after,.snowball-result .snowbank-report{opacity:1!important}}
+/* Each participant needs a definite height; otherwise the auto grid would
+   collapse its minmax(0,1fr) portrait row on a compact TV. */
+.snowball-actors{align-items:stretch}
+.snowball-actor{height:100%;align-self:stretch}
+.snowball-drag{padding:3px;display:grid;place-items:center}
+.snowball-drag img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* Names may occupy two rows, including a distinguishing suffix. More
+   informative than identical left-side ellipses on crowded 4:3 screens. */
+.snowball-actor>strong{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.04;max-width:100%}
+.snowball-actor>strong.snow-nick-long{font-size:clamp(9px,.95vw,18px)}
+@media(max-height:700px){.snowball-actor>strong.snow-nick-long{font-size:10px}}

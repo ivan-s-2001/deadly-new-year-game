@@ -3,6 +3,8 @@
  * private solution is added to the browser state. Not a real phone playtest. */
 import {Game} from '../src/game.mjs';
 import {rooms,quizBank} from '../src/content.mjs';
+import {RADIO_LEAD_MS,RADIO_INTERVAL_MS,RADIO_BROADCAST_MS,radioCorrect} from '../src/radio-room-v2.mjs';
+import assert from 'node:assert/strict';
 const result=[];
 const names=['Александр-Длинное-Имя','Наталья Морозова','Серёжа','Полина','Ваня','Дедушка Мороз','Очень Длинный Гость','Гость из Рыбинска'];
 const hats=[1,2,3,4,8,0,1,2],details=[5,6,7,0,5,6,7,0];
@@ -41,23 +43,29 @@ function choice(room,d,p,i){
  if(room==='risk')return good?1:3;
  if(room==='auction')return i%3;
  if(room==='unique')return d.choices[i===0?0:1+i%(d.choices.length-1)];
- if(room==='order')return good?d.correct:d.correct.slice().reverse();
+ if(room==='order')return good?d.correct:d.items.filter(x=>!d.correct.includes(x.id)).map(x=>x.id);
  if(room==='word')return good?d.correct:'не то слово';
  if(room==='bluff')return 'Версия '+(i%4)+' с очень длинным пояснением для проверки читаемости на большом экране';
  if(room==='estimate')return good?d.target:Math.min(d.max,d.target+1+i);
  if(room==='dial')return good?d.correct:'9'.repeat(d.digits);
  if(room==='route')return good?routeSolve(d):[d.start];
  if(room==='receipt')return good?receiptSolve(d):[d.items[0].id];
- if(room==='signal')return 'catch';
+ if(room==='signal'){const pair=radioCorrect(d);return good?pair:[...pair].reverse();}
+ if(room==='snowball')return d.roles[p.id]==='hide'?{type:'hide',bank:d.banks[i%d.banks.length].id,cover:good}:{type:'throw',bank:d.banks[0].id};
+ if(room==='garland')return good?d.solution:d.tiles.map(t=>t.rotation);
  return good?d.correct:d.choices.find(x=>x.id!==d.correct).id;
 }
 function challenge(n,room){
  let {g,users,sample,advance}=game(n,room.id);
- g.start(users[0].token);g.roomPlan[0]=room;g.newChallenge();g.players.forEach((p,i)=>{p.sparks=[2,0,1,3,1,2,3,0][i];p.atRisk=p.sparks>0&&i!==0;p.score=[1200,1200,980,550,550,180,90,90][i]});
+ g.start(users[0].token);g.roomPlan[0]=room;g.players.forEach((p,i)=>{p.sparks=[2,0,1,3,1,2,3,0][i];p.atRisk=p.sparks>0&&i!==0&&i%3!==0;p.score=[1200,1200,980,550,550,180,90,90][i]});g.newChallenge();
  const d=g.currentChallenge.data;
  g.setPhase('challengeIntro');sample(room.id+'-intro');
  g.startChallenge();if(g.phase==='preview'){sample(room.id+'-preview');g.startChallenge(true);}
- if(room.id==='signal'){advance(d.lead+d.signals.indexOf(d.target)*d.interval+100);sample('signal-active-target');}
+ if(room.id==='signal'){
+  const targetTime=RADIO_LEAD_MS+d.signals.indexOf(d.target)*RADIO_INTERVAL_MS+200;
+  advance(targetTime);assert.equal(g.signalNow().current,d.target);assert.equal(g.signalNow().ready,false);sample('signal-active-target');
+  advance(RADIO_BROADCAST_MS-targetTime+100);assert.equal(g.signalNow().ready,true);sample('signal-active-ready');
+ }
  else sample(room.id+'-active');
  for(let i=0;i<n;i++){
    // Leave one at-risk user unanswered and one frozen user successful to test
@@ -77,7 +85,7 @@ function challenge(n,room){
     g.answer(users[i].token,{turn:g.turn,value:v});
    }
  }
- g.resolveChallenge();sample(room.id+'-result');
+ if(['challenge','bluffVote'].includes(g.phase))g.resolveChallenge();assert.equal(g.phase,'challengeResult');sample(room.id+'-result');
  // Real server transition payload including tally, not hand-crafted scores.
  if(room.id==='boxes') {g.cinematicTransitions=true;g.travel('return','questionIntro',()=>g.setPhase('questionIntro'),{fromRoom:room});sample('room-score');}
 }

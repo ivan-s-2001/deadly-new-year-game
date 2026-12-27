@@ -7,11 +7,11 @@ import {newWords} from '../src/additional-prompts.mjs';
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};}
 const players=n=>Array.from({length:n},(_,i)=>({id:'p'+i,score:1000}));
 const flatPrompts=()=>[...C.orders.map(x=>x.prompt),...C.words.map(x=>x.clue),...C.bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...C.logic.map(x=>x.text),...C.estimates.map(x=>x.prompt),...C.sequences.map(x=>x.text)];
-test('15 rooms, 12 stable uniquely named variants each; public catalog no raw item/correct',()=>{
- const catalog=C.roomCatalog();assert.equal(catalog.length,15);
+test('17 rooms, 12 stable uniquely named variants each; public catalog no raw item/correct',()=>{
+ const catalog=C.roomCatalog();assert.equal(catalog.length,17);
  const ids=new Set();
  for(const room of catalog){assert.equal(room.variants.length,12);assert.equal(new Set(room.variants.map(x=>x.label)).size,12);for(const v of room.variants){assert.deepEqual(Object.keys(v).sort(),['id','label']);assert.match(v.id,new RegExp('^'+room.id+'-\\d{2}$'));assert.ok(!ids.has(v.id));ids.add(v.id);}}
- assert.equal(ids.size,180);
+ assert.equal(ids.size,204);
 });
 test('all 53 previously recorded narration prompts and hashes unchanged',()=>{
  const old=JSON.parse(readFileSync(new URL('../narration/room-voice-plan.json',import.meta.url))).lines;

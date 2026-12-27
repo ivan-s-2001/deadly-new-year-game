@@ -1,0 +1,63 @@
+/* Each item is its own new illustration with a small two-cel arrival.
+   The underlying room provides the physical table and quiet storage wall. */
+.tv .room-theatre[data-room="estimate"] .inventory-display{
+ width:min(80%,1250px);align-self:end;margin-bottom:clamp(35px,12vh,130px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:clamp(3px,.65vh,9px);min-height:0;
+}
+.inventory-target{display:flex;align-items:center;gap:clamp(8px,1.2vw,20px);padding:clamp(5px,.9vh,12px) clamp(10px,2vw,30px);color:#322516;background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;min-width:0;box-shadow:none;filter:drop-shadow(0 3px 4px #0006)}
+.inventory-target img{height:clamp(28px,6.1vh,73px);width:auto;object-fit:contain}
+.inventory-target div{display:grid;gap:2px}.inventory-target small{font-weight:800;font-size:clamp(9px,1.1vh,15px);letter-spacing:.13em}.inventory-target strong{font:800 clamp(18px,3.8vh,44px)/1 var(--display)}
+.inventory-passage{width:min(100%,1080px);height:clamp(124px,28vh,295px);display:grid;place-items:end center;overflow:visible}
+.inventory-batch{display:flex;justify-content:center;align-items:end;gap:clamp(10px,3vw,60px);width:100%;height:100%;min-height:0}
+.inventory-item{height:96%;min-width:0;display:grid;place-items:end center;position:relative;animation:inventory-arrive min(280ms,calc(var(--batch-ms)*.25)) steps(3,end) both}
+.inventory-item::after{content:"";position:absolute;left:8%;right:8%;bottom:-1%;height:8%;border-radius:50%;background:#0007;filter:blur(3px);z-index:-1}
+.inventory-item img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #0008)}
+@keyframes inventory-arrive{0%{opacity:0;transform:translateY(-7%) rotate(-7deg)}60%{opacity:1;transform:translateY(2%) rotate(2deg)}100%{opacity:1;transform:none}}
+.inventory-counter{color:#f3e3bb;font:700 clamp(13px,1.6vw,27px)/1.1 PTSansNarrow,Golos,sans-serif;text-shadow:0 2px 6px #000}
+.inventory-end{position:relative;isolation:isolate;width:min(78%,690px);height:clamp(105px,26vh,260px);display:grid;place-items:center}
+.inventory-end img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1}
+.inventory-end b{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;color:#302315;padding:.4em 1em;font:800 clamp(18px,3vh,39px)/1 var(--display)}
+.tv .room-outcome-shot[data-room="estimate"] .inventory-reveal{width:min(85%,1250px);display:flex;align-items:center;gap:clamp(10px,2vw,45px);align-self:end;margin-bottom:clamp(8px,5vh,50px)}
+.inventory-counted{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,.7vw,10px);align-items:end;min-width:0}
+.inventory-result-item{height:clamp(37px,9vh,100px);display:grid;place-items:center;min-width:0}
+.inventory-result-item img{width:100%;height:100%;object-fit:contain;animation:inventory-reveal .28s steps(2,end) calc(var(--item)*40ms) both}
+@keyframes inventory-reveal{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+.inventory-reveal-paper{display:grid;justify-items:center;min-width:clamp(110px,22%,260px);color:#352617;background:url('/art/ui-slip-ivory.webp') center/100% 100%;padding:clamp(10px,3vh,30px)}
+.inventory-reveal-paper small{font-weight:800;letter-spacing:.12em;font-size:clamp(10px,1.35vh,17px)}
+.inventory-reveal-paper strong{font:800 clamp(36px,8vh,98px)/.95 Oswald,Golos,sans-serif}
+.inventory-reveal-paper span{font-weight:800;font-size:clamp(12px,1.8vh,24px)}
+.inventory-phone{display:grid;gap:18px;justify-items:center;width:100%;padding:5px 3px}
+.inventory-phone-target{display:flex;align-items:center;gap:14px;width:100%}.inventory-phone-target img{height:64px;width:64px;object-fit:contain}.inventory-phone-target h2{margin:0;display:grid;gap:5px;font-size:clamp(21px,6vw,30px);line-height:1.04}.inventory-phone-target h2 small{font-size:.58em;font-weight:600;color:#ebd1a2}
+.inventory-tally{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;width:100%;max-width:340px;align-items:center}
+.inventory-tally button{height:64px;background:#d9bd82;color:#302317;padding:0;border:0;border-radius:8px;font-size:36px;font-weight:800;touch-action:manipulation}.inventory-tally button:disabled{opacity:.42}
+.inventory-tally input{width:100%;height:68px;min-width:0;text-align:center;padding:0;font:800 38px/1 Oswald,Golos,sans-serif;appearance:textfield;-moz-appearance:textfield}
+.inventory-tally input::-webkit-inner-spin-button,.inventory-tally input::-webkit-outer-spin-button{appearance:none;margin:0}
+.inventory-phone .notice{max-width:350px;text-align:center;margin:0}
+.inventory-phone #inventory-send{width:100%}
+@media(max-height:700px){.tv .room-theatre[data-room="estimate"] .inventory-display{margin-bottom:clamp(28px,10vh,70px)}.inventory-passage{height:clamp(90px,24vh,175px)}}
+@media(prefers-reduced-motion:reduce){.inventory-item,.inventory-result-item img{animation:none}}
+/* Broad low wooden inventory ledge, not a pile hovering over a narrow desk. */
+.tv .room-theatre[data-room="estimate"] .room-surface-wide{
+ width:78%;left:11%;height:clamp(29px,7vh,78px);bottom:clamp(48px,12vh,130px);object-fit:fill;
+}
+.tv .room-theatre[data-room="estimate"] .inventory-display{
+ margin-bottom:calc(clamp(48px,12vh,130px) + clamp(29px,7vh,78px) - 6px);
+ grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.3vh,14px);
+}
+.inventory-passage{height:clamp(83px,19vh,200px)}
+.inventory-counter{position:absolute;bottom:calc(-1 * clamp(24px,4.7vh,51px));font-size:clamp(13px,1.4vw,25px)}
+.tv .room-outcome-shot[data-room="estimate"] .inventory-reveal{margin-bottom:calc(clamp(48px,12vh,130px) + clamp(29px,7vh,78px) - 5px)}
+@media(max-height:700px){.inventory-passage{height:clamp(65px,18vh,130px)}}
+/* Each lot is visible from its very first frame; a missed first pose cannot
+   hide a whole item. The result is a two-shelf tally with real wood ledges. */
+.inventory-item{animation-duration:100ms}
+@keyframes inventory-arrive{0%{opacity:1;transform:translateY(-3%) rotate(-3deg)}50%{opacity:1;transform:translateY(1%) rotate(1deg)}100%{opacity:1;transform:none}}
+.inventory-counted{position:relative;isolation:isolate;row-gap:clamp(7px,2vh,18px)}
+.inventory-counted::before,.inventory-counted::after{content:"";position:absolute;left:0;right:0;height:clamp(8px,2vh,20px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1;filter:drop-shadow(0 3px 4px #0006)}
+.inventory-counted::before{top:calc(50% - 1vh)}
+.inventory-counted::after{bottom:-4px}
+.inventory-phone .notice{color:#f3e7d0;text-shadow:0 2px 6px #000,0 1px 3px #000}
+/* A definite physical display box prevents an intrinsic WebP height from
+   expanding the flex/grid row at 4:3 and slipping below its wooden shelf. */
+.inventory-batch{height:100%;min-height:0;align-items:flex-end}
+.inventory-item{flex:0 1 min(28%,26vh);width:min(28%,26vh);height:96%;min-height:0;max-height:100%;display:block}
+.inventory-item img{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;object-position:center bottom}

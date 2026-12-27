@@ -18,8 +18,8 @@ test('сюжет в трёх актах для любой длины, без п�
  assert.equal(storyFor({phase:'complete',round:12,total:12}).id,'winner');
 });
 test('варежка защищает один раз, мандарин и ледышка меняют только очки',()=>{
- const {g}=game(),p=g.players[0];p.sparks=1;p.atRisk=true;logic(g,true);assert.equal(p.effects.shield,true);assert.equal(p.sparks,2);
- p.atRisk=true;logic(g,false);assert.equal(p.sparks,2);assert.equal(p.effects.shield,false);p.atRisk=true;logic(g,false);assert.equal(p.sparks,1);
+ const {g}=game(),p=g.players[0];p.sparks=1;p.atRisk=true;logic(g,true);assert.equal(p.effects.shield,true);assert.equal(p.sparks,1);
+ p.atRisk=true;logic(g,false);assert.equal(p.sparks,1);assert.equal(p.effects.shield,false);p.atRisk=true;logic(g,false);assert.equal(p.sparks,0);
  room(g,'word');g.currentChallenge.data={correct:'снег',accept:['снег']};g.answers.set(p.id,'снег');g.resolveChallenge();assert.ok(p.effects.boost);
  logic(g,true);assert.equal(g.result.entries[0].delta,270);assert.equal(p.effects.boost,false);
  room(g,'risk');g.currentChallenge.data={capacity:1};g.answers.set(p.id,3);g.resolveChallenge();assert.ok(p.effects.frost);

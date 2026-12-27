@@ -1,3 +1,5 @@
+import {RADIO_BROADCAST_MS,RADIO_LEAD_MS,RADIO_INTERVAL_MS,RADIO_DURATION_SECONDS,radioCorrect} from '../src/radio-room-v2.mjs';
+import {KITCHEN_SORT_SECONDS,createKitchenSort,KITCHEN_SORT_VARIANTS} from '../src/kitchen-sort-room.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speechPlan,directedAdvance,BEAT_PAUSE,revealLead} from '../public/director.js';
@@ -46,12 +48,12 @@ test('каждая подготовленная реплика имеет сод
  for(const w of words)assert.ok(w.accept.includes(w.answer.toLowerCase().replace(/ё/g,'е')));
 });
 test('озвучка настоящего задания не сокращает игровой таймер и не раскрывает ответ',()=>{
- let now=1000;const item=orders[0],voices=new Map(orders.map(o=>[voiceId(o.prompt),{url:'/art/question-voice/'+voiceId(o.prompt)+'.ogg',seconds:4}]));
+ let now=1000;const voices=new Map(KITCHEN_SORT_VARIANTS.map(v=>{const d=createKitchenSort(v,()=>.5),id=voiceId(d.prompt);return [id,{url:'/art/question-voice/'+id+'.ogg',seconds:4}]}));
  const g=new Game({now:()=>now,questionVoices:voices,seed:'room-voice'}),a=g.join({name:'А'}),b=g.join({name:'Б'});
  g.start(a.token);g.roomPlan[0]=rooms.find(r=>r.id==='order');g.newChallenge();g.setPhase('challengeIntro');g.next(a.token);
- let s=g.publicState();assert.equal(s.phase,'challenge');assert.ok(s.challenge.voice);assert.equal(s.challenge.correct,undefined);assert.equal(s.deadline-s.readUntil,35000);
- g.answer(a.token,{turn:s.turn,value:s.challenge.choices});g.answer(b.token,{turn:s.turn,value:s.challenge.choices});assert.equal(g.phase,'challenge');
- now=s.readUntil;g.tick();assert.equal(g.phase,'challengeResult');
+ let s=g.publicState();assert.equal(s.phase,'challenge');assert.ok(s.challenge.voice);assert.equal(s.challenge.correct,undefined);assert.equal(s.deadline-s.readUntil,KITCHEN_SORT_SECONDS*1000);
+ const d=g.currentChallenge.data;g.answer(a.token,{turn:s.turn,value:d.correct});g.answer(b.token,{turn:s.turn,value:d.correct});assert.equal(g.phase,'challenge');
+ now=s.readUntil;g.tick();assert.equal(g.phase,'challengeResult');assert.ok(g.result.entries.every(x=>x.good));
 });
 
 test('идеальная викторина пропускает штрафную комнату, но не повторяет пролог и не создаёт вечный цикл',()=>{
@@ -114,14 +116,16 @@ test('радио: все 12 вариантов начинают эфир пос�
   for(const actual of [false,true]){
    let now=1000;const g=new Game({now:()=>now,seed:'radio-voice'}),a=g.join({name:'А'}),b=g.join({name:'Б'});
    g.start(a.token);const room=rooms.find(r=>r.id==='signal'),d=makeConfiguredChallenge('signal',variant,()=>.5,g.players);
-   d.voiceSeconds=5;g.currentChallenge={room,data:d};g.startChallenge();const turn=g.turn;
-   assert.equal(g.signalNow().active,false);assert.equal(g.publicState().deadline-g.readUntil,14000);
+   d.kind='radio-v2';d.voiceSeconds=5;g.currentChallenge={room,data:d};g.startChallenge();const turn=g.turn;
+   assert.equal(g.signalNow().active,false);assert.equal(g.publicState().deadline-g.readUntil,RADIO_DURATION_SECONDS*1000);
    if(actual){now+=800;g.stageVoice({turn,kind:'primary',event:'start'});now+=9000;assert.equal(g.signalNow().current,null);g.stageVoice({turn,kind:'primary',event:'done'});}
-   assert.throws(()=>g.answer(a.token,{turn,value:'catch'}),/Попытка не использована/);assert.equal(g.answers.size,0);
-   now=g.readUntil+d.lead-1;assert.equal(g.signalNow().current,null);
+   assert.throws(()=>g.answer(a.token,{turn,value:radioCorrect(d)}),/Попытка не использована/);assert.equal(g.answers.size,0);
+   now=g.readUntil+RADIO_LEAD_MS-1;assert.equal(g.signalNow().current,null);
    now++;assert.equal(g.signalNow().current,d.signals[0]);
-   now=g.readUntil+d.lead+d.signals.indexOf(d.target)*d.interval+100;assert.equal(g.signalNow().current,d.target);
-   for(const p of [a,b])g.answer(p.token,{turn,value:'catch'});assert.equal(g.phase,'challengeResult');assert.ok(g.result.entries.every(x=>x.good));
+   now=g.readUntil+RADIO_LEAD_MS+d.signals.indexOf(d.target)*RADIO_INTERVAL_MS+100;assert.equal(g.signalNow().current,d.target);
+   assert.throws(()=>g.answer(a.token,{turn,value:radioCorrect(d)}),/Попытка не использована/);
+   now=g.readUntil+RADIO_BROADCAST_MS-1;assert.equal(g.signalNow().ready,false);now++;assert.equal(g.signalNow().ready,true);
+   for(const p of [a,b])g.answer(p.token,{turn,value:radioCorrect(d)});assert.equal(g.phase,'challengeResult');assert.ok(g.result.entries.every(x=>x.good));
   }
  }
 });

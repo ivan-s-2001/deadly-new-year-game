@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {Game} from '../src/game.mjs';
 import {TestBots} from '../src/test-bots.mjs';
 import {createExtraChallenge,EXTRA_ROOMS} from '../src/extra-rooms.mjs';
+import {rooms as roomList,DYNAMIC_VARIANTS,makeConfiguredChallenge} from '../src/content.mjs';
+import {createKitchenSort,KITCHEN_SORT_ROOM,KITCHEN_SORT_VARIANTS} from '../src/kitchen-sort-room.mjs';
+import {createGarlandChallenge,GARLAND_ROOM,GARLAND_VARIANTS,evaluateGarland,garlandPublicData} from '../src/garland-room.mjs';
+import {createSnowballChallenge,SNOWBALL_ROOM,SNOWBALL_VARIANTS} from '../src/snowball-room.mjs';
+import {radioCorrect} from '../src/radio-room-v2.mjs';
+import {createInventoryChallenge,INVENTORY_ROOM,INVENTORY_VARIANTS} from '../src/inventory-room.mjs';
 
 const active=new Set(['question','challenge','bluffVote','finalQuestion','tieQuestion']);
 function fixture(seed='full-party'){
@@ -20,13 +26,16 @@ function hostValue(g,h){
   const {room,data:d}=g.currentChallenge;
   if(g.phase==='bluffVote')return d.votes.find(v=>!d.authorship.get(v.id)?.includes(h.playerId)).id;
   switch(room.id){
-    case 'memory':case 'risk':case 'unique':case 'order':return room.id==='order'?[...d.choices]:d.choices[0];
+    case 'memory':case 'risk':case 'unique':return d.choices[0];
+    case 'order':return d.kind==='kitchen-sort'?[d.items[0].id]:[...d.choices];
+    case 'garland':return d.tiles.map(t=>t.rotation);
+    case 'snowball':return d.roles[h.playerId]==='throw'?{type:'throw',bank:d.banks[0].id}:{type:'hide',bank:d.banks[0].id,cover:true};
     case 'boxes':case 'logic':case 'sequence':return d.choices[0].id;
     case 'auction':return 0;
     case 'word':return 'мандарин';
     case 'bluff':return 'Секретный приказ Деда Мороза';
     case 'estimate':return d.min;
-    case 'signal':return g.signalNow()?.current===d.target?'catch':undefined;
+    case 'signal':return g.signalNow()?.ready?radioCorrect(d):undefined;
     case 'dial':return '0'.repeat(d.digits);
     case 'route':return [d.start];
     case 'receipt':return [d.items[0].id];
@@ -49,7 +58,7 @@ function play(seed){
     }
     return oldAnswer(token,input);
   };
-  g.setConfig(h.token,{rounds:15});
+  g.setConfig(h.token,{rounds:roomList.length});
   g.start(h.token);
   const rooms=new Set();
   let tickCount=0;
@@ -70,7 +79,7 @@ function play(seed){
     }else if(['preview','transition'].includes(g.phase))step();
     else g.next(h.token);
   }
-  assert.equal(rooms.size,15);
+  assert.equal(rooms.size,roomList.length);
   for(const room of rooms)assert.ok(moves.some(m=>m.phase==='challenge'&&m.room===room),room);
   assert.ok(moves.some(m=>m.phase==='bluffVote'));
   assert.ok(moves.some(m=>m.phase==='finalQuestion'));
@@ -79,7 +88,7 @@ function play(seed){
   assert.equal(g.result.entries[0].id,g.winner);
   return {moves,score:g.result.entries.map(({id,score,rank})=>({id,score,rank}))};
 }
-test('1 телефон + 4 бота: 15 комнат, финал и единственный победитель, одинаковый seed',()=>{
+test('1 телефон + 4 бота: 17 комнат, финал и единственный победитель, одинаковый seed',()=>{
   assert.deepEqual(play('reproduce'),play('reproduce'));
 });
 test('плейтест 60 партий: разнообразные результаты, ни одного самоголосования',()=>{
@@ -161,11 +170,12 @@ test('тай-брейк: боты вне группы лидеров не отв
   g.start(h.token);
   g.tieLeaders=[h.playerId,ids[0],ids[2]];
   g.tieData={min:0,max:1000,target:582,prompt:'Оцените число'};
+  Object.defineProperty(g.tieData,'target',{get(){throw Error('Hidden tie target read');}});
   g.setPhase('tieQuestion',25);
   for(let i=0;i<35;i++)step(200);
   assert.deepEqual([...g.answers.keys()].sort(),[ids[0],ids[2]].sort());
   assert.equal(g.publicState(h.token).tie.target,undefined);
-  assert.ok([...g.answers.values()].every(v=>v>=0&&v<=1000&&v!==582));
+  assert.ok([...g.answers.values()].every(v=>v>=0&&v<=1000));
 });
 
 test('код запоминается только с публичного preview, переживает transition, затем ошибки естественны',()=>{
@@ -234,4 +244,77 @@ test('новые механики route/receipt: все 24 варианта × 4
     }
     assert.ok(correct>8&&misses>8,kind+' correct '+correct+' wrong '+misses);
   }
+});
+
+test('живые боты не читают ключ викторины, свою ложь голосуют только как обычный участник',()=>{
+ const {g,h,bots,step}=fixture('no-oracle');bots.add(h.token,4);g.start(h.token);g.next(h.token);
+ const q=g.quizPlan[g.index];Object.defineProperty(q,'correct',{get(){throw Error('Hidden quiz solution read');}});
+ for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);assert.ok([...g.answers.values()].every(v=>q.options.some(x=>x.id===v)));
+});
+test('радио: боты наблюдают только текущие символы, ждут готовности эфира, пропущенные сигналы не угадывают заведомо',()=>{
+ let full=0,missed=0;
+ for(let i=0;i<36;i++)for(const observe of [true,false]){
+  const {g,h,bots,step}=fixture('radio:'+i);bots.add(h.token,4);g.start(h.token);
+  const room=roomList.find(r=>r.id==='signal'),d=makeConfiguredChallenge('signal',DYNAMIC_VARIANTS.signal[i%12],()=>.5,g.players);d.kind='radio-v2';g.currentChallenge={room,data:d};g.setPhase('challenge',33);
+  const expected=radioCorrect(d);
+  // Skip the entire broadcast for the second half of runs. No secret sequence API is passed to the bots.
+  if(observe){for(let j=0;j<61;j++){step(200);assert.equal(g.answers.size,0,'bot submitted before radio ready');}}
+  else step(12200);
+  for(let j=0;j<20;j++)step(200);
+  assert.equal(g.answers.size,4);
+  for(const a of g.answers.values()){assert.equal(a.length,2);assert.notEqual(a[0],a[1]);assert.ok(a.every(x=>x!==d.target));if(a.every((x,j)=>x===expected[j]))observe?full++:missed++;}
+ }
+ assert.ok(full>missed*2&&full<144,`${full} observed vs ${missed} unobserved`);
+});
+test('кухня и гирлянда решаются по видимым правилам и плиткам, без закрытых ключей',()=>{
+ for(const kind of ['order','garland']){
+  let successes=0,failures=0;
+  for(let i=0;i<12;i++){
+   const {g,h,bots,step}=fixture(kind+':'+i);bots.add(h.token,4);g.start(h.token);
+   const d=kind==='order'?createKitchenSort(KITCHEN_SORT_VARIANTS[i],()=>.37,g.players):createGarlandChallenge(GARLAND_VARIANTS[i],()=>.54);
+   g.currentChallenge={room:kind==='order'?KITCHEN_SORT_ROOM:GARLAND_ROOM,data:d};g.setPhase('challenge',35);
+   const key=kind==='order'?[...d.correct]:null;
+   Object.defineProperty(d,kind==='order'?'correct':'solution',{get(){throw Error('Private puzzle key read');}});
+   for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);
+   for(const a of g.answers.values()){
+    const good=kind==='order'?d.items.filter(x=>a.includes(x.id)===key.includes(x.id)).length>=8&&key.some(x=>a.includes(x)):evaluateGarland(garlandPublicData(d),a).good;
+    good?successes++:failures++;
+   }
+  }
+  assert.ok(successes>12&&failures>4,`${kind} ${successes} good ${failures} bad`);
+ }
+});
+test('снежный заслон: ответ соответствует только собственной публичной роли, тайных укрытий нет',()=>{
+ for(let i=0;i<12;i++){
+  const {g,h,bots,step}=fixture('snowball:'+i);bots.add(h.token,4);g.start(h.token);g.players.forEach((p,j)=>{p.atRisk=j%2===0;p.sparks=j===3?0:3;});
+  const d=createSnowballChallenge(SNOWBALL_VARIANTS[i],()=>.49,g.players);g.currentChallenge={room:SNOWBALL_ROOM,data:d};g.setPhase('challenge',35);
+  Object.defineProperty(d,'windOrder',{get(){throw Error('Hidden wind order read');}});
+  for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);
+  for(const [id,a] of g.answers){const p=g.players.find(x=>x.id===id),c=g.publicState(p.token).challenge;assert.equal(a.type,c.role);assert.ok(c.banks.some(x=>x.id===a.bank));assert.equal(c.roles,undefined);assert.equal(c.windOrder,undefined);assert.equal(typeof a.cover,c.role==='hide'?'boolean':'undefined');}
+ }
+});
+test('память: неизвестный исчезнувший предмет не прочитывается из приватного ключа',()=>{
+ const {g,h,bots,step}=fixture('memory-no-oracle');bots.add(h.token,4);g.start(h.token);const d=makeConfiguredChallenge('memory',DYNAMIC_VARIANTS.memory[0],()=>.5,g.players);g.currentChallenge={room:roomList.find(r=>r.id==='memory'),data:d};g.setPhase('preview',8);bots.tick();g.setPhase('challenge',35);Object.defineProperty(d,'correct',{get(){throw Error('Hidden ornament read');}});
+ for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);assert.ok([...g.answers.values()].every(v=>d.choices.includes(v)));
+});
+
+test('опись: бот считает увиденные предметы из настоящего эфира, не читает закрытый итог',()=>{
+ let full=0,missed=0;
+ for(let i=0;i<24;i++)for(const observe of [true,false]){
+  const {g,h,bots,step,now}=fixture('inventory:'+i);bots.add(h.token,4);g.start(h.token);
+  const d=createInventoryChallenge(INVENTORY_VARIANTS[i%12],()=>.41),target=d.target;g.currentChallenge={room:INVENTORY_ROOM,data:d};g.startChallenge();
+  Object.defineProperty(d,'target',{get(){throw Error('Hidden inventory count read');}});
+  if(observe){while(g.phase==='preview')step(200);}
+  else step(g.deadline-now()+1);
+  for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);
+  for(const a of g.answers.values()){assert.ok(Number.isInteger(a)&&a>=d.min&&a<=d.max);if(Math.abs(a-target)<=1)observe?full++:missed++;}
+ }
+ assert.ok(full>missed*2,`${full} observed vs ${missed} unobserved`);
+});
+test('слово и блеф не используют скрытую пару правильных ответов и служебные варианты',()=>{
+ for(const kind of ['word','bluff']){
+  const {g,h,bots,step}=fixture(kind+'-secret');bots.add(h.token,4);g.start(h.token);g.roomPlan[0]=roomList.find(r=>r.id===kind);g.newChallenge();g.setPhase('challenge',35);const d=g.currentChallenge.data;
+  for(const key of (kind==='word'?['accept','correct']:['truth','decoys']))Object.defineProperty(d,key,{get(){throw Error('Hidden '+key+' read');}});
+  for(let j=0;j<35;j++)step(200);assert.equal(g.answers.size,4);assert.ok([...g.answers.values()].every(v=>typeof v==='string'&&v.trim()&&v.length<=100));
+ }
 });

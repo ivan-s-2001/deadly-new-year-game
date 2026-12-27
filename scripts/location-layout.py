@@ -1,4 +1,4 @@
-"""Eight authored Rybinsk establishing views from actual Game snapshots.
+"""Eleven authored Rybinsk establishing views from actual Game snapshots.
 Runs all four TV ratios, checks loaded real assets and fallback, saves screenshots.
 """
 import os,json,subprocess,pathlib,socket,urllib.request,time
@@ -16,6 +16,7 @@ try:
  let g=new Game({seed:'street-test'});g.join({name:'Тест'});g.join({name:'Гость'});let s=g.publicState(),seen=new Set(),x=[];
  for(const room of rooms){const location=locationForRoom(room);if(seen.has(location.id))continue;seen.add(location.id);x.push({location,s:{...s,phase:'transition',transition:shotMeta('corridor','challengeIntro',{room}),serverNow:s.phaseStarted+550}})}console.log(JSON.stringify(x));
  """],cwd=root))
+ assert len(samples)==11,(len(samples),[x['location']['id'] for x in samples])
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
   page=browser.new_page();current={'sample':samples[0]['s']}

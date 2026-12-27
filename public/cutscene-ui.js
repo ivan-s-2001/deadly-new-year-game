@@ -29,8 +29,9 @@ function locationShot(location){
  if(!location)return '';
  // A background URL leaves the solid fallback visible if a build's artwork
  // is missing, never a broken image or a wrongly labelled landmark.
+ const glow=['rink','fair','sailboat'].includes(location.id)?`<div class="seasonal-location-glow" style="--glow-art:url('/art/location-fx-${esc(location.id)}-glow.webp')"></div>`:'';
  const clock=location.id==='square'?`<svg class="sobornaya-clock-layer" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Декоративные часы показывают 23:55"><image href="/art/prop-pocket-watch-new.webp" x="427" y="249" width="130" height="166"/><g transform="translate(492 353)" stroke="#624021" stroke-linecap="round" fill="none">${Array.from({length:12},(_,i)=>`<path d="M0 -43 V-38" transform="rotate(${i*30})" stroke-width="${i%3===0?2.3:1.2}"/>`).join('')}<path d="M0 0 L-1 -24" stroke-width="4"/><path d="M0 0 L-19 -33" stroke-width="2.8"/><circle r="3" fill="#624021"/></g></svg>`:'';
- return `<div class="location-establishing" data-location="${esc(location.id)}" style="--location-art:url('/art/${esc(location.asset)}.webp')"><div class="location-establishing-art"></div>${clock}<span class="location-snow"></span><div class="location-caption"><small>РЫБИНСК · ГОРОДСКОЙ ОРИЕНТИР</small><strong>${esc(location.name)}</strong></div></div>`;
+ return `<div class="location-establishing" data-location="${esc(location.id)}" style="--location-art:url('/art/${esc(location.asset)}.webp')"><div class="location-establishing-art"></div>${glow}${clock}<span class="location-snow"></span><div class="location-caption"><small>РЫБИНСК · ГОРОДСКОЙ ОРИЕНТИР</small><strong>${esc(location.name)}</strong></div></div>`;
 }
 function roomPlate(dest,cls){
  const room=esc(dest),place=esc(roomBackdrop(dest));

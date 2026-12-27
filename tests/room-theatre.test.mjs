@@ -1,3 +1,4 @@
+import {rooms} from '../src/content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,8 +7,9 @@ import {roomReveal} from '../public/room-motion.js';
 const art=(name,cls)=>`<img class="${cls}" src="/art/${name}.webp">`;
 const ornament=x=>`<em>${x}</em>`;
 const options={art,ornament,esc:String};
-test('all 15 room sets have an independent layout and escaped prompt',()=>{
- assert.equal(Object.keys(ROOM_LAYOUT).length,15);
+test('all 17 room sets have an independent layout and escaped prompt',()=>{
+ assert.equal(Object.keys(ROOM_LAYOUT).length,17);
+ assert.deepEqual(Object.keys(ROOM_LAYOUT).sort(),rooms.map(r=>r.id).sort());
  for(const id of Object.keys(ROOM_LAYOUT)){
   const html=roomSetup({phase:'challenge',challenge:{room:{id,name:'не повторять заголовок'}}},'предмет','<script>evil()</script>','таймер','готовность',art);
   assert.match(html,new RegExp(`data-room="${id}"`));
@@ -54,4 +56,16 @@ test('an identical shared choice has one real ensemble outside the physical obje
  const entries=[{answer:'Синяя'},{answer:'Синяя'}];let calls=[];const m={room:'boxes',boxes:[{label:'Синяя',count:2,share:100},{label:'Золотая',count:0,share:0},{label:'Красная',count:0,share:0}]};
  const scene=roomReveal({},{entries,meta:m},{...options,actorsFor:choice=>{calls.push(choice);return `<div data-choice="${choice}"></div>`;}});
  assert.deepEqual(calls,['Синяя']);assert.match(scene,/scene-actors-common/);assert.match(roomOutcome({result:{entries,meta:m}},'Результат',scene,'','',art,true),/data-all-same="true"/);
+});
+
+import {Game} from '../src/game.mjs';
+import {tvScene,phoneScene,cast} from '../public/app.js';
+test('snowball uses dedicated field with eight players, private choices only on phone until reveal',()=>{
+ const g=new Game({seed:'snowball-stage',enabledRoomIds:['snowball']}),ps=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i})),host=ps[0].token;
+ g.setConfig(host,{rounds:1});g.start(host);g.next(host);const q=g.quizPlan[0];for(let i=0;i<ps.length;i++)g.answer(ps[i].token,{turn:g.turn,value:i%2?q.correct:q.options.find(x=>x.id!==q.correct).id});
+ g.next(host);g.next(host);assert.equal(g.phase,'challenge');const d=g.currentChallenge.data,s=g.publicState();const markup=tvScene(s);
+ assert.match(markup,/snowball-field/);assert.equal((markup.match(/class="snowball-actor /g)||[]).length,8);assert.equal((markup.match(/data-bank=/g)||[]).length,d.banks.length);assert.equal(cast(s),'');
+ assert.ok(!('roles' in s.challenge)&&!('windOrder' in s.challenge));assert.doesNotMatch(markup,/snowbank-occupant (covered|caught|escaped)/);
+ for(let i=0;i<ps.length;i++){const state=g.publicState(ps[i].token),role=d.roles[g.players[i].id];assert.equal(state.challenge.role,role);assert.match(phoneScene(state),new RegExp(`data-snow-role="${role}"`));const value=role==='hide'?{type:role,bank:d.banks[0].id,cover:true}:{type:role,bank:d.banks[0].id};g.answer(ps[i].token,{turn:g.turn,value});}
+ assert.equal(g.phase,'challengeResult');const result=tvScene(g.publicState());assert.match(result,/snowball-result/);assert.match(result,/snowball-impact/);assert.match(result,/snowbank-occupant/);assert.equal((result.match(/class="snowball-actor /g)||[]).length,8);
 });
