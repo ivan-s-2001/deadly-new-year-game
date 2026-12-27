@@ -422,3 +422,19 @@ body.cinema-world::before{display:none}
 .radio-screen strong{font-size:clamp(14px,min(2.2vw,2.7vh),29px);line-height:1.04;max-width:100%;text-align:center;}
 .radio-target{position:absolute;left:28%;right:29%;top:58%;bottom:31%;display:flex;align-items:center;justify-content:center;gap:.22em;margin:0;text-shadow:none;color:#402716;font-size:clamp(10px,min(1.55vw,2.25vh),23px);line-height:1.1;white-space:nowrap;}
 @media(max-height:700px){.tv .radio-board{height:clamp(170px,41vh,280px)}.radio-target{font-size:clamp(10px,1.8vh,16px)}.radio-screen strong{font-size:clamp(13px,2.45vh,19px)}}
+/* Keep theatrical light and the skewed paper inside the authored composition.
+   Negative pseudo-element insets had enlarged the scroll area on 16:10. */
+.intro-visual::before{inset:8% 0}
+.intro-copy::before{inset:-8% 0}
+.intro-rule-paper{width:calc(100% - 6px);margin-inline:3px}
+/* Standalone physical oak tabletop under tabletop-room props. It is rendered
+   behind the objects, with their bases at progressively nearer points on the
+   surface, not directly on the wall. Gates/doors remain outdoor diorama shots. */
+.intro-table{position:absolute;display:block;width:100%;height:auto;max-height:28%;object-fit:fill;bottom:0;left:0;z-index:0;filter:drop-shadow(0 11px 9px #0e090ab0)}
+.intro-on-table .intro-object{bottom:11%;height:83%}
+.intro-on-table[data-props="2"] .intro-object-0{bottom:13%;height:79%}
+.intro-on-table[data-props="2"] .intro-object-1{bottom:8%}
+.intro-on-table[data-props="3"] .intro-object-0{bottom:17%;height:72%}
+.intro-on-table[data-props="3"] .intro-object-1,.intro-on-table[data-props="3"] .intro-object-2{bottom:7%}
+.room-still-life[data-room="memory"] .intro-on-table .intro-object-0{bottom:11%;height:85%}
+.room-still-life[data-room="memory"] .intro-on-table .intro-object-1,.room-still-life[data-room="memory"] .intro-on-table .intro-object-2,.room-still-life[data-room="order"] .intro-on-table .intro-object-1,.room-still-life[data-room="order"] .intro-on-table .intro-object-2,.room-still-life[data-room="risk"] .intro-on-table .intro-object-1,.room-still-life[data-room="receipt"] .intro-on-table .intro-object-1,.room-still-life[data-room="estimate"] .intro-on-table .intro-object-1{bottom:8%}

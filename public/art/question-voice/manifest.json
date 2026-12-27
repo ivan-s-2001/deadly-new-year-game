@@ -2638,6 +2638,56 @@
       "seconds": 5.8,
       "sha256": "804531d416fef75156ca83f5a8ceb76fba9b00044f939b961be465bd363911d7",
       "text_sha256": "e19afa85055307068df8da94ff33f9550d642c133301da087b48d885cc8b1213"
+    },
+    {
+      "id": "q-ec34968249f396584314",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-ec34968249f396584314.ogg",
+      "seconds": 4.7,
+      "sha256": "685fedc13898cb1d8387c4de1319cf1099c581342fa9a8578bc5ebffbc0e3a5b",
+      "text_sha256": "ec34968249f39658431441ee376eef3463f3c4c8cc78c61a7b62962ba884fa82"
+    },
+    {
+      "id": "q-d304e42c6529d5b1f987",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-d304e42c6529d5b1f987.ogg",
+      "seconds": 4.5,
+      "sha256": "fab6cb80c3548ddbfab947b25e5922bca3c545ca7b5d6720f3c8541202d3fcd0",
+      "text_sha256": "d304e42c6529d5b1f987453fb1406725be5ae9d8b0f3e0e15732f8a971e1545c"
+    },
+    {
+      "id": "q-54703760cf0df6f31b50",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-54703760cf0df6f31b50.ogg",
+      "seconds": 4.6,
+      "sha256": "c8b67ec9d710a2db8b776d0864f4f9742c314071fd5039c113f646cbc52fd9e0",
+      "text_sha256": "54703760cf0df6f31b5038ebcfa86705d1bace53540bdfcc68f7217e4eb7e597"
+    },
+    {
+      "id": "q-96622eafdd50ccc64103",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-96622eafdd50ccc64103.ogg",
+      "seconds": 4.4,
+      "sha256": "5b0d06b5037bc676e95d6e928e4d278739737c74fa08fe95e7d97cbb21144f68",
+      "text_sha256": "96622eafdd50ccc64103d032964185d91d287715b3f441f2629770658c08c3c7"
+    },
+    {
+      "id": "q-82c9a0ffe9f6b0983ca8",
+      "speaker": "original-qwen-concierge",
+      "profile": "director-v2-natural",
+      "kind": "room-prompt",
+      "file": "q-82c9a0ffe9f6b0983ca8.ogg",
+      "seconds": 4.3,
+      "sha256": "64147b02611612efc77b5d98c45f3ad02d374c4cf5bac486ce6d221e9bf8f95e",
+      "text_sha256": "82c9a0ffe9f6b0983ca8684712f3d34bd87bda05aba8a56b5dd2601ad6ada814"
     }
   ],
   "skipped": []
