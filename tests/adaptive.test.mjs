@@ -31,8 +31,17 @@ test('один сохранил тепло: после третьей комна
 test('все замёрзли одновременно — финал начинается, никто не исключён',()=>{
  const f=setup(8),{g}=f;assert.equal(toFinal(f,()=>false).length,3);assert.equal(g.finalReason,'none');assert.ok(g.players.every(p=>p.sparks===0));assert.equal(g.publicState().alive,0);assert.equal(storyFor(g.publicState()).id,'rule-final-none');
 });
-test('все удерживают тепло: проходят 15 разных комнат и получают финал без бесконечной партии',()=>{
- const f=setup(3),{g}=f;const rounds=toFinal(f,()=>true);assert.equal(rounds.length,15);assert.equal(new Set(rounds).size,15);assert.equal(g.finalReason,'limit');assert.ok(g.players.every(p=>p.sparks===3));
+test('все удерживают тепло: после 15 разных комнат партия продолжается',()=>{
+ const {g,guests,host,wait}=setup(3),rounds=[];
+ while(rounds.length<16){
+  if(g.phase==='question'){const q=g.quizPlan[g.index],turn=g.turn;for(const p of guests)g.answer(p.token,{turn,value:q.correct});}
+  else if(g.phase==='challenge'){rounds.push(g.currentChallenge.room.id);wait();}
+  else if(['preview','bluffVote'].includes(g.phase))wait();
+  else if(['questionIntro','questionResult','challengeIntro','challengeResult'].includes(g.phase))g.next(host);
+  else throw Error(g.phase);
+ }
+ assert.equal(new Set(rounds.slice(0,15)).size,15);assert.notEqual(rounds[14],rounds[15]);
+ assert.equal(g.finalReason,null);assert.ok(g.players.every(p=>p.sparks===3));
 });
 test('явная тестовая длина сохраняет старый режим и настройка доступна только хосту',()=>{
  const g=new Game();const a=g.join({name:'А'}),b=g.join({name:'Б'});assert.match(hostControls(g.publicState(a.token)),/Обычная · до выжившего/);assert.throws(()=>g.setConfig(b.token,{rounds:4}));g.setConfig(a.token,{rounds:4});assert.equal(g.config.automatic,false);g.setConfig(a.token,{automatic:true});assert.equal(g.config.rounds,15);assert.equal(g.config.automatic,true);

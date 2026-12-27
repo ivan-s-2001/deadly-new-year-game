@@ -2,7 +2,7 @@
    replaces an already-visible background before its decoded image arrives. */
 export function worldMood(scene,phase){
  if(phase==='complete')return 'release';
- if(['story-exterior','final','final-open'].includes(scene))return 'winter';
+ if(['story-exterior','story-exterior-new','final','final-open','final-race'].includes(scene))return 'winter';
  if(scene==='risk')return 'boiler';
  if(scene==='signal')return 'radio';
  if(scene==='boxes'||scene==='story-table'||scene==='memory')return 'warm';

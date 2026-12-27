@@ -38,7 +38,7 @@ def check(page,phase,file=None):
  metrics=page.evaluate('''() => {let e=document.querySelector('.tv');let st=document.querySelector('.stage');let cast=document.querySelector('.cast');let de=document.documentElement;return {x:de.scrollWidth,client:de.clientWidth,stage:st?st.getBoundingClientRect().toJSON():null,cast:cast&&getComputedStyle(cast).display!=='none'?cast.getBoundingClientRect().toJSON():null,stageScroll:st?st.scrollHeight:0,stageClient:st?st.clientHeight:0,body:de.scrollHeight,height:de.clientHeight};}''')
  assert metrics['x']<=metrics['client']+1,(phase,metrics)
  if page.locator('.question-stage .q-header h2').count():
-  overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return a.bottom-b.top}")
+  overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1?Math.min(a.right,b.right)-Math.max(a.left,b.left):0}")
   assert overlap<=1,(phase,'question text overlaps options',overlap)
 
  if page.locator('.route-board').count():
@@ -51,7 +51,7 @@ def check(page,phase,file=None):
   assert metrics['stageScroll']<=metrics['stageClient']+3,(phase,'stage overflow',metrics)
   assert metrics['stage']['bottom']<=metrics['height']+2,(phase,'stage bottom',metrics)
  if metrics['stage'] and metrics['cast']:
-  assert metrics['stage']['bottom']<=metrics['cast']['top']+2,(phase,metrics)
+  assert metrics['stage']['bottom']<=metrics['cast']['top']+2 or metrics['cast']['bottom']<=metrics['stage']['top']+2 or metrics['stage']['right']<=metrics['cast']['left']+2 or metrics['cast']['right']<=metrics['stage']['left']+2,(phase,metrics)
   assert metrics['cast']['bottom']<=metrics['height']+2,(phase,'cast overflow',metrics)
  return metrics
 try:
@@ -99,6 +99,9 @@ try:
       geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
       assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
      tv.set_viewport_size({'width':1920,'height':1080})
+    if phase in ['finalIntro','finalResult']:
+     tv.wait_for_selector('.road-wide');check(tv,phase,'24-final-'+phase+'-5.jpg')
+     assert tv.locator('.road-lane').count()==5
     if phase=='challengeResult':
      rid=s['challenge']['room']['id'];tv.wait_for_selector('[data-phase="challengeResult"]');check(tv,phase,'13-result-'+rid+'.png')
      if rid=='unique':
@@ -108,7 +111,7 @@ try:
      if rid=='auction':
       assert tv.locator('.gavel-strike').count()==1
       assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
-     if rid=='word':
+     if rid in ['word','signal']:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
      if rid=='route':
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
@@ -123,8 +126,12 @@ try:
        assert tv.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
-      geometry=tv.locator('.gift-layer').evaluate_all('''ls=>ls.map(l=>{const c=l.querySelector('.gift-contents'), b=l.querySelector('.gift-lid'), z=l.querySelector('.gift-closed');return {gap:b.getBoundingClientRect().left-c.getBoundingClientRect().right,content:getComputedStyle(c).opacity,closed:getComputedStyle(z).visibility}})''')
-      assert all(x['gap']>=-1 and float(x['content'])>.99 and x['closed']=='hidden' for x in geometry),geometry
+      # The lid and base share a transparent registration canvas; a DOM
+      # bounding box overlaps the coin even when no painted pixel does.
+      # Render both registered sprites with computed transforms and assert
+      # that their visible alpha masks don't occlude one another.
+      geometry=tv.locator('.gift-layer').evaluate_all((root/'scripts/gift-alpha-geometry.js').read_text())
+      assert all(x['coinPixels']>10 and x['overlap']==0 and float(x['content'])>.99 and x['closed']=='hidden' for x in geometry),geometry
       tv.screenshot(path=str(out/'13-result-boxes-open.png'))
      for width,height in [(1920,1200),(1280,720)]:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'13-result-'+rid+'-'+str(width)+'x'+str(height)+'.png')
@@ -137,6 +144,9 @@ try:
      if state(p)['me'].get('canTie'):post('answer',p,turn=s['turn'],value=min(s['tie']['max'],s['tie']['min']+i))
     continue
    if phase in ['question','finalQuestion']:
+    if phase=='finalQuestion' and s['finalRound']==1:
+     tv.wait_for_selector('.road-compact');check(tv,phase,'24-final-question-5.jpg')
+     assert tv.locator('.road-lane').count()==5
     for p in tokens:
      if state()['phase']==phase and not state(p)['me']['submitted']:post('answer',p,turn=s['turn'],value=s['question']['options'][0]['id'])
     if state()['phase']==phase:time.sleep(max(0,(s.get('readUntil') or 0)-state()['serverNow'])/1000+.25)
@@ -157,8 +167,10 @@ try:
       if current['challenge']['signal']['current']==current['challenge']['signal']['target']:break
       time.sleep(.1)
      assert current['challenge']['signal']['current']==current['challenge']['signal']['target']
-     assert tv.locator('.radio-body').evaluate("e=>e.src.endsWith('prop-radio-glass.webp')")
-     geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.23&&(b.right-s.right)/b.width>=.23&&(s.top-b.top)/b.height>=.19&&s.bottom<=b.top+.50*b.height,dial:r.left>=b.left+.27*b.width&&r.right<=b.right-.27*b.width&&t.scrollWidth<=t.clientWidth+3}}''')
+     target=current['challenge']['signal']['target']
+     tv.wait_for_function("t=>document.querySelector('#signal-display strong')?.textContent===t",arg=target,timeout=1600)
+     assert tv.locator('.radio-body').evaluate("e=>e.complete&&e.naturalWidth===591&&e.src.endsWith('prop-room-radio.webp')")
+     geometry=tv.locator('.radio-board').evaluate('''e=>{const b=e.getBoundingClientRect(),s=e.querySelector('.radio-screen').getBoundingClientRect(),t=e.querySelector('.radio-target'),r=t.getBoundingClientRect();return {glass:(s.left-b.left)/b.width>=.06&&(b.right-s.right)/b.width>=.14&&(s.top-b.top)/b.height>=.16&&s.bottom<=b.top+.59*b.height,dial:r.left>=b.left-2&&r.right<=b.right+2&&r.bottom<=b.top+2&&t.scrollWidth<=t.clientWidth+3}}''')
      assert geometry['glass'] and geometry['dial'],geometry
      tv.screenshot(path=str(out/'12-signal-target.jpg'),type='jpeg',quality=92)
      phone.locator('.signal-button').click();phone.wait_for_selector('.waiting')

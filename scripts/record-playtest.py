@@ -155,7 +155,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert len(seen)==15 and len(set(seen))==15 and s['finalReason']=='limit',seen
                 assert len(expected_prompt_voices)>=6,expected_prompt_voices
             else:
-                assert 3<=len(seen)<=15 and s['finalReason'] in ['one','none','limit'],seen
+                assert len(seen)>=3 and s['finalReason'] in ['one','none'],seen
                 assert s['finalRound']<=8,s['finalRound']
                 assert s['result']['entries'][0]['name'],s['result']
             assert len([x for x in s['result']['entries'] if x['rank']==1])==1

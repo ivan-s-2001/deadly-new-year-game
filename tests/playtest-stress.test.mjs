@@ -15,12 +15,13 @@ test('300 адаптивных партий: длительность завис
  const lengths=new Set(),finallengths=new Set(),reasons=new Set();
  for(let i=0;i<300;i++){
   const rng=seeded('adaptive-stress-'+i);let now=1000;const n=2+i%7,g=new Game({now:()=>now,seed:'adaptive-stress-'+i});const players=Array.from({length:n},(_,j)=>g.join({name:'Гость '+j})),host=players[0].token;
-  g.start(host);const seen=new Set();let rounds=0,guard=0;
+  g.start(host);const seen=new Set();let rounds=0,guard=0,previousRoom=null;
   while(g.phase!=='complete'){
-   assert.ok(++guard<160,'stalled '+g.phase);const s=g.publicState(),turn=g.turn;
-   if(s.phase==='challenge'){assert.ok(!seen.has(s.challenge.room.id));seen.add(s.challenge.room.id);rounds++;}
-   if(advances.has(s.phase)){if(s.phase==='challengeResult'){const alive=g.players.filter(p=>p.sparks>0).length;g.next(host);if(alive<=1||rounds===15)assert.equal(g.phase,'finalIntro');else assert.equal(g.phase,'questionIntro');}else g.next(host);continue;}
+   assert.ok(++guard<800,'stalled '+g.phase);const s=g.publicState(),turn=g.turn;
+   if(s.phase==='challenge'){if(seen.size===15)seen.clear();assert.ok(!seen.has(s.challenge.room.id));assert.notEqual(s.challenge.room.id,previousRoom);seen.add(s.challenge.room.id);previousRoom=s.challenge.room.id;rounds++;}
+   if(advances.has(s.phase)){if(s.phase==='challengeResult'){const alive=g.players.filter(p=>p.sparks>0).length;g.next(host);if(alive<=1)assert.equal(g.phase,'finalIntro');else assert.equal(g.phase,'questionIntro');}else g.next(host);continue;}
    if(s.phase==='preview'){now=g.deadline+1;g.tick();continue;}
+   if(rounds>=50&&['question','challenge','bluffVote'].includes(s.phase)){now=g.deadline+1;g.tick();continue;}
    if(s.phase==='challenge'&&s.challenge.room.id==='signal'){const d=g.currentChallenge.data;now+=d.lead+d.signals.indexOf(d.target)*d.interval+150;g.tick();if(g.phase!==s.phase)continue;}
    for(let j=0;j<n&&g.turn===turn;j++){
     if(s.phase==='tieQuestion'&&!g.tieLeaders.includes(players[j].playerId))continue;if(rng()<.22)continue;let v;
@@ -32,7 +33,7 @@ test('300 адаптивных партий: длительность завис
    }
    if(g.turn===turn){now=g.deadline+1;g.tick();}
   }
-  assert.equal(g.result.entries.length,n);assert.equal(g.result.entries.filter(p=>p.rank===1).length,1);assert.equal(g.roomPlan.length,rounds);assert.ok(rounds>=3&&rounds<=15);assert.ok(g.finalPlan.length>=4&&g.finalPlan.length<=8);lengths.add(rounds);finallengths.add(g.finalPlan.length);reasons.add(g.finalReason);
+  assert.equal(g.result.entries.length,n);assert.equal(g.result.entries.filter(p=>p.rank===1).length,1);assert.equal(g.roomPlan.length,rounds);assert.ok(rounds>=3&&rounds<=54);assert.ok(g.finalPlan.length>=4&&g.finalPlan.length<=8);lengths.add(rounds);finallengths.add(g.finalPlan.length);reasons.add(g.finalReason);
  }
- assert.ok(lengths.size>=4,Array.from(lengths));assert.ok(finallengths.size>=3,Array.from(finallengths));assert.ok(reasons.has('one')&&reasons.has('limit'));console.log('adaptive rooms',Array.from(lengths).sort((a,b)=>a-b),'final questions',Array.from(finallengths).sort((a,b)=>a-b),'reasons',Array.from(reasons));
+ assert.ok(lengths.size>=4,Array.from(lengths));assert.ok(finallengths.size>=3,Array.from(finallengths));assert.ok(reasons.has('one')&&[...reasons].every(x=>x==='one'||x==='none'));console.log('adaptive rooms',Array.from(lengths).sort((a,b)=>a-b),'final questions',Array.from(finallengths).sort((a,b)=>a-b),'reasons',Array.from(reasons));
 });

@@ -1,0 +1,588 @@
+/* Dedicated stage blocking. No card/score panel on the challenge TV;
+   each character occupies a place in the shared theatrical set. */
+.tv:has(>.room-theatre){
+ position:relative;grid-template-rows:auto minmax(0,1fr);padding:clamp(10px,1.3vh,17px) clamp(18px,3vw,60px) clamp(9px,1.2vh,16px);
+ gap:0;isolation:isolate
+}
+.tv:has(>.room-theatre)>.tv-header{z-index:10;min-height:0;justify-content:flex-end;align-items:center;margin-bottom:clamp(4px,.9vh,10px)}
+.tv:has(>.room-theatre)>.tv-header .tv-title{display:none}
+.tv:has(>.room-theatre)>.tv-header .tv-meta{font-size:clamp(10px,1vw,17px)}
+.tv:has(>.room-theatre)>.tv-header .tv-meta .room-number{display:none}
+.tv:has(>.room-theatre)>.tv-header .tv-meta button{min-height:0;padding:5px 7px;background:#1a1716b5;border-color:#aaa08d50;font-weight:650}
+.tv:has(>.room-theatre)>.cast{display:contents}
+.tv:has(>.room-theatre)>.cast::before{display:none}
+.tv:has(>.room-theatre)>.cast .guest{
+ position:absolute;align-content:end;display:grid;justify-items:center;min-width:0;width:clamp(55px,10.8vw,182px);
+ bottom:clamp(13px,3.8vh,45px);left:calc((var(--guest-index,0) + .5)*100%/var(--players,5));transform:translateX(-50%);
+ z-index:3;gap:2px;box-shadow:none;background:none;border:0;text-shadow:0 2px 6px #000;pointer-events:none
+}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(1){--guest-index:0}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(2){--guest-index:1}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(3){--guest-index:2}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(4){--guest-index:3}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(5){--guest-index:4}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(6){--guest-index:5}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(7){--guest-index:6}
+.tv:has(>.room-theatre)>.cast .guest:nth-child(8){--guest-index:7}
+.tv:has(>.room-theatre)>.cast .guest:has(.avatar)::before{
+ content:"";position:absolute;z-index:-1;left:15%;right:15%;height:13%;max-height:13px;
+ bottom:2.55em;background:#100b0b80;filter:blur(4px);border-radius:50%
+}
+.tv:has(>.room-theatre)>.cast .guest .avatar{height:clamp(49px,12vh,135px);width:100%;object-position:center bottom}
+.tv:has(>.room-theatre)>.cast .guest-name{
+ border:0;background:none!important;box-shadow:none!important;padding:0;
+ color:#f9eacf;font-size:clamp(11px,min(1.3vw,2.1vh),22px);line-height:1.04;font-weight:780
+}
+.tv:has(>.room-theatre)>.cast .spark-line{font-size:clamp(9px,min(1.03vw,1.6vh),17px);line-height:1.05;max-width:100%;gap:2px;text-shadow:0 1px 5px #000}
+.tv:has(>.room-theatre)>.cast .spark-line .frost-badge{height:1em;width:1em;object-fit:contain}
+.tv:has(>.room-theatre)>.cast .guest-result{
+ font-size:clamp(10px,min(1.1vw,1.7vh),18px);font-weight:750;
+ max-width:100%;line-height:1.08;min-height:0;color:#e9dfc6;white-space:normal
+}
+.tv:has(>.room-theatre)>.cast .guest.ready .guest-result{color:#abedb9}
+.tv:has(>.room-theatre)>.cast .guest-score{display:none}
+.tv:has(>.room-theatre)>.cast .guest-stamp{position:absolute;top:3%;right:2%;width:clamp(19px,2.6vw,48px);height:auto}
+.tv:has(>.room-theatre)>.cast .guest-answer{font-size:clamp(10px,min(1.07vw,1.7vh),17px);max-width:100%;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.1;color:#f2d69a}
+.tv:has(>.room-outcome-shot)>.cast .guest-score{display:block;font:800 clamp(12px,min(1.35vw,1.85vh),20px)/1 Golos,var(--font)}
+.tv:has(>.room-outcome-shot)>.cast .guest-score>span{display:none}
+.tv:has(>.room-outcome-shot)>.cast .guest-score .delta{font-size:1em;margin:0}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest{
+ width:clamp(50px,10.2vw,170px);transform:none
+}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(1){left:1.5%;bottom:3.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(2){left:auto;right:1.5%;bottom:3.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(3){left:12%;bottom:8.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(4){left:auto;right:12%;bottom:8.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(5){left:2%;bottom:26.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(6){left:auto;right:2%;bottom:26.5vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(7){left:12%;bottom:30vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(8){left:auto;right:12%;bottom:30vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(n+5) .avatar{height:clamp(43px,9.3vh,103px)}
+.tv:has(>.room-theatre[data-layout="table"],>.room-theatre[data-layout="folio"],>.room-theatre[data-layout="vote"],>.room-theatre[data-layout="doors"],>.room-briefing)>.cast .guest:nth-child(even){bottom:clamp(19px,6.6vh,76px)}
+/* Briefing: show the object and a single rule in a different shot, then leave
+   the repeat title off the active scene. The lower band is occupied by guests. */
+.tv .room-briefing{padding-bottom:clamp(115px,21vh,235px);align-content:center}
+.tv .room-briefing .intro-composition{width:min(94%,1500px);padding-top:0;gap:clamp(15px,3.7vw,72px)}
+.tv .room-briefing .intro-copy .eyebrow{letter-spacing:.18em;color:#e4b878}
+.tv .room-briefing .intro-visual{height:clamp(160px,39vh,470px)}
+.tv .room-briefing .intro-rule-paper{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;color:#322518;width:100%}
+.tv .room-briefing .story-caption{min-height:0}
+.tv .room-briefing .intro-copy .advance-hint{margin-top:0;opacity:.85}
+.tv .room-theatre:not(.room-briefing){display:flex;align-items:center;justify-content:center;min-height:0;max-height:100%;width:100%;padding:0}
+.tv .room-theatre .room-live-content,.tv .room-outcome-shot .room-outcome-content{
+ max-height:100%;height:100%;width:100%;max-width:1800px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:clamp(5px,1.3vh,14px);
+ min-height:0;position:relative
+}
+.tv .room-theatre .room-task{flex:0 0 auto;min-height:0;width:100%;max-width:80%;text-align:center;margin:0 auto}
+.tv .room-theatre .room-task h2,.tv .room-theatre.long-prompt .room-task h2{
+ font:800 clamp(20px,min(2.9vw,4.35vh),52px)/1.07 var(--display);max-width:100%;margin:0;text-wrap:pretty;letter-spacing:-.012em;
+ color:#f8e4ba;text-shadow:0 3px 8px #120d0c,0 1px 2px #0e0908
+}
+.tv .room-theatre.long-prompt .room-task h2{font-size:clamp(18px,min(2.5vw,3.5vh),43px)}
+.tv .room-time,.tv .room-readiness{
+ position:absolute;top:clamp(30px,5.2vh,65px);z-index:4;display:grid;justify-items:center
+}
+.tv .room-time{left:0}
+.tv .room-readiness{right:0;top:0;max-width:10%;color:#e4d8c6}
+.tv .room-readiness .answer-status{display:grid;gap:2px;justify-items:end;font-size:clamp(10px,1.05vw,17px);white-space:normal;line-height:1.05;text-shadow:0 2px 4px #000}
+.tv .room-readiness .answer-status span{font-size:1.15em;color:#e0bb6b}
+.tv .room-time .clock{width:clamp(45px,7vw,116px);min-width:0;font-size:clamp(22px,min(4.4vw,6.3vh),73px);aspect-ratio:.86}
+.tv .room-time .clock.has-art .time{padding:10%;min-width:65%}
+.tv .room-action{
+ flex:1 1 0;min-height:0;min-width:0;width:min(93%,1540px);display:flex;align-items:center;justify-content:center;position:relative
+}
+.tv .room-set{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:100%;min-height:0;max-height:100%;min-width:0}
+.tv .room-set>*:not(.room-surface){position:relative;z-index:2;max-height:100%;min-width:0}
+.tv .room-surface{position:absolute;left:9%;bottom:0;width:82%;height:25%;object-fit:fill;object-position:center bottom;z-index:0;filter:drop-shadow(0 10px 10px #0b0806a0);pointer-events:none}
+.tv .room-theatre[data-layout="ring"] .room-action,.tv .room-theatre[data-layout="court"] .room-action{width:min(60%,1100px)}
+.tv .room-live-shot[data-layout="ring"] .room-live-content,.tv .room-live-shot[data-layout="court"] .room-live-content{padding-bottom:clamp(25px,6.5vh,80px)}
+.tv .room-live-shot[data-layout="table"] .room-live-content,.tv .room-live-shot[data-layout="folio"] .room-live-content,.tv .room-live-shot[data-layout="doors"] .room-live-content,.tv .room-live-shot[data-layout="vote"] .room-live-content{padding-bottom:clamp(126px,23vh,260px)}
+.tv .room-live-shot[data-layout="table"] .room-action,.tv .room-live-shot[data-layout="folio"] .room-action,.tv .room-live-shot[data-layout="doors"] .room-action,.tv .room-live-shot[data-layout="vote"] .room-action{width:min(90%,1500px)}
+.tv .room-live-shot[data-layout="doors"] .room-action,.tv .room-live-shot[data-layout="vote"] .room-action{width:min(98%,1660px)}
+.tv .room-outcome-shot .room-outcome-content{gap:clamp(3px,.7vh,8px)}
+.tv .room-outcome-shot .room-outcome-title{font:800 clamp(23px,min(3.2vw,5.5vh),67px)/1.05 var(--display);color:#f3c373;max-width:100%;margin:0;text-wrap:balance;text-shadow:0 4px 8px #000;flex:0 0 auto}
+.tv .room-outcome-shot .room-outcome-note{font-size:clamp(13px,min(1.5vw,2.2vh),23px);line-height:1.13;color:#e9dfca;max-width:min(100%,100ch);margin:0;text-wrap:pretty}
+.tv .room-outcome-shot .story-caption{max-width:min(100%,100ch);font-size:clamp(11px,min(1.25vw,1.9vh),20px);line-height:1.12;margin:0;color:#dabb8b}
+.tv .room-outcome-shot .advance-hint{font-size:clamp(10px,min(1vw,1.55vh),16px);line-height:1.1;margin:0}
+.tv .room-outcome-shot[data-layout="ring"] .room-outcome-content,.tv .room-outcome-shot[data-layout="court"] .room-outcome-content{padding-bottom:clamp(12px,4.5vh,47px)}
+.tv .room-outcome-shot[data-layout="ring"] .room-outcome-note,.tv .room-outcome-shot[data-layout="court"] .room-outcome-note,.tv .room-outcome-shot[data-layout="ring"] .story-caption,.tv .room-outcome-shot[data-layout="court"] .story-caption,.tv .room-outcome-shot[data-layout="ring"] .advance-hint,.tv .room-outcome-shot[data-layout="court"] .advance-hint{max-width:56%}
+.tv .room-outcome-shot[data-layout="table"] .room-outcome-content,.tv .room-outcome-shot[data-layout="folio"] .room-outcome-content,.tv .room-outcome-shot[data-layout="doors"] .room-outcome-content{padding-bottom:clamp(136px,26vh,285px)}
+.tv .room-outcome-shot[data-layout="grouped"] .room-outcome-content{padding-bottom:0}
+.tv .room-outcome-shot[data-layout="grouped"] .room-action{width:100%}
+/* Wide view: physical props receive the visual priority. */
+.tv .room-theatre[data-room="memory"] .room-action{width:min(58%,1000px)}
+.tv .room-theatre[data-room="memory"] .memory-board{height:clamp(235px,59vh,630px);aspect-ratio:1.36;max-width:100%;max-height:100%}
+.tv .room-theatre .memory-board .memory-preview-tree{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 10px 7px #0008)}
+.tv .room-theatre .tree-ornament .ornament-sprite{height:clamp(36px,8.5vh,91px)}
+.tv .room-theatre .tree-ornament span{background:none;border:0;padding:2px 0;font-size:clamp(13px,min(1.4vw,2.12vh),23px);color:#ffebc1;text-shadow:0 2px 5px #100a07,0 0 7px #100a07}
+.tv .room-theatre .tree-ornament .ornament-sprite{animation:ornamentHangSteps 1.25s steps(3,end) calc(var(--i)*90ms) both;transform-origin:top center}
+@keyframes ornamentHangSteps{0%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}100%{transform:none}}
+.tv .room-theatre .restored-ornament{animation:ornamentRestored .9s steps(3,end) var(--outcome-delay,450ms) both;z-index:3}
+.tv .room-theatre .restored-ornament span{font-weight:850;color:#ffe77f}
+@keyframes ornamentRestored{0%{opacity:0;translate:0 8px}33%{opacity:1;translate:0 -4px}66%{filter:drop-shadow(0 0 9px #f8d57a)}100%{opacity:1;translate:0 0;filter:drop-shadow(0 0 5px #f8d57a)}}
+.tv .room-theatre .boxes-board{width:min(94%,1330px);align-items:end;gap:clamp(7px,2vw,38px);padding-bottom:clamp(14px,4vh,44px)}
+.tv .room-theatre .boxes-board .box-display{padding:0;gap:clamp(2px,.5vh,7px)}
+.tv .room-theatre .boxes-board .box-display .prop{height:clamp(100px,34vh,385px);max-width:100%;object-fit:contain;object-position:center bottom}
+.tv .room-theatre .boxes-board .box-display strong{font:850 clamp(32px,min(5.2vw,8vh),88px)/1 Oswald,var(--digits);color:#f9d98e}
+.tv .room-theatre .boxes-board .box-display span{color:#f5e1be;font-weight:750;font-size:clamp(12px,min(1.65vw,2.5vh),29px)}
+.tv .room-theatre[data-room="boxes"] .room-surface{bottom:0;height:22%;left:5%;width:90%}
+.tv .gift-scene{position:relative;isolation:isolate;max-width:100%;width:100%}
+.tv .gift-table-common{position:absolute;top:clamp(50px,18vh,210px);left:2%;width:96%;height:14%;object-fit:fill;z-index:-1;filter:drop-shadow(0 8px 7px #0008)}
+.tv .gift-scene .gift-layer::before{display:none}
+.tv .room-theatre[data-room="boxes"] .gift-layer{height:clamp(90px,23vh,260px)}
+.tv .room-theatre[data-room="boxes"] .scene-actors{margin-top:0}
+.tv .room-theatre[data-room="boxes"] .gift-caption{color:#f7d8a2;font-size:clamp(11px,min(1.45vw,2vh),22px)}
+.tv .room-theatre[data-room="boxes"] .gift-score{font-size:clamp(22px,4vh,48px)}
+.tv .room-theatre[data-room="risk"] .risk-board{height:min(100%,58vh);display:grid;grid-template-columns:1.15fr 1fr;width:100%;gap:clamp(6px,1.5vw,25px)}
+.tv .room-theatre[data-room="risk"] .risk-gauge{height:clamp(175px,42vh,475px);max-height:100%;width:100%;max-width:none}
+.tv .room-theatre[data-room="risk"] .risk-stacks{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:clamp(5px,.8vw,17px)}
+.tv .room-theatre[data-room="risk"] .risk-stack{padding:0;min-width:clamp(38px,4vw,85px);border:none;box-shadow:none;background:none}
+.tv .room-theatre[data-room="risk"] .risk-gauge strong{font-size:clamp(35px,min(5.7vw,8vh),92px)}
+.tv .room-theatre[data-room="risk"] .risk-coin{height:clamp(28px,6vh,70px)}
+.tv .room-theatre[data-room="risk"] .thermal-reveal{height:clamp(160px,48vh,530px);width:min(100%,700px);max-height:100%;aspect-ratio:auto}
+.tv .room-theatre[data-room="risk"] .thermal-needle{animation-timing-function:steps(3,end)}
+.tv .room-theatre[data-room="signal"] .radio-board{height:clamp(220px,62vh,650px);max-height:100%;width:auto;max-width:100%}
+.tv .room-theatre[data-room="signal"] .radio-board::before{display:none}
+.tv .room-theatre[data-room="signal"] .room-surface{bottom:1%;width:86%;left:7%}
+.tv .room-theatre[data-room="signal"] .radio-screen .ornament-sprite{height:clamp(40px,10vh,110px)}
+.signal-reveal-shot{display:grid;justify-items:center;align-items:center;gap:clamp(4px,.8vh,10px);width:100%;min-height:0;height:100%}
+.tv .room-theatre .signal-reveal-shot .radio-board{height:clamp(170px,43vh,475px)}
+.signal-trail{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,1vw,16px);line-height:1.1}
+.signal-trail span{display:grid;gap:3px;justify-items:center;font-size:clamp(10px,min(1.2vw,1.7vh),18px);font-weight:700;color:#d6c6a9;opacity:.5}
+.signal-trail span.caught{color:#ffeb8c;opacity:1}
+.signal-trail .ornament-sprite{height:clamp(24px,4.4vh,51px);object-fit:contain}
+.tv .room-theatre .estimate-board{width:100%;height:100%;max-height:100%;position:relative}
+.tv .room-theatre .estimate-ledger{width:min(88%,700px);height:clamp(135px,45vh,500px);max-height:100%;object-fit:contain}
+.tv .room-theatre .estimate-range{position:absolute;inset:auto 10% 27%;background:none;box-shadow:none;border:0;border-radius:0;color:#332518;text-shadow:none;padding:0;gap:.45em;justify-content:center;align-items:center}
+.tv .room-theatre .estimate-range strong{font-size:clamp(34px,min(5vw,8vh),105px);color:#332518}
+.tv .room-theatre .estimate-reveal-shot .estimate-range{display:flex;flex-direction:column;bottom:25%}
+.tv .room-theatre .estimate-reveal-shot .estimate-range strong{font-size:clamp(48px,min(9vw,12vh),140px)}
+.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{width:min(98%,1430px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.1vw,18px);align-items:center;padding-bottom:clamp(22px,8vh,75px)}
+.tv .room-theatre[data-room="order"] .order-board .order-slip,.tv .room-theatre[data-room="order"] .order-reveal .order-slip{font-size:clamp(15px,min(2.15vw,3.55vh),43px);line-height:1.1;text-wrap:pretty;min-width:0;padding:clamp(12px,2.4vh,30px) clamp(10px,1.1vw,20px)}
+.tv .room-theatre[data-room="order"] .room-surface{height:31%;left:3%;width:94%;bottom:8%}
+.tv .room-theatre[data-room="word"] .telegram-board{width:min(98%,1320px);max-height:100%}
+.tv .room-theatre[data-room="word"] .telegram-desk{height:clamp(130px,35vh,360px);max-height:100%}
+.tv .room-theatre[data-room="word"] .telegram-desk .telegram-envelope{height:clamp(85px,24vh,240px)}
+.tv .room-theatre[data-room="word"] .telegram-board>p{display:none}
+.tv .room-theatre[data-room="word"] .letter-reveal{height:clamp(180px,41vh,445px);width:min(90%,800px);aspect-ratio:auto}
+.tv .room-theatre[data-room="word"] .letter-reveal strong{font-size:clamp(23px,min(5vw,6.8vh),80px);max-width:68%;overflow-wrap:anywhere}
+.tv .room-theatre[data-room="auction"] .auction-board{height:100%;gap:clamp(14px,3vw,55px);max-width:100%;width:min(98%,1400px);padding-bottom:clamp(12px,4vh,50px)}
+.tv .room-theatre[data-room="auction"] .auction-prize-art,.tv .room-theatre[data-room="auction"] .auction-ledger{height:clamp(80px,26vh,300px)}
+.tv .room-theatre[data-room="auction"] .auction-prize{gap:clamp(4px,1vw,15px)}
+.tv .room-theatre[data-room="auction"] .auction-prize strong{font-size:clamp(33px,min(5.5vw,8.9vh),98px)}
+.tv .room-theatre[data-room="auction"] .auction-cost{gap:clamp(4px,1vh,12px);max-width:42%}
+.tv .room-theatre[data-room="auction"] .auction-cost b{font-size:clamp(17px,2.7vh,33px)}
+.tv .room-theatre[data-room="auction"] .auction-cost span{font-size:clamp(12px,2vh,23px)}
+.tv .room-theatre[data-room="auction"] .auction-reveal{height:clamp(180px,37vh,420px);max-height:100%;width:min(100%,1000px)}
+.bluff-prop{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,52px);height:100%;width:min(95%,1280px);min-width:0}
+.bluff-mask{height:clamp(105px,37vh,405px);max-width:40%;object-fit:contain;filter:drop-shadow(0 12px 10px #0009)}
+.bluff-prop>div{display:grid;gap:clamp(6px,1.2vh,15px);max-width:60%;text-align:left;text-shadow:0 3px 8px #000;align-content:center}
+.bluff-prop small{font-size:clamp(12px,1.45vw,22px);letter-spacing:.13em;font-weight:700;color:#e4be8a}
+.bluff-prop strong{font:850 clamp(29px,min(6vw,8vh),85px)/1 var(--display);color:#f6dfa3;overflow-wrap:anywhere}
+.tv .room-theatre .room-folio,.tv .room-theatre .bluff-folio{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;padding:clamp(9px,1.8vh,22px) clamp(13px,2.7vw,50px);transform:rotate(-.45deg);filter:drop-shadow(0 9px 10px #0007);min-width:0;width:100%;max-height:100%}
+.tv .room-theatre .room-folio .paper-answers,.tv .room-theatre .bluff-folio .paper-answers{width:100%;gap:clamp(4px,.8vh,9px);min-width:0}
+.tv .room-theatre .room-folio .tv-option,.tv .room-theatre .bluff-folio .tv-option{background:none!important;border:0;box-shadow:none;transform:none;rotate:0;padding:clamp(3px,.5vh,8px) 0;color:#35291d;min-height:0;text-shadow:none;font-size:clamp(17px,min(2.5vw,3.5vh),40px);font-weight:750;line-height:1.14;grid-template-columns:clamp(20px,3.5vw,65px) minmax(0,1fr)}
+.tv .room-theatre .room-folio .tv-option::before,.tv .room-theatre .bluff-folio .tv-option::before{display:none}
+.tv .room-theatre .room-folio .tv-option .number,.tv .room-theatre .bluff-folio .tv-option .number{font-size:1.3em;color:#803d2a}
+.tv .room-theatre[data-room="logic"] .logic-board,.tv .room-theatre[data-room="sequence"] .sequence-board{width:min(96%,1280px);display:grid;grid-template-columns:minmax(0,.35fr) minmax(0,.65fr);gap:clamp(12px,2.9vw,55px);align-items:center}
+.tv .room-theatre[data-room="logic"] .logic-props{height:clamp(115px,38vh,420px)}
+.tv .room-theatre[data-room="sequence"] .sequence-prop{height:clamp(100px,36vh,405px);max-width:100%;object-fit:contain}
+.tv .room-theatre[data-room="logic"] .key-reveal,.tv .room-theatre[data-room="sequence"] .sequence-reveal{height:clamp(160px,39vh,450px)}
+.tv .room-theatre[data-room="bluff"] .bluff-folio{width:min(100%,1400px);max-height:100%;min-height:0;padding:clamp(7px,1.15vh,14px) clamp(17px,2vw,38px)}
+.tv .room-theatre[data-room="bluff"] .bluff-folio .bluff-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.65vw,10px)}
+.tv .room-theatre[data-room="bluff"] .bluff-folio .tv-option{font-size:clamp(13px,min(1.75vw,2.8vh),29px);grid-template-columns:clamp(14px,2vw,30px) minmax(0,1fr);gap:.5em;overflow-wrap:anywhere}
+.tv .room-theatre[data-room="bluff"] .vote-reveal{max-width:100%;width:min(100%,1350px);gap:clamp(4px,.8vw,13px)}
+.tv .room-theatre[data-room="bluff"] .vote-slip{font-size:clamp(13px,min(1.8vw,2.7vh),28px);line-height:1.1;min-width:0;padding:7px 17px}
+.tv .room-theatre[data-room="unique"] .physical-doors{display:grid;grid-template-columns:repeat(var(--door-count),minmax(0,1fr));gap:clamp(2px,.8vw,18px);width:100%;align-items:end}
+.tv .room-theatre[data-room="unique"] .physical-doors .play-door{position:relative;display:grid;justify-items:center;gap:2px;min-width:0;max-width:100%;padding:0}
+.tv .room-theatre[data-room="unique"] .physical-doors .door-visual{height:clamp(110px,40vh,470px);width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
+.tv .room-theatre[data-room="unique"] .physical-doors .play-door b{font:850 clamp(18px,3.9vh,45px)/1 Oswald,var(--digits);color:#fce0a7}
+.tv .room-theatre[data-room="unique"] .physical-door-reveal{display:grid;grid-template-columns:var(--door-columns);width:100%;gap:clamp(2px,.7vw,15px);align-items:start}
+.tv .room-theatre[data-room="unique"] .door-result{min-width:0;display:grid;justify-items:center;gap:4px;padding:0}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer{position:relative;min-width:0;width:100%;height:clamp(90px,31vh,340px);display:grid;justify-items:center;align-items:end}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer .door-art{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer .door-closed{position:absolute;inset:0}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer>b{position:absolute;bottom:0;color:#ffe3a2;font:850 clamp(15px,3vh,42px)/1 Oswald,var(--digits);text-shadow:0 2px 5px #000}
+.tv .room-theatre[data-room="unique"] .door-result>span{color:#f2d8af;font-size:clamp(11px,min(1.3vw,1.9vh),21px);line-height:1.1;text-shadow:0 2px 5px #000}
+.tv .room-theatre[data-room="unique"] .scene-actors .scene-actor .avatar{height:clamp(43px,10vh,110px)}
+.tv .room-theatre[data-room="unique"] .scene-actors .scene-name{font-size:clamp(9px,min(1.03vw,1.62vh),17px)}
+.tv .room-theatre[data-room="unique"] .scene-actors .scene-actor-score b{font-size:clamp(12px,2.3vh,29px)}
+.tv .room-theatre[data-room="unique"] .scene-actors .scene-actor-score small{font-size:clamp(9px,1.4vh,16px)}
+.tv .room-theatre[data-room="dial"] .dial-board,.tv .room-theatre[data-room="dial"] .dial-result{height:clamp(160px,48vh,540px);width:min(100%,700px);max-height:100%}
+.tv .room-theatre[data-room="dial"] .dial-prop{max-height:100%;height:100%;width:100%;object-fit:contain}
+.tv .room-theatre[data-room="dial"] .dial-paper{position:absolute;bottom:7%;left:16%;right:16%;background:#27271c;box-shadow:none;border:1px solid #bdae78;font-size:clamp(18px,3vh,38px);padding:.38em .6em;border-radius:2px}
+.tv .room-theatre[data-room="route"] .route-board{height:clamp(180px,48vh,550px);width:auto;aspect-ratio:1;max-width:100%;max-height:100%}
+.tv .room-theatre[data-room="route"] .route-tv,.tv .room-theatre[data-room="route"] .route-result{width:100%;gap:clamp(7px,1.2vw,22px)}
+.tv .room-theatre[data-room="route"] .route-key{min-width:0;font-size:clamp(12px,min(1.4vw,2.4vh),23px);padding:5px 8px;background:#182532e0}
+.tv .room-theatre[data-room="receipt"] .receipt-tv,.tv .room-theatre[data-room="receipt"] .receipt-result{height:100%;max-width:100%;gap:clamp(13px,4vw,75px);width:min(90%,1350px)}
+.tv .room-theatre[data-room="receipt"] .receipt-prop{height:clamp(100px,31vh,350px);max-width:38%;object-fit:contain;object-position:center}
+.tv .room-theatre[data-room="receipt"] .receipt-paper{width:min(56%,675px);background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;border:0;padding:clamp(9px,1.5vh,18px) clamp(14px,2vw,35px);color:#35291d;max-height:100%;box-shadow:none;min-width:0}
+.tv .room-theatre[data-room="receipt"] .receipt-paper>strong{font-size:clamp(19px,min(2.75vw,4vh),48px);color:#643722}
+.tv .room-theatre[data-room="receipt"] .receipt-paper .receipt-item{font-size:clamp(12px,min(1.7vw,2.6vh),25px);line-height:1.08;min-height:0;padding:4px 0}
+.tv .room-theatre .memory-board,.tv .room-theatre .radio-board,.tv .room-theatre .gift-layer,.tv .room-theatre .logic-props,.tv .room-theatre .bluff-mask,.tv .room-theatre .auction-prize-art,.tv .room-theatre .receipt-prop,.tv .room-theatre .route-board,.tv .room-theatre .dial-prop,.tv .room-theatre .estimate-ledger{
+ animation:roomPropEnter .36s steps(3,end) both
+}
+@keyframes roomPropEnter{0%{opacity:0;transform:translateY(5px)}50%{opacity:.9;transform:translateY(1px)}100%{opacity:1;transform:none}}
+@media(max-height:760px){
+ .tv .room-live-shot[data-layout="table"] .room-live-content,.tv .room-live-shot[data-layout="folio"] .room-live-content,.tv .room-live-shot[data-layout="doors"] .room-live-content,.tv .room-live-shot[data-layout="vote"] .room-live-content{padding-bottom:clamp(103px,22vh,173px)}
+ .tv .room-outcome-shot[data-layout="table"] .room-outcome-content,.tv .room-outcome-shot[data-layout="folio"] .room-outcome-content{padding-bottom:clamp(113px,25vh,188px)}
+ .tv .room-briefing{padding-bottom:clamp(103px,21vh,165px)}
+ .tv:has(>.room-theatre)>.cast .guest .avatar{height:clamp(37px,10.7vh,80px)}
+ .tv:has(>.room-outcome-shot)>.cast .guest .avatar{height:clamp(37px,9.5vh,74px)}
+ .tv .room-theatre .room-task h2{font-size:clamp(19px,3.75vh,29px)}
+ .tv .room-theatre.long-prompt .room-task h2{font-size:clamp(16px,3.35vh,25px)}
+ .tv .room-theatre[data-room="memory"] .memory-board{height:clamp(180px,54vh,365px)}
+ .tv .room-theatre .tree-ornament .ornament-sprite{height:clamp(28px,7vh,51px)}
+ .tv .room-theatre .tree-ornament span{font-size:clamp(10px,1.9vh,15px)}
+ .tv .room-theatre[data-room="signal"] .radio-board{height:clamp(150px,54vh,365px)}
+ .tv .room-theatre[data-room="signal"] .signal-reveal-shot .radio-board{height:clamp(130px,39vh,295px)}
+ .tv .room-theatre[data-room="unique"] .physical-door-reveal .door-result .door-layer{height:clamp(80px,27vh,190px)}
+ .tv .room-theatre[data-room="unique"] .scene-actors .scene-actor .avatar{height:clamp(33px,8.3vh,65px)}
+ .tv .room-theatre[data-room="boxes"] .gift-layer{height:clamp(75px,20vh,150px)}
+ .tv .room-theatre[data-room="boxes"] .gift-table-common{top:clamp(40px,13vh,100px)}
+ .tv .room-theatre[data-room="boxes"] .boxes-board .box-display .prop{height:clamp(80px,27vh,195px)}
+ .tv .room-theatre[data-room="receipt"] .receipt-paper .receipt-item{padding:2px 0;line-height:1.1}
+ .tv .room-theatre[data-room="receipt"] .receipt-prop{height:clamp(70px,26vh,200px)}
+ .tv .room-theatre[data-room="logic"] .logic-props,.tv .room-theatre[data-room="sequence"] .sequence-prop{height:clamp(85px,30vh,225px)}
+ .tv .room-theatre .room-folio{padding:clamp(6px,1.1vh,10px) 18px}
+ .tv .room-theatre .room-folio .tv-option{font-size:clamp(15px,min(2.25vw,3vh),25px)}
+}
+@media(max-width:900px){
+ .tv:has(>.room-theatre)>.cast .guest-name{font-size:clamp(9px,1.35vw,13px)}
+ .tv:has(>.room-theatre)>.cast .spark-line,.tv:has(>.room-theatre)>.cast .guest-result,.tv:has(>.room-theatre)>.cast .guest-answer{font-size:clamp(8px,1.3vw,12px)}
+ .tv .room-time{top:clamp(40px,8vh,65px)}
+ .tv .room-theatre .room-task{max-width:77%}
+ .tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:2vh;gap:5px}
+ .tv .room-theatre[data-room="order"] .order-board .order-slip,.tv .room-theatre[data-room="order"] .order-reveal .order-slip{font-size:clamp(11px,2.5vh,19px);padding:8px 15px}
+ .tv .room-theatre[data-room="bluff"] .bluff-folio .tv-option{font-size:clamp(11px,2.05vh,15px)}
+ .tv .room-theatre[data-room="bluff"] .vote-slip{font-size:clamp(11px,2.1vh,16px);padding:5px 13px}
+ .tv .room-theatre[data-room="unique"] .door-result>span{font-size:10px}
+ .tv .room-theatre[data-room="unique"] .scene-actors .scene-name{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tv .room-theatre .tree-ornament .ornament-sprite,.tv .room-theatre .restored-ornament,.tv .room-theatre .memory-board,.tv .room-theatre .radio-board,.tv .room-theatre .gift-layer,.tv .room-theatre .logic-props,.tv .room-theatre .bluff-mask,.tv .room-theatre .auction-prize-art,.tv .room-theatre .receipt-prop,.tv .room-theatre .route-board,.tv .room-theatre .dial-prop,.tv .room-theatre .estimate-ledger{animation:none}
+}
+
+/* Props register against their own generated image bounds. These are not
+   product cards: numbers are printed inside the actual material surfaces. */
+.tv .room-surface.room-surface-full{object-fit:contain;left:8%;width:84%;height:44%;bottom:0}
+.tv .room-surface.room-surface-wide{object-fit:fill;height:23%;bottom:0}
+.tv .room-theatre[data-room="signal"] .room-surface-full{height:42%;bottom:-1%}
+.tv .room-theatre[data-room="dial"] .room-surface-full{height:39%;bottom:0}
+.tv .room-theatre[data-room="estimate"] .room-surface-full{height:39%;bottom:0}
+.tv .room-theatre[data-room="signal"] .radio-board{
+ aspect-ratio:591/439;height:clamp(170px,43vh,475px);max-width:100%;
+ width:auto;align-self:start;margin-bottom:clamp(12px,7vh,80px)
+}
+.tv .room-theatre[data-room="signal"] .radio-screen{left:6.5%;right:14.5%;top:17%;bottom:42%;padding:0;gap:3px;display:grid;align-content:center;justify-items:center}
+.tv .room-theatre[data-room="signal"] .radio-screen .ornament-sprite{height:clamp(30px,min(7.7vh,90px),90px);width:auto;object-fit:contain}
+.tv .room-theatre[data-room="signal"] .radio-screen strong{font:800 clamp(18px,min(2.65vw,3.8vh),44px)/1.07 var(--display);color:#e8f4b7;text-shadow:0 1px 5px #142914;text-wrap:pretty}
+.tv .room-theatre[data-room="signal"] .radio-target{left:6%;right:6%;bottom:-12%;top:auto;white-space:normal;color:#e8d6a5;font-size:clamp(14px,min(1.8vw,2.7vh),29px);text-shadow:0 2px 6px #000;line-height:1.04;background:none;padding:0}
+.tv .room-theatre[data-room="signal"] .radio-screen.radio-flash{animation:radioPulse .34s steps(2,end) both}
+.tv .room-theatre[data-room="signal"] .signal-reveal-shot .radio-board{height:clamp(130px,35vh,390px);margin-bottom:clamp(9px,5vh,50px)}
+.tv .room-theatre[data-room="signal"] .signal-trail{position:relative;z-index:3;align-self:end;color:#f0d7b4;margin-bottom:0}
+.tv .room-theatre[data-room="signal"] .signal-reveal-shot{grid-template-rows:minmax(0,1fr) auto}
+.tv .room-theatre[data-room="risk"] .risk-gauge{height:auto;max-height:100%;width:100%;aspect-ratio:530/604;align-self:center;position:relative;padding:0}
+.tv .room-theatre[data-room="risk"] .risk-gauge .risk-gauge-art{height:100%;width:100%;object-fit:fill}
+.tv .room-theatre[data-room="risk"] .risk-gauge strong{position:absolute;left:15%;right:30%;top:39%;bottom:auto;margin:0;font:850 clamp(28px,min(5vw,7.5vh),92px)/1 Oswald,var(--digits);text-align:center;color:#342313;text-shadow:none}
+.tv .room-theatre[data-room="risk"] .risk-gauge small{position:absolute;left:13%;right:28%;top:58%;font-size:clamp(9px,min(1.3vw,2.1vh),22px);text-align:center;color:#5a3b28}
+.tv .room-theatre[data-room="risk"] .thermal-reveal{height:clamp(170px,48vh,530px);width:auto;aspect-ratio:530/604;max-width:100%}
+.tv .room-theatre[data-room="risk"] .thermal-reveal .thermal-face{height:100%;width:100%;object-fit:fill}
+.tv .room-theatre[data-room="risk"] .thermal-needle{left:42.2%;top:35%;height:19%;width:clamp(2px,.3vw,5px);transform-origin:50% 100%}
+.tv .room-theatre[data-room="risk"] .thermal-value{left:10%;right:25%;top:58%;font-size:clamp(17px,min(2.8vw,4.35vh),52px);line-height:1;color:#3d291b;text-shadow:none}
+.tv .room-theatre[data-room="risk"] .thermal-caption{background:none;border:0;text-shadow:0 2px 7px #000;bottom:-4%;font-size:clamp(14px,min(2vw,3.4vh),34px);white-space:nowrap;line-height:1.04;padding:0}
+.tv .room-theatre[data-room="risk"] .thermal-reveal.overloaded .thermal-face{animation:boilerOverload 1s steps(3,end) calc(var(--outcome-delay) + 600ms) both;transform-origin:center bottom}
+@keyframes boilerOverload{0%{transform:none;filter:none}34%{transform:rotate(-1.3deg);filter:drop-shadow(0 0 15px #e9712b)}67%{transform:rotate(1.4deg);filter:drop-shadow(0 0 22px #ed492d)}100%{transform:none;filter:drop-shadow(0 0 9px #b75c2b)}}
+.tv .room-theatre[data-room="dial"] .dial-board,.tv .room-theatre[data-room="dial"] .dial-result{height:clamp(160px,43vh,480px);width:auto;aspect-ratio:599/530;max-width:100%;margin-bottom:clamp(12px,5.3vh,58px)}
+.tv .room-theatre[data-room="dial"] .dial-paper{left:38%;right:9%;top:70.5%;bottom:auto;height:16%;background:none;border:0;box-shadow:none;padding:0;gap:1px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#382819;transform:rotate(-1.8deg)}
+.tv .room-theatre[data-room="dial"] .dial-paper small{font-size:clamp(8px,min(1.2vw,1.75vh),19px);color:#614633;line-height:1.02;letter-spacing:.04em}
+.tv .room-theatre[data-room="dial"] .dial-digits{gap:clamp(2px,.45vw,8px)}
+.tv .room-theatre[data-room="dial"] .dial-digits span{font:850 clamp(18px,min(3vw,4.6vh),51px)/1 Oswald,var(--digits);min-width:.55em;color:#3a2615;text-shadow:none}
+.tv .room-theatre[data-room="dial"] .dial-result .dial-digits span{animation-timing-function:steps(2,end)}
+.tv .room-theatre[data-room="estimate"] .estimate-board{width:min(95%,760px);height:auto;aspect-ratio:632/394;max-height:100%;padding:0;margin-bottom:clamp(12px,4.5vh,50px)}
+.tv .room-theatre[data-room="estimate"] .estimate-ledger{position:absolute;inset:0;width:100%;height:100%;margin:auto;object-fit:fill;max-height:none;z-index:-1}
+.tv .room-theatre[data-room="estimate"] .estimate-range{display:flex;left:14%;right:14%;top:34%;bottom:auto;justify-content:space-evenly;align-items:center;gap:clamp(2px,.35vw,6px)}
+.tv .room-theatre[data-room="estimate"] .estimate-range span{font-size:clamp(10px,min(1.5vw,2.3vh),26px);color:#664a30}
+.tv .room-theatre[data-room="estimate"] .estimate-reveal-shot .estimate-range{top:29%;bottom:auto;left:10%;right:10%;align-items:center}
+.tv .room-theatre[data-room="estimate"] .estimate-reveal-shot .estimate-range strong{font-size:clamp(32px,min(6vw,7.5vh),85px)}
+.tv .room-theatre[data-room="memory"] .memory-board{aspect-ratio:1.07}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="0"]{--x:50%;--y:11%}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="1"]{--x:36%;--y:32%}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="2"]{--x:63%;--y:33%}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="3"]{--x:26%;--y:57%}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="4"]{--x:50%;--y:70%}
+.tv .room-theatre[data-room="memory"] .tree-ornament[data-slot="5"]{--x:74%;--y:57%}
+.tv .room-theatre[data-room="memory"] .tree-ornament{gap:1px;min-width:0;max-width:29%;text-align:center}
+.tv .room-theatre[data-room="memory"] .tree-ornament span{white-space:normal;text-wrap:balance;max-width:100%;line-height:1.05;font-size:clamp(11px,min(1.4vw,2.1vh),23px)}
+.tv .room-theatre .room-action .key-reveal .key-moving{transform-origin:80% 50%;animation-timing-function:steps(3,end)}
+.tv .room-theatre[data-room="unique"] .door-result{height:auto;width:100%;max-width:100%;align-content:start}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer .door-art{position:absolute;inset:0;z-index:0}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer .door-closed{z-index:1}
+.tv .room-theatre[data-room="unique"] .door-result .door-layer>b{z-index:2;margin:0}
+.tv .room-theatre[data-room="unique"] .door-result>span,.tv .room-theatre[data-room="unique"] .scene-actor span{background:none;padding:0;border:0}
+.tv .room-theatre[data-room="unique"] .physical-door-reveal .scene-actors{padding-top:2px;gap:2px}
+.tv .room-theatre[data-room="unique"] .physical-door-reveal .scene-actors .scene-actor{gap:1px}
+.tv .room-theatre[data-room="unique"] .physical-door-reveal .scene-actors .scene-actor-score{font-size:clamp(10px,1.6vh,17px)}
+/* One unanswered guest stays in a small fixed area instead of expanding
+   the whole physical tableau to a second meaningless full-width row. */
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed{
+ position:absolute;bottom:0;right:0;width:min(17%,230px);max-height:23%;
+ grid-template-columns:repeat(var(--actor-columns,1),minmax(0,1fr));gap:1px
+}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed .scene-missed-label{font-size:clamp(10px,1.3vh,17px)}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed .scene-actor .avatar{height:clamp(35px,8vh,92px)}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed .scene-name{font-size:clamp(9px,1.35vh,15px)}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed .scene-actor-score b{font-size:clamp(12px,2vh,23px)}
+@media(max-height:760px){
+ .tv .room-theatre[data-room="signal"] .radio-board{height:clamp(130px,38vh,300px)}
+ .tv .room-theatre[data-room="signal"] .signal-reveal-shot .radio-board{height:clamp(125px,31vh,240px)}
+ .tv .room-theatre[data-room="dial"] .dial-board,.tv .room-theatre[data-room="dial"] .dial-result{height:clamp(140px,40vh,300px)}
+ .tv .room-theatre[data-room="memory"] .tree-ornament span{font-size:clamp(10px,1.8vh,14px)}
+}
+
+/* New gift base and lid use the exact same canvas/pivot, independent of the atlas trim. */
+.tv .room-theatre[data-room="boxes"] .gift-layer .gift-base,.tv .room-theatre[data-room="boxes"] .gift-layer .gift-lid,.tv .room-theatre[data-room="boxes"] .gift-layer .gift-closed{left:4%;bottom:0;width:68%;height:100%;object-fit:contain;object-position:center bottom}
+.tv .room-theatre[data-room="boxes"] .gift-layer .gift-lid{transform-origin:50% 45%;animation-name:roomLidOff}
+.tv .room-theatre[data-room="boxes"] .gift-layer .gift-contents{left:26%;bottom:34%;width:26%;animation-name:roomGiftRise}
+@keyframes roomLidOff{0%{transform:none}36%{transform:translate(15%,-12%) rotate(9deg)}100%{transform:translate(45%,-9%) rotate(35deg) scale(.8)}}
+@keyframes roomGiftRise{0%{transform:translateY(50%) scale(.6);opacity:0}40%{transform:translateY(-28%);opacity:1}100%{transform:translate(-23%,-75%) scale(1.05);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tv .room-theatre[data-room="boxes"] .gift-layer .gift-lid{transform:translate(45%,-9%) rotate(35deg) scale(.8)!important}.tv .room-theatre[data-room="boxes"] .gift-layer .gift-contents{transform:translate(-23%,-75%) scale(1.05)!important}}
+
+/* Physical contact: boxes stand directly on the common shelf, with price labels above. */
+.tv .room-live-shot[data-room="boxes"] .boxes-board{align-self:end;padding-bottom:clamp(35px,8vh,90px);width:min(90%,1250px)}
+.tv .room-live-shot[data-room="boxes"] .box-display{display:flex;flex-direction:column;justify-content:end;align-items:center}
+.tv .room-live-shot[data-room="boxes"] .box-display .prop{order:3;height:clamp(90px,29vh,312px);max-width:95%}
+.tv .room-live-shot[data-room="boxes"] .box-display strong{order:1}
+.tv .room-live-shot[data-room="boxes"] .box-display span{order:2}
+.tv .room-live-shot[data-room="boxes"] .room-surface{height:20%;bottom:0}
+.tv .room-theatre[data-room="memory"] .memory-board{align-self:end;transform:translateY(12px)}
+.tv .room-theatre[data-room="risk"] .risk-board{align-self:end;transform:translateY(10px)}
+.tv .room-theatre[data-room="risk"] .risk-stacks{align-content:end;padding-bottom:10px}
+.tv .room-theatre[data-room="risk"] .risk-stack{display:flex;flex-direction:column;align-items:center}
+.tv .room-theatre[data-room="risk"] .risk-stack b{order:-1}
+/* Cast depth is a floor staging, not a row pasted against the wall. */
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(5),.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(6){bottom:13vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(7),.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(8){bottom:17vh}
+.tv:has(>.room-theatre)>.cast .guest .guest-name{white-space:normal!important;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;min-height:0;line-height:1.04;background:none!important}
+.tv:has(>.room-theatre)>.cast .guest .guest-result{display:none}
+.tv:has(>.room-theatre)>.cast .guest .guest-answer{display:none}
+.tv:has(>.room-outcome-shot)>.cast .guest .guest-answer{display:block;font-size:.8em;max-height:2em}
+/* Two shallow rows on each side. No colliding placards on narrow TV geometry. */
+.tv:has(>.room-theatre)>.cast .guest .guest-name::before{display:none!important}
+.tv:has(>.room-theatre)>.cast .guest .guest-name{color:#fce5b5!important;text-shadow:0 1px 5px #000!important;min-height:1em;padding:0!important}
+.tv:has(>.room-theatre)>.cast .guest .guest-result,.tv:has(>.room-theatre)>.cast .guest .guest-answer{display:none!important}
+.tv:has(>.room-theatre)>.cast .guest .spark-line{white-space:normal;line-height:1.04;font-size:clamp(8px,1.3vh,16px)}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest{width:clamp(48px,10.2vw,170px);bottom:2vh;gap:1px}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(3),.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(4){bottom:3vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(5),.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(6){bottom:22vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(7),.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(8){bottom:22vh}
+.tv:has(>.room-theatre[data-layout="ring"],>.room-theatre[data-layout="court"])>.cast .guest:nth-child(n+5) .avatar{height:clamp(35px,8vh,85px)}
+.tv .room-live-shot[data-room="boxes"] .boxes-board{padding-bottom:clamp(35px,7.5vh,80px)}
+.tv .room-live-shot[data-room="boxes"] .box-display .prop{width:auto;height:clamp(95px,23vh,250px)!important;max-height:none!important;flex:none}
+.tv .room-outcome-shot[data-room="boxes"] .gift-scene{align-self:end;margin-bottom:clamp(26px,5vh,55px)}
+.tv .room-outcome-shot[data-room="boxes"] .gift-table-common{top:clamp(70px,21.5vh,245px)}
+/* Devices share the same tabletop: position the front at its top face. */
+.tv .room-theatre[data-room="signal"] .radio-board,.tv .room-theatre[data-room="dial"] .dial-board,.tv .room-theatre[data-room="dial"] .dial-result,.tv .room-theatre[data-room="estimate"] .estimate-board{align-self:end;margin-bottom:clamp(38px,12vh,130px)}
+.tv .room-theatre[data-room="signal"] .signal-reveal-shot .radio-board{align-self:end;margin-bottom:0}
+.tv .room-theatre[data-room="signal"] .signal-trail{z-index:3;align-self:start;margin-bottom:5vh}
+.tv .room-theatre[data-room="signal"] .room-surface-full,.tv .room-theatre[data-room="dial"] .room-surface-full,.tv .room-theatre[data-room="estimate"] .room-surface-full{height:clamp(85px,21vh,230px);bottom:0}
+/* No decorative second table in the archive/evidence wall or telegram desk. */
+.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{position:relative;padding-bottom:0;filter:drop-shadow(0 8px 6px #000b)}
+.tv .room-theatre[data-room="order"] .order-board::before,.tv .room-theatre[data-room="order"] .order-reveal::before{content:"";position:absolute;left:1%;right:1%;top:50%;height:13%;background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+.tv .room-theatre[data-room="auction"] .auction-board{align-items:end;align-self:end;padding-bottom:clamp(35px,8vh,85px)}
+.tv .room-theatre[data-room="auction"] .auction-prize,.tv .room-theatre[data-room="auction"] .auction-cost{align-self:end}
+.tv .room-theatre[data-room="auction"] .auction-prize-art,.tv .room-theatre[data-room="auction"] .auction-ledger{object-position:center bottom}
+.tv .room-theatre[data-room="auction"] .auction-reveal{align-self:end;margin-bottom:clamp(20px,5vh,55px)}
+.tv .room-theatre[data-room="receipt"] .receipt-tv,.tv .room-theatre[data-room="receipt"] .receipt-result{align-self:end;align-items:end;padding-bottom:clamp(33px,8vh,83px)}
+.tv .room-theatre[data-room="receipt"] .receipt-prop{object-position:center bottom}
+.tv .room-theatre[data-room="sequence"] .sequence-board,.tv .room-theatre[data-room="sequence"] .sequence-reveal{align-self:end;align-items:end;margin-bottom:clamp(30px,8vh,80px)}
+.tv .room-theatre[data-room="sequence"] .sequence-prop{object-position:center bottom}
+.tv .room-theatre .room-task h2,.tv .room-outcome-shot .room-outcome-title{text-shadow:0 2px 3px #120b07,0 0 7px #100707,0 0 14px #100707;padding-top:clamp(3px,.8vh,9px)}
+.tv .room-theatre[data-room="signal"] .room-surface-full{left:50%;width:clamp(170px,35vw,550px);transform:translateX(-50%);object-fit:fill}
+.tv .room-theatre[data-room="signal"] .radio-target{bottom:auto;top:calc(-1.35em - 8px);left:0;right:0;font-size:clamp(15px,min(2vw,3vh),32px)}
+/* Timeout actors get their own scene wing, never over another player's station. */
+.tv .room-outcome-shot[data-layout="grouped"] .room-set:has(>.scene-actors-missed)>.gift-scene,.tv .room-outcome-shot[data-layout="grouped"] .room-set:has(>.scene-actors-missed)>.physical-door-reveal{width:80%;justify-self:start}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed{width:18%;max-height:100%;top:auto;bottom:clamp(35px,8vh,85px);grid-template-columns:repeat(min(2,var(--actor-count)),minmax(0,1fr));align-content:end}
+.tv .room-outcome-shot .scene-actor .scene-name{background:none!important;color:#fce5b5!important;line-height:1.04;white-space:normal!important;text-overflow:clip!important}
+.tv .room-outcome-shot .scene-actor .scene-name::before{display:none!important}
+.tv .room-outcome-shot[data-layout="grouped"] .scene-actors{justify-items:center;min-width:0}
+.tv .room-outcome-shot[data-layout="grouped"] .scene-actors .scene-actor{width:100%;max-width:clamp(50px,11vw,155px);min-width:0;justify-self:center}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed{width:17%;justify-items:center}
+.tv .room-outcome-shot[data-layout="grouped"] .room-set>.scene-actors-missed .scene-actor{max-width:clamp(50px,8vw,130px)}
+/* All abstained: no imaginary grouping; one shallow ensemble under the still-empty game objects. */
+.tv .room-outcome-shot[data-no-choice="true"] .room-set{padding-bottom:clamp(100px,19vh,200px)}
+.tv .room-outcome-shot[data-no-choice="true"] .room-set:has(>.scene-actors-missed)>.gift-scene,.tv .room-outcome-shot[data-no-choice="true"] .room-set:has(>.scene-actors-missed)>.physical-door-reveal{width:min(96%,1450px);justify-self:center;align-self:end;margin-bottom:clamp(5px,2vh,22px)}
+.tv .room-outcome-shot[data-no-choice="true"] .room-set>.scene-actors-missed{width:98%;max-width:none;bottom:0;left:1%;right:1%;grid-template-columns:repeat(var(--actor-count),minmax(0,1fr));align-content:end;gap:3px}
+.tv .room-outcome-shot[data-no-choice="true"] .room-set>.scene-actors-missed .scene-missed-label{grid-column:1/-1;font-size:clamp(12px,1.8vh,22px);padding-bottom:3px}
+.tv .room-outcome-shot[data-no-choice="true"] .room-set>.scene-actors-missed .scene-actor{max-width:clamp(54px,11vw,155px)}
+/* The briefing's painted rule has its own margin so the rotated paper edge
+   never changes the horizontal scroll geometry of the 16:10 grid. */
+.tv .room-briefing .intro-copy::before{inset:-8% 0}
+.tv .room-briefing .intro-rule-paper{width:calc(100% - 12px);margin-inline:6px;transform:rotate(-.35deg)}
+.tv .room-briefing .intro-composition{min-width:0;max-width:100%;overflow-x:clip}
+/* The maximum ballot contains nine long versions. Give it a full sheet,
+   generous safe edge and large dark type, rather than a thin torn strip. */
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio{width:min(97%,1510px);padding:clamp(24px,4.4vh,50px) clamp(30px,4vw,72px);min-height:min(65%,480px);display:grid;align-content:center;transform:none}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-answers{gap:clamp(8px,1.3vh,17px) clamp(12px,1.6vw,32px)}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio .tv-option{font-size:clamp(13px,min(1.7vw,2.7vh),29px);line-height:1.19;padding:clamp(1px,.35vh,5px) 0;color:#241a11;font-weight:720;align-content:start;align-items:start}
+.tv .room-theatre[data-room="bluff"][data-layout="vote"] .bluff-folio .tv-option .number{font-size:1.2em;line-height:1.19}
+/* Standard logic / sequence sheets have just four answers; use their spare
+   space for couch-readable type and genuinely safe paper margins. */
+.tv .room-theatre .room-folio{padding:clamp(23px,3.8vh,44px) clamp(22px,3.1vw,65px);transform:none}
+.tv .room-theatre .room-folio .paper-answers{gap:clamp(5px,1vh,13px)}
+.tv .room-theatre .room-folio .tv-option{grid-template-columns:clamp(21px,3.5vw,62px) minmax(0,1fr);padding:clamp(1px,.35vh,5px) 0;color:#23190f;line-height:1.16}
+.tv .room-theatre .room-folio .tv-option .number{font:800 clamp(19px,min(2.8vw,4.1vh),47px)/1 Oswald,var(--digits);color:#773d27}
+.tv .room-theatre .room-folio .tv-option .label{font:760 clamp(17px,min(2.35vw,3.8vh),42px)/1.16 Golos,var(--font);color:#23190f;overflow-wrap:anywhere}
+.tv .room-theatre[data-room="sequence"] .physical-clock{height:clamp(100px,36vh,405px);aspect-ratio:563/569;width:auto;max-width:100%;position:relative;isolation:isolate;justify-self:center;align-self:end}
+.tv .room-theatre[data-room="sequence"] .physical-clock .sequence-prop,.tv .room-theatre[data-room="sequence"] .physical-clock .sequence-clock{height:100%;width:100%;object-fit:fill;max-width:none;animation:none}
+.tv .room-theatre[data-room="sequence"] .physical-clock i{position:absolute;left:49.6%;bottom:53.2%;width:clamp(2px,.42vw,6px);transform-origin:50% 100%;background:#6e4931;border-radius:45% 45% 12% 12%;box-shadow:0 1px 2px #3a281c70}
+.tv .room-theatre[data-room="sequence"] .physical-clock .clock-hand-hour{height:17%;rotate:-27deg}
+.tv .room-theatre[data-room="sequence"] .physical-clock .clock-hand-minute{height:26%;width:clamp(2px,.27vw,4px);rotate:114deg;animation:clockTurn 60s steps(60,end) infinite}
+.tv .room-theatre[data-room="sequence"] .physical-clock .clock-hand-pin{bottom:51.9%;left:48.2%;width:3.1%;height:3.1%;border-radius:50%;background:#9d763f}
+@keyframes clockTurn{from{rotate:114deg}to{rotate:474deg}}
+@media(prefers-reduced-motion:reduce){.tv .room-theatre[data-room="sequence"] .physical-clock .clock-hand-minute{animation:none}}
+.tv .room-theatre[data-room="sequence"] .room-surface-wide{left:0;width:100%}
+.tv .room-briefing .intro-copy .room-location-label{letter-spacing:.08em;font-size:clamp(11px,min(1.35vw,2.1vh),22px);line-height:1.13;text-wrap:pretty;max-width:100%;font-weight:780;color:#f0cc99;text-shadow:0 2px 6px #160c08}
+.tv .room-briefing .intro-copy .room-location-label i{font-style:normal;color:#ac7b4e}
+/* Snowy facades have more local contrast than close-up interiors; outline
+   critical material labels without burying the real backgrounds in panels. */
+.tv .room-theatre[data-room="boxes"] .box-display strong,.tv .room-theatre[data-room="boxes"] .box-display span,.tv .room-theatre[data-room="boxes"] .gift-score,.tv .room-theatre[data-room="auction"] .auction-prize strong,.tv .room-theatre[data-room="auction"] .auction-prize span,.tv .room-theatre[data-room="auction"] .auction-prize small,.tv .room-theatre[data-room="auction"] .auction-cost b,.tv .room-theatre[data-room="auction"] .auction-cost span,.tv .room-theatre[data-room="risk"] .risk-stack b{color:#ffe8b0;text-shadow:0 2px 3px #100905,0 0 7px #130a08}
+/* Exterior embankment: the promenade is only at the bottom of
+   these establishing views. Never place the rear row of guests in the river
+   or on the facade. Preserve one actual shallow foreground ensemble. */
+.tv:has(>.room-theatre[data-room="route"][data-layout="court"])>.cast .guest{width:clamp(52px,10.6vw,182px)!important;left:calc((var(--guest-index,0) + .5)*100%/var(--players))!important;right:auto!important;bottom:2vh!important;transform:translateX(-50%)!important}
+.tv:has(>.room-theatre[data-room="route"][data-layout="court"])>.cast .guest .avatar{height:clamp(45px,11vh,125px)!important}
+.tv .room-live-shot[data-room="route"] .room-live-content,.tv .room-outcome-shot[data-room="route"] .room-outcome-content{padding-bottom:clamp(112px,20vh,230px)}
+.tv .room-theatre[data-room="route"][data-layout="court"] .room-action{width:min(82%,1320px)}
+.tv .room-outcome-shot[data-room="route"] .room-outcome-note,.tv .room-outcome-shot[data-room="route"] .story-caption{max-width:92%}
+/* Bid economics must never hide behind the hammer. All labels sit above the
+   tabletop props; the actual full table has visible legs on the embankment. */
+.tv .room-live-shot[data-room="auction"] .auction-prize,.tv .room-live-shot[data-room="auction"] .auction-cost{display:flex;flex-direction:column;justify-content:end;align-items:center;text-align:center;gap:clamp(5px,1vh,12px);max-width:48%}
+.tv .room-live-shot[data-room="auction"] .auction-prize>div{order:1}
+.tv .room-live-shot[data-room="auction"] .auction-cost b{order:1}
+.tv .room-live-shot[data-room="auction"] .auction-cost span{order:2}
+.tv .room-live-shot[data-room="auction"] .auction-prize-art,.tv .room-live-shot[data-room="auction"] .auction-ledger{order:3;margin:0!important;flex:none;position:relative;z-index:0;height:clamp(90px,24vh,265px);max-width:100%;object-fit:contain;object-position:center bottom}
+.tv .room-theatre[data-room="auction"] .room-surface-full{object-fit:fill;height:clamp(130px,26vh,285px);left:6%;width:88%;bottom:-7vh}
+.tv .room-live-shot[data-room="auction"] .auction-board{padding-bottom:clamp(10px,4vh,46px)}
+.tv .room-outcome-shot[data-room="auction"] .auction-reveal{margin-bottom:clamp(8px,2.4vh,28px)}
+.tv .room-theatre[data-room="auction"] .room-surface-full{height:clamp(170px,34vh,380px);bottom:-18vh}
+.tv .room-live-shot[data-room="auction"] .auction-board{padding-bottom:clamp(35px,8.5vh,90px)}
+.tv .room-outcome-shot[data-room="auction"] .auction-reveal{align-items:end;justify-content:center;gap:clamp(5px,.9vw,18px);height:clamp(120px,29vh,320px);margin-bottom:clamp(38px,9vh,95px)}
+.tv .room-outcome-shot[data-room="auction"] .auction-reveal .gavel-strike,.tv .room-outcome-shot[data-room="auction"] .auction-reveal .auction-coins{height:clamp(85px,21vh,228px);max-width:23%;align-self:end}
+.tv .room-outcome-shot[data-room="auction"] .auction-reveal strong,.tv .room-outcome-shot[data-room="auction"] .auction-reveal>span:not(.gavel-strike){align-self:center;text-shadow:0 2px 6px #000}
+.tv .room-outcome-shot[data-room="auction"] .room-outcome-note,.tv .room-outcome-shot[data-room="auction"] .story-caption,.tv .room-outcome-shot[data-room="auction"] .advance-hint{position:relative;z-index:3;text-shadow:0 2px 3px #000,0 0 7px #000,0 0 12px #100905;color:#f5e3c4}
+/* Explicit vertical gauge bounds: auto height from the column width produced
+   a 35px stage overflow in live 1280×720. The gauge now keeps its authored
+   aspect and both the machine and token tray share a shallow floor plane. */
+.tv .room-live-shot[data-room="risk"] .risk-board{height:clamp(190px,44vh,500px);max-height:100%;min-height:0;align-self:end;align-items:end;transform:translateY(-8vh)}
+.tv .room-live-shot[data-room="risk"] .risk-gauge{height:clamp(150px,40vh,470px);width:auto;aspect-ratio:537/610;max-height:100%;max-width:100%;min-height:0;min-width:0;justify-self:center;align-self:end}
+.tv .room-live-shot[data-room="risk"] .risk-gauge .risk-gauge-art{height:100%;width:100%;object-fit:contain}
+.tv .room-live-shot[data-room="risk"] .risk-stacks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:end;align-self:end;min-width:0;gap:clamp(2px,.6vw,12px);padding-bottom:clamp(12px,3.8vh,42px);position:relative;isolation:isolate;width:100%}
+.tv .room-live-shot[data-room="risk"] .risk-stacks::before{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(30px,7vh,76px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+.tv .room-live-shot[data-room="risk"] .risk-stack{min-width:0;max-width:100%;width:100%;align-items:center;gap:3px}
+.tv .room-live-shot[data-room="risk"] .risk-coin{height:clamp(20px,min(3.9vw,5.1vh),60px)}
+.tv .room-briefing .intro-copy .advance-hint{color:#f0d7b1;text-shadow:0 2px 3px #000,0 0 7px #000;font-weight:650}
+/* Door room: doors are real stage-scale frames at the floor line; not tiny
+   wall buttons. Their numbers live directly in the upper door panel. */
+.tv .room-live-shot[data-room="unique"] .physical-doors{align-self:end;padding-inline:clamp(8px,2.4vw,36px);transform:translateY(12px)}
+.tv .room-live-shot[data-room="unique"] .physical-doors .play-door{width:100%;height:clamp(155px,40vh,460px);min-height:0;align-self:end;position:relative;max-width:100%}
+.tv .room-live-shot[data-room="unique"] .physical-doors .door-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:0}
+.tv .room-live-shot[data-room="unique"] .physical-doors .play-door b{position:absolute;left:50%;bottom:clamp(46px,21vh,240px);transform:translateX(-50%);margin:0;z-index:2;text-shadow:0 2px 5px #000}
+@media(max-width:1050px){.tv .room-live-shot[data-room="unique"] .physical-doors .play-door b{bottom:clamp(32px,8vh,85px);font-size:clamp(16px,3.8vh,32px)}}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal{align-self:end;margin-bottom:clamp(13px,3.5vh,42px);position:relative;isolation:isolate}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal::before{content:"";position:absolute;left:1%;right:1%;top:calc(clamp(90px,31vh,340px) - 7px);height:clamp(24px,5vh,55px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1;pointer-events:none}
+/* Two physical rails on the compact four-slip evidence board, with real
+   painted wood rather than invisible UI geometry. */
+@media(max-width:1050px){
+ .tv .room-theatre[data-room="order"] .order-board::before,.tv .room-theatre[data-room="order"] .order-reveal::before{top:25%;height:17%}
+ .tv .room-theatre[data-room="order"] .order-board::after,.tv .room-theatre[data-room="order"] .order-reveal::after{content:"";position:absolute;left:1%;right:1%;top:75%;height:17%;background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+}
+/* The theatre's anonymous phrase belongs on a real playbill next to the mask. */
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;padding:clamp(24px,4.2vh,52px) clamp(24px,4vw,70px);min-width:0;filter:drop-shadow(0 8px 8px #0008);text-shadow:none}
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div small{color:#754527;text-shadow:none}
+.tv .room-live-shot[data-room="bluff"][data-layout="folio"] .bluff-prop>div strong{color:#2c1e13;text-shadow:none;font-size:clamp(24px,min(3.9vw,6.8vh),76px);line-height:1.04;text-wrap:pretty}
+/* A shallow real shadow under each physical puppet, behind its transparent
+   sprite (not a new card or plaque). */
+.tv .room-outcome-shot[data-layout="grouped"] .scene-actor .avatar,.tv .room-outcome-shot[data-layout="grouped"] .scene-actor .avatar-layered{background-image:radial-gradient(ellipse at center,#130d07da,transparent 68%);background-repeat:no-repeat;background-size:72% clamp(4px,1.3vh,12px);background-position:center bottom}
+.tv .room-outcome-shot[data-room="route"] .room-outcome-note,.tv .room-outcome-shot[data-room="route"] .story-caption,.tv .room-outcome-shot[data-room="route"] .advance-hint,.tv .room-outcome-shot[data-room="auction"] .room-outcome-note,.tv .room-outcome-shot[data-room="auction"] .story-caption,.tv .room-outcome-shot[data-room="auction"] .advance-hint{position:relative;z-index:3;background:radial-gradient(ellipse at center,#160e09d9 12%,#160e0980 65%,transparent 100%);padding:1px clamp(8px,1.8vw,22px);color:#fff0d6;text-shadow:0 2px 4px #000,0 0 7px #000}
+/* The blade enters the actual generated keyhole and rotates around its
+   registered centre. The key base is occluded after insertion, leaving the
+   brass shaft and bow visible; result text belongs on the nearby evidence slip. */
+.tv .room-outcome-shot[data-room="logic"] .logic-unlock-scene{width:min(94%,1220px);height:auto;max-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(12px,3vw,54px);justify-items:center}
+.tv .room-outcome-shot[data-room="logic"] .lock-action{position:relative;height:clamp(150px,34vh,395px);aspect-ratio:1.75;max-width:100%;isolation:isolate;justify-self:center;overflow:visible}
+.tv .room-outcome-shot[data-room="logic"] .lock-action .keyhole{position:absolute;height:100%;width:auto;left:0;top:0;z-index:1;object-fit:contain;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="logic"] .key-pivot{position:absolute;left:24%;top:44%;width:63%;aspect-ratio:582/539;z-index:2;transform-origin:0 0;animation:registeredKeyTurn .9s steps(3,end) calc(var(--outcome-delay,450ms) * .5) both}
+.tv .room-outcome-shot[data-room="logic"] .key-pivot .key-moving{position:absolute;left:-8%;top:-85%;width:100%;height:100%;max-width:none;transform-origin:8% 85%;transform:rotate(44deg);animation:keyOcclusion .9s steps(3,end) calc(var(--outcome-delay,450ms) * .5) both;filter:drop-shadow(0 4px 3px #0008)}
+.tv .room-outcome-shot[data-room="logic"] .lock-click{position:absolute;left:20%;top:38%;width:8%;height:16%;border-radius:50%;box-shadow:0 0 15px #f4c767;opacity:0;z-index:3;animation:lockClick .3s steps(2,end) calc(var(--outcome-delay,450ms) * .5 + .85s) both}
+@keyframes registeredKeyTurn{0%{transform:translate(44%,13%) rotate(-12deg)}40%{transform:translate(13%,3%) rotate(0)}70%{transform:translate(-5%,0) rotate(0)}100%{transform:translate(-15%,-4%) rotate(16deg)}}
+@keyframes keyOcclusion{0%,40%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}70%,100%{clip-path:polygon(0 0,100% 0,100% 100%,43% 100%,0 57%)}}
+@keyframes lockClick{0%{opacity:0}50%{opacity:.75}100%{opacity:0}}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;width:100%;max-width:100%;padding:clamp(23px,3.8vh,44px) clamp(24px,3.4vw,60px);text-align:left;color:#2c1e12;filter:drop-shadow(0 6px 7px #0009);display:grid;gap:clamp(4px,.9vh,12px);min-width:0}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip small{font-weight:800;font-size:clamp(12px,1.7vh,21px);letter-spacing:.1em;color:#795132}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip strong{font:800 clamp(24px,min(3.8vw,5.9vh),64px)/1.08 var(--display);color:#2c1e12;text-wrap:pretty;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.tv .room-outcome-shot[data-room="logic"] .key-pivot{animation:none;transform:translate(-15%,-4%) rotate(16deg)}.tv .room-outcome-shot[data-room="logic"] .key-pivot .key-moving{animation:none;clip-path:polygon(0 0,100% 0,100% 100%,43% 100%,0 57%)}.tv .room-outcome-shot[data-room="logic"] .lock-click{animation:none;opacity:0}}
+/* The kitchen's new central tile wall is the natural order board area.
+   Two painted wall rails sit between the cupboards; paper stays in that
+   physical region rather than extending over dishes and shelves. */
+.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{width:min(68%,1120px);grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vh,30px) clamp(10px,1.8vw,32px);align-items:end;align-self:center;padding:clamp(8px,2vh,22px) 0}
+.tv .room-theatre[data-room="order"] .order-board::before,.tv .room-theatre[data-room="order"] .order-reveal::before{top:41%;height:17%}
+.tv .room-theatre[data-room="order"] .order-board::after,.tv .room-theatre[data-room="order"] .order-reveal::after{content:"";position:absolute;left:1%;right:1%;top:86%;height:17%;background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1}
+.tv .room-theatre[data-room="order"] .order-slip{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;font-size:clamp(15px,min(2.2vw,3.8vh),41px);padding:clamp(13px,2.4vh,30px) clamp(14px,2vw,34px);line-height:1.13;color:#2f2117;min-height:0;text-wrap:pretty;justify-content:center;text-align:center;filter:drop-shadow(0 3px 4px #0007)}
+@media(max-aspect-ratio:4/3){.tv .room-theatre[data-room="order"] .order-board,.tv .room-theatre[data-room="order"] .order-reveal{width:91%}}
+.tv .room-outcome-shot[data-room="unique"] .physical-door-reveal::before{top:calc(clamp(90px,31vh,340px) - 4.2vh - 7px)}
+/* The actual received sequence belongs in a dispatcher's paper log, above
+   the receiver. It must not be hidden between table legs. */
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot{grid-template-rows:auto minmax(0,1fr);align-content:end;gap:clamp(4px,1vh,12px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail{grid-row:1;align-self:start;width:min(99%,900px);max-width:100%;margin:0;padding:clamp(10px,2vh,22px) clamp(12px,2.1vw,38px);background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:clamp(8px,1.3vw,24px);color:#322417;text-shadow:none;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail-title{flex-basis:100%;text-align:left;font-size:clamp(10px,1.4vh,18px);font-weight:800;letter-spacing:.08em;color:#795132}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span{opacity:1;color:#4a3424;font-size:clamp(11px,min(1.35vw,1.9vh),22px);font-weight:740;text-shadow:none;gap:2px}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span.caught{color:#71401e;font-weight:900;border-bottom:2px solid #98632c;padding-bottom:1px}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail .ornament-sprite{height:clamp(21px,4.2vh,48px);width:auto}
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot .radio-board{grid-row:2;align-self:end;margin-bottom:clamp(35px,10vh,110px)}
+.tv .room-theatre[data-room="logic"] .room-folio.short-options .paper-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vh,22px) clamp(10px,2vw,28px)}
+.tv .room-theatre[data-room="logic"] .room-folio.short-options .tv-option .label{font-size:clamp(21px,min(3.3vw,4.9vh),56px);line-height:1.09}
+/* The backstage corkboard is visible behind its actual pinned playbill and
+   ballot. Stay inside its frame at both widescreen and cropped 4:3. */
+.tv .room-live-shot[data-room="bluff"] .bluff-prop,.tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio,.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{width:min(72%,1450px);transform:translateX(5.2vw)}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop>div{max-width:65%;padding:clamp(22px,3.8vh,48px) clamp(20px,3vw,58px)}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop .bluff-mask{max-width:35%;height:clamp(115px,35vh,390px)}
+.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{align-self:center;gap:clamp(5px,.8vh,10px)}
+@media(max-aspect-ratio:4/3){.tv .room-live-shot[data-room="bluff"] .bluff-prop,.tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio,.tv .room-outcome-shot[data-room="bluff"] .vote-reveal{width:94%;transform:translateX(4vw)}}
+.tv .room-outcome-shot[data-room="signal"] .signal-reveal-shot{grid-template-rows:minmax(0,1fr) minmax(0,1.35fr)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail{align-self:end;margin-bottom:clamp(4px,1vh,12px);padding:clamp(13px,2.4vh,24px) clamp(16px,2.1vw,38px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail span{font-size:clamp(12px,min(1.5vw,2.2vh),24px)}
+.tv .room-outcome-shot[data-room="signal"] .signal-trail .ornament-sprite{height:clamp(26px,4.8vh,52px)}
+.tv .room-live-shot[data-room="logic"] .logic-props{translate:-1.5vw 0}
+@media(max-aspect-ratio:4/3){
+ .tv .room-live-shot[data-room="logic"] .logic-props{translate:-4vw 0}
+ .tv .room-live-shot[data-room="bluff"][data-layout="vote"] .bluff-folio{transform:translateX(7vw)}
+ .tv .room-outcome-shot[data-room="bluff"] .vote-reveal{transform:translateX(5.5vw)}
+}
+/* When all selected one object, their real ensemble is outside the object
+   columns, in a reserved floor band. The chosen object still shows count. */
+.tv .room-outcome-shot[data-all-same="true"] .room-set{padding-bottom:clamp(110px,20vh,220px)}
+.tv .room-outcome-shot[data-all-same="true"] .gift-scene,.tv .room-outcome-shot[data-all-same="true"] .physical-door-reveal{align-self:end;margin-bottom:clamp(7px,2vh,22px);position:relative;width:min(98%,1500px)}
+.tv .room-outcome-shot[data-all-same="true"] .room-set>.scene-actors-common{position:absolute;left:1%;right:1%;bottom:0;width:98%;max-width:none;z-index:4}
+.tv .room-outcome-shot[data-all-same="true"] .scene-actors-common .scene-actors{display:grid;grid-template-columns:repeat(var(--actor-count),minmax(0,1fr));gap:clamp(3px,.7vw,12px);align-items:end;justify-items:center;width:100%;max-width:none}
+.tv .room-outcome-shot[data-all-same="true"] .scene-actors-common .scene-actor .avatar{height:clamp(48px,10.5vh,122px)}
+.tv .room-outcome-shot[data-all-same="true"] .gift-result:not([data-group-count="0"]) .gift-layer{filter:drop-shadow(0 0 15px #dca35a75)}
+.tv .room-outcome-shot[data-all-same="true"] .door-result:not([data-group-count="0"]) .door-layer{filter:drop-shadow(0 0 13px #dca35a7a)}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip.numeric-answer{justify-items:center;text-align:center;padding:clamp(22px,3.8vh,44px) clamp(24px,3.4vw,60px)}
+.tv .room-outcome-shot[data-room="logic"] .logic-answer-slip.numeric-answer strong{font:850 clamp(46px,min(7.5vw,8.5vh),112px)/1 Oswald,var(--digits);color:#322216}
+/* The loose key is stored on the actual door; tiny brass nail behind its bow. */
+.tv .room-live-shot[data-room="logic"] .logic-props::after{content:"";position:absolute;left:25%;top:33%;width:clamp(3px,.55vw,9px);height:clamp(3px,.55vw,9px);border-radius:50%;background:#a8793a;box-shadow:0 2px 3px #1a100a;z-index:0}
+/* The station post counter is the same painted wooden plane in the active
+   cipher and in the letter reveal; shelving in the backdrop is never used
+   as a fake UI card or covered by a second unrelated table. */
+.tv .room-live-shot[data-room="word"] .telegram-board{width:min(82%,1320px)}
+.tv .room-live-shot[data-room="word"] .telegram-desk::before{background-image:url('/art/prop-room-shelf.webp')}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal::before{content:"";position:absolute;left:2%;right:2%;bottom:-1%;height:clamp(35px,8vh,85px);background:url('/art/prop-room-shelf.webp') center/100% 100% no-repeat;z-index:-1;filter:drop-shadow(0 6px 6px #0008)}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-envelope,.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-paper{height:86%;bottom:10%}
+@media(max-aspect-ratio:4/3){.tv .room-live-shot[data-room="word"] .telegram-board{width:98%}}
+.tv .room-live-shot[data-room="word"] .telegram-desk::before{left:-3%;right:-3%}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal .letter-envelope{bottom:14%}
+.tv .room-outcome-shot[data-room="word"] .letter-reveal strong{background:none;border:0;border-radius:0;text-shadow:none;color:#2a1c12;padding:0;line-height:1.04}
+/* The station facade is bright like the two other outdoor result scenes;
+   subtle local contrast under clue text keeps the actual scenery visible. */
+.tv .room-outcome-shot[data-room="sequence"] .room-outcome-note,.tv .room-outcome-shot[data-room="sequence"] .story-caption,.tv .room-outcome-shot[data-room="sequence"] .advance-hint{position:relative;z-index:3;background:radial-gradient(ellipse at center,#160e09d9 12%,#160e0980 65%,transparent 100%);padding:1px clamp(8px,1.8vw,22px);color:#fff0d6;text-shadow:0 2px 4px #000,0 0 7px #000}
+.tv .room-live-shot[data-room="bluff"] .bluff-prop>.bluff-term.long-term strong{font-size:clamp(23px,min(2.5vw,5.3vh),50px);overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}

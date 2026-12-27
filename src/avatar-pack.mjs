@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-export const DEFAULT_AVATARS=Object.freeze(Array.from({length:8},(_,i)=>Object.freeze({id:i+1,label:'Герой '+(i+1)})));
+export const DEFAULT_AVATARS=Object.freeze(Array.from({length:8},(_,i)=>Object.freeze({id:i+1,label:['Капля','Пышка','Ёлочка','Кубик','Ушастик','Снежок','Рыжик','Клевер'][i]})));
 export const MOODS=['calm','thinking','answered','happy','sad'];
 // Optional local folder, never downloaded or uploaded by the app.
 export async function loadAvatarPack(dir){
