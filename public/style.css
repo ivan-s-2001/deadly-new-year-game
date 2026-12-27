@@ -383,3 +383,34 @@ body.cinema-world::before{display:none}
 .tv .tree-ornament span{font-size:clamp(14px,min(1.33vw,2.1vh),25px);padding:2px 6px;background:#172b20f0}
 .tv .preview-stage[data-room="memory"] .copy{margin:0}
 @media (max-height:720px){.tv .memory-board{height:clamp(205px,40vh,285px)}.tv .tree-ornament span{font-size:clamp(12px,1.8vh,16px)}.tv .tree-ornament .ornament-sprite{height:clamp(34px,7.6vh,57px)}}
+/* The briefing is a shot, not a slide. A large illustrated still life is
+   composed against the room, with the dossier set in its negative space. */
+.tv .room-still-life .intro-composition{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(20px,4.2vw,82px);width:min(94%,1500px);min-height:0;padding:clamp(4px,1vh,14px) 0;}
+.tv .room-still-life .intro-right{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.intro-right .intro-visual{grid-column:2;grid-row:1}.intro-right .intro-copy{grid-column:1;grid-row:1}
+.intro-visual{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:clamp(165px,43vh,510px);min-width:0;}
+.intro-visual::before{content:'';position:absolute;inset:8% -7%;background:radial-gradient(ellipse at 50% 45%,#c98b3b20,transparent 65%);z-index:-1;pointer-events:none}
+.intro-shadow{position:absolute;left:8%;right:8%;height:12%;bottom:4%;border-radius:50%;background:#15100ac2;filter:blur(16px);z-index:-1;transform:scaleX(.9)}
+.intro-object{position:absolute;display:block;width:94%;height:90%;object-fit:contain;filter:drop-shadow(0 11px 8px #0e090ab0);bottom:6%;left:3%;animation:introObjectSettle .72s steps(3,end) both;transform-origin:50% 90%}
+.intro-visual[data-props="2"] .intro-object-0{width:77%;height:88%;left:7%;bottom:8%;z-index:2}
+.intro-visual[data-props="2"] .intro-object-1{width:57%;height:53%;left:47%;bottom:3%;z-index:3;animation-delay:.12s}
+.intro-visual[data-props="3"] .intro-object-0{width:70%;height:77%;left:16%;bottom:15%;z-index:2}
+.intro-visual[data-props="3"] .intro-object-1{width:46%;height:46%;left:0;bottom:2%;z-index:3;animation-delay:.12s}
+.intro-visual[data-props="3"] .intro-object-2{width:46%;height:46%;left:54%;bottom:0;z-index:4;animation-delay:.22s}
+.room-still-life[data-room="unique"] .intro-object-0{width:40%;height:88%;left:30%;bottom:8%}.room-still-life[data-room="unique"] .intro-object-1{width:35%;height:77%;left:0;bottom:9%}.room-still-life[data-room="unique"] .intro-object-2{width:35%;height:77%;left:65%;bottom:9%}
+.room-still-life[data-room="memory"] .intro-object-0{width:82%;height:94%;left:9%;bottom:5%}.room-still-life[data-room="memory"] .intro-object-1{width:24%;height:28%;left:5%;bottom:0}.room-still-life[data-room="memory"] .intro-object-2{width:37%;height:38%;left:60%;bottom:1%}
+.room-still-life[data-room="order"] .intro-object-1,.room-still-life[data-room="order"] .intro-object-2{width:28%;height:38%;bottom:3%}.room-still-life[data-room="order"] .intro-object-2{left:72%}
+.room-still-life[data-room="risk"] .intro-object-1,.room-still-life[data-room="receipt"] .intro-object-1,.room-still-life[data-room="estimate"] .intro-object-1{width:34%;height:35%;left:64%;bottom:3%}
+@keyframes introObjectSettle{0%{opacity:0;transform:translateY(-13px) rotate(-2deg)}65%{opacity:1;transform:translateY(3px) rotate(.6deg)}100%{opacity:1;transform:none}}
+.intro-copy{display:grid;justify-items:start;gap:clamp(6px,1.2vh,16px);min-width:0;text-align:left;align-content:center;position:relative;isolation:isolate}
+.intro-copy::before{content:'';position:absolute;inset:-12% -10%;background:radial-gradient(ellipse,#0e100bc2 4%,#0e100b30 64%,transparent 80%);z-index:-1;pointer-events:none}
+.tv .room-still-life .intro-copy h1{background:none;padding:0;transform:none;animation:none;color:#f6dfa9;text-shadow:0 3px 8px #160e08,0 1px 1px #000;max-width:100%;font-size:clamp(27px,min(3.9vw,6.6vh),72px);line-height:1.04;text-align:left;text-wrap:balance;letter-spacing:-.025em}
+.tv .room-still-life .intro-copy .variant-caption{font-size:clamp(13px,min(1.7vw,2.1vh),22px);color:#e8bc78;font-weight:650;letter-spacing:.015em;text-align:left}
+.tv .room-still-life .intro-copy .story-caption{font-size:clamp(16px,min(1.75vw,3vh),32px);line-height:1.28;max-width:39ch;text-align:left;text-wrap:pretty;min-height:2.55em;margin:0;color:#f2e7d2}
+.intro-rule-paper{background:url('/art/ui-slip-ivory.webp') center/100% 100% no-repeat;width:100%;padding:clamp(9px,1.7vh,18px) clamp(18px,2.7vw,42px);filter:drop-shadow(0 5px 5px #09070599);text-align:left;transform:rotate(-.6deg);color:#352617}
+.intro-rule-title{display:block;font:800 clamp(10px,1.2vw,17px)/1.1 Golos,var(--font);letter-spacing:.08em;text-transform:uppercase;color:#7a4b29;margin-bottom:.3em}
+.tv .room-still-life .intro-rule-paper .room-criterion{color:#362517;text-shadow:none;font-size:clamp(14px,min(1.65vw,2.55vh),27px);line-height:1.22;margin:0;max-width:none;text-wrap:pretty;text-align:left;font-weight:700}
+.tv .room-still-life .intro-copy .advance-hint{margin:0;font-size:clamp(11px,min(1.05vw,1.85vh),19px);line-height:1.2;text-align:left;max-width:46ch}
+@media (max-width:900px){.tv .room-still-life .intro-composition{width:99%;gap:clamp(12px,2.5vw,25px);grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}.tv .room-still-life .intro-right{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}.intro-visual{height:clamp(135px,39vh,310px)}.intro-rule-paper{padding:10px 19px}}
+@media (max-height:700px){.tv .room-still-life .intro-copy{gap:6px}.tv .room-still-life .intro-copy h1{font-size:clamp(25px,min(4.1vw,6.5vh),44px)}.tv .room-still-life .intro-copy .story-caption{font-size:clamp(14px,min(2vw,2.65vh),20px);line-height:1.23}.intro-rule-paper{padding-block:8px}.tv .room-still-life .intro-rule-paper .room-criterion{font-size:clamp(12px,min(1.8vw,2.5vh),18px)}}
+@media(prefers-reduced-motion:reduce){.intro-object{animation:none}}

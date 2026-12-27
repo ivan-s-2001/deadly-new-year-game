@@ -84,6 +84,13 @@ try:
    if phase in ['questionIntro','questionResult','challengeIntro','challengeResult','finalIntro','finalResult','tieIntro','tieResult']:
     if phase=='challengeIntro':
      rid=s['challenge']['room']['id'];seen.append(rid);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
+     assert tv.locator('.intro-visual .intro-object').count()>=1
+     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object')].every(e=>e.complete&&e.naturalWidth>0)")
+     for width,height in [(1920,1200),(1280,720),(800,600)]:
+      tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' briefing '+str(width)+'x'+str(height),'11-intro-'+rid+'-'+str(width)+'x'+str(height)+'.png')
+      geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
+      assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
+     tv.set_viewport_size({'width':1920,'height':1080})
     if phase=='challengeResult':
      rid=s['challenge']['room']['id'];tv.wait_for_selector('[data-phase="challengeResult"]');check(tv,phase,'13-result-'+rid+'.png')
      if rid=='unique':
