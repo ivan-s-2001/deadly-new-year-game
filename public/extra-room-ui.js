@@ -1,3 +1,4 @@
+import {rotaryDialMarkup} from './rotary-dial.js';
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=(name,cls)=>`<img class="${cls} art" data-art="${name}" src="/art/${name}.webp" alt="">`;
 const pad=(d)=>Array.from({length:d},()=>'?');
@@ -20,7 +21,7 @@ export function extraTV(c,phase){
  return null;
 }
 export function extraPhone(c){
- if(c.kind==='dial')return `<form id="answer-form"><label for="entry">Код из ${Number(c.digits)} цифр</label><input id="entry" inputmode="numeric" pattern="[0-9]{${Number(c.digits)}}" maxlength="${Number(c.digits)}" autocomplete="off" placeholder="${'•'.repeat(c.digits)}" required><button class="action">Отправить код</button></form>`;
+ if(c.kind==='dial')return rotaryDialMarkup(c);
  if(c.kind==='route')return `<div class="extra-actions"><p class="route-counter" id="route-count">0 / ${Number(c.maxSteps)} шагов</p>${routeBoard(c,{phone:true})}<div class="extra-buttons"><button id="route-back" class="action secondary" type="button">Назад</button><button id="route-clear" class="action secondary" type="button">Сбросить</button></div><button id="route-send" class="action">Отправить маршрут</button></div>`;
  if(c.kind==='receipt')return `<div class="extra-actions"><p id="receipt-total" class="receipt-total">0 / ${Number(c.target)} ₽</p>${receiptList(c.items,true)}<button id="receipt-send" class="action">Отправить чек</button></div>`;
  return null;

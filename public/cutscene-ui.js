@@ -29,8 +29,9 @@ function locationShot(location){
  if(!location)return '';
  // A background URL leaves the solid fallback visible if a build's artwork
  // is missing, never a broken image or a wrongly labelled landmark.
+ const glow=['rink','fair','sailboat','krestovaya','red-square'].includes(location.id)?`<div class="seasonal-location-glow" style="--glow-art:url('/art/location-fx-${esc(location.id)}-glow.webp')"></div>`:'';
  const clock=location.id==='square'?`<svg class="sobornaya-clock-layer" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Декоративные часы показывают 23:55"><image href="/art/prop-pocket-watch-new.webp" x="427" y="249" width="130" height="166"/><g transform="translate(492 353)" stroke="#624021" stroke-linecap="round" fill="none">${Array.from({length:12},(_,i)=>`<path d="M0 -43 V-38" transform="rotate(${i*30})" stroke-width="${i%3===0?2.3:1.2}"/>`).join('')}<path d="M0 0 L-1 -24" stroke-width="4"/><path d="M0 0 L-19 -33" stroke-width="2.8"/><circle r="3" fill="#624021"/></g></svg>`:'';
- return `<div class="location-establishing" data-location="${esc(location.id)}" style="--location-art:url('/art/${esc(location.asset)}.webp')"><div class="location-establishing-art"></div>${clock}<span class="location-snow"></span><div class="location-caption"><small>РЫБИНСК · ГОРОДСКОЙ ОРИЕНТИР</small><strong>${esc(location.name)}</strong></div></div>`;
+ return `<div class="location-establishing" data-location="${esc(location.id)}" style="--location-art:url('/art/${esc(location.asset)}.webp')"><div class="location-establishing-art"></div>${glow}${clock}<span class="location-snow"></span><div class="location-caption"><small>РЫБИНСК · ГОРОДСКОЙ ОРИЕНТИР</small><strong>${esc(location.name)}</strong></div></div>`;
 }
 function roomPlate(dest,cls){
  const room=esc(dest),place=esc(roomBackdrop(dest));
@@ -63,7 +64,8 @@ function scoreScene(s,avatar,finale=false){
 export function tvTransition(s,avatar){
  const t=s.transition;if(!t)return '<section class="stage">Переход…</section>';
  const k=t.kind,elapsed=shotElapsed(s),params=`--shot-time:${t.seconds*1000}ms;--shot-offset:-${elapsed}ms`;
- const title=`<div class="shot-caption"><span class="shot-kicker">${k==='arrival'?'31 ДЕКАБРЯ · 23:59':k==='corridor'?'ИГРОВАЯ СЦЕНА':k==='finale'?'ПОСЛЕДНЯЯ НОЧЬ':'ПАНСИОНАТ «МЕТЕЛЬ»'}</span><strong>${esc(t.label)}</strong></div>`;
+ const finaleReason=k==='finale'?({one:'Остался один тёплый гость.',none:'Все гости замёрзли.',limit:'Последнее испытание завершено.'}[s.finalReason]??''):'';
+ const title=`<div class="shot-caption${finaleReason?' finale-reason-caption':''}"${finaleReason?` data-final-reason="${esc(s.finalReason)}"`:''}><span class="shot-kicker">${k==='arrival'?'31 ДЕКАБРЯ · 23:59':k==='corridor'?'ИГРОВАЯ СЦЕНА':k==='finale'?'ПОСЛЕДНЯЯ НОЧЬ':'ПАНСИОНАТ «МЕТЕЛЬ»'}</span><strong>${esc(t.label)}</strong>${finaleReason?`<p class="finale-reason-line">${esc(finaleReason)}</p><p class="finale-reason-after">Даже замёрзшие могут вырваться.</p>`:''}</div>`;
  let body='';
  if(k==='arrival')body=bg('story-exterior-new','shot-layer arrival-new')+`<div class="arrival-dark"></div><div class="arrival-snow" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--snow-x:${(i*41+8)%100}%;--snow-y:${(i*23+4)%100}%;--snow-i:${i}"></i>`).join('')}</div><div class="arrival-credit"><span>РЫБИНСК · 31 ДЕКАБРЯ</span>${pic('title-new','arrival-title')}<b>23:59 · Пансионат «Метель»</b></div>`;
  else if(k==='corridor'){

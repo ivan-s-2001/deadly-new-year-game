@@ -4,6 +4,11 @@ import assert from 'node:assert/strict';
 import {LINES} from '../public/story-lines.js';
 import {quizBank,finals,orders,words,bluffs,logic,sequences,estimates,DYNAMIC_VARIANTS,makeConfiguredChallenge} from '../src/content.mjs';
 import {voiceId} from '../src/question-pack.mjs';
+import {INVENTORY_VARIANTS,createInventoryChallenge} from '../src/inventory-room.mjs';
+import {KITCHEN_SORT_VARIANTS,createKitchenSort} from '../src/kitchen-sort-room.mjs';
+import {RADIO_SYMBOLS,radioQuestion} from '../src/radio-room-v2.mjs';
+import {SNOWBALL_VARIANTS,createSnowballChallenge} from '../src/snowball-room.mjs';
+import {GARLAND_VARIANTS,createGarlandChallenge} from '../src/garland-room.mjs';
 const plan=JSON.parse(await readFile(new URL('../narration/question-voice-plan.json',import.meta.url)));
 async function check(path,expected,story=false){
  const root=new URL('../public/art/'+path+'/',import.meta.url),m=JSON.parse(await readFile(new URL('manifest.json',root)));
@@ -15,10 +20,14 @@ async function check(path,expected,story=false){
 const roomPlan=JSON.parse(await readFile(new URL('../narration/room-voice-plan.json',import.meta.url)));
 const more=JSON.parse(await readFile(new URL('../narration/new-room-voice-plan.json',import.meta.url)));
 const radio=JSON.parse(await readFile(new URL('../narration/radio-voice-plan.json',import.meta.url)));
-const roomExpected=new Map([...roomPlan.lines,...more.lines,...radio.lines].map(c=>[c.id,c.text]));
+const active=JSON.parse(await readFile(new URL('../narration/mechanics-active-voice-plan.json',import.meta.url)));
+const roomExpected=new Map([...roomPlan.lines,...more.lines,...radio.lines,...active.lines].map(c=>[c.id,c.text]));
 const prompts=[...orders.map(x=>x.prompt),...words.map(x=>x.clue),...bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...logic.map(x=>x.text),...sequences.map(x=>x.text),...estimates.map(x=>x.prompt),...DYNAMIC_VARIANTS.signal.map(v=>makeConfiguredChallenge('signal',v,()=>.5,[]).prompt)];
 for(const text of prompts)assert.equal(roomExpected.get(voiceId(text)),text,'Stale room prompt: '+text);
-const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines,...radio.lines].map(c=>c.id));
+const actualActive=[...INVENTORY_VARIANTS.map(v=>createInventoryChallenge(v,()=>.4).prompt),...KITCHEN_SORT_VARIANTS.map(v=>createKitchenSort(v,()=>.4).prompt),...RADIO_SYMBOLS.map(target=>{const t=RADIO_SYMBOLS.filter(x=>x!==target);return radioQuestion({target,signals:[t[0],target,...t.slice(1)]})}),createSnowballChallenge(SNOWBALL_VARIANTS[0],()=>.4,[{id:'one',sparks:1,atRisk:true},{id:'two',sparks:2,atRisk:false}]).prompt,createGarlandChallenge(GARLAND_VARIANTS[0],()=>.4).prompt];
+assert.deepEqual(new Set(active.lines.map(c=>c.id)),new Set(actualActive.map(voiceId)),'Missing spoken dynamic prompt');
+for(const text of actualActive)assert.equal(roomExpected.get(voiceId(text)),text,'Stale active prompt: '+text);
+const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines,...radio.lines,...active.lines].map(c=>c.id));
 for(const q of [...quizBank,...finals])assert.ok(expected.has(voiceId(q.text)),'No recorded question: '+q.text);
 await check('voice',new Set(Object.keys(LINES)),true);
 await check('question-voice',expected);

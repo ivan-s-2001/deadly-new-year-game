@@ -20,6 +20,7 @@ jobs:
           node-version: 24
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: node scripts/verify-voice-release.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -29,11 +30,17 @@ jobs:
       - run: python scripts/lobby-layout.py
       - run: python scripts/stage-controls-qa.py
       - run: python scripts/check-prologue-wardrobe.py
+      - run: python scripts/prologue-qa.py
       - run: python scripts/check-ice-cube.py
+      - run: python scripts/winner-thaw-qa.py
+      - run: python scripts/reaction-rejoin-qa.py
+      - run: REACTION_THAW_ONLY=1 python scripts/reaction-rejoin-qa.py
       - run: python scripts/theatre-voice-qa.py
       - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
+      - run: python scripts/mechanics-voice-qa.py
       - run: python scripts/location-layout.py
       - run: python scripts/road-layout.py
+      - run: python scripts/finale-reason-qa.py
       - run: python scripts/browser-test.py
       - run: python scripts/motion-plate-test.py
       - run: python scripts/quiz-layout.py
@@ -64,7 +71,7 @@ jobs:
   playtest:
     runs-on: ubuntu-latest
     if: (github.event_name == 'push' && (github.ref == 'refs/heads/adaptive-party' || (github.ref == 'refs/heads/director-v2' || github.ref == 'refs/heads/director-v016'))) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,7 +102,7 @@ jobs:
   playtest-full:
     runs-on: ubuntu-latest
     if: (github.event_name == 'push' && (github.ref == 'refs/heads/adaptive-party' || (github.ref == 'refs/heads/director-v2' || github.ref == 'refs/heads/director-v016'))) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Выпуск ')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -122,7 +129,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DeadlyNewYear-full-15-rooms
+          name: DeadlyNewYear-full-17-rooms
           path: playtest-full-output/
   trailer:
     needs: [playtest, playtest-full]
@@ -136,7 +143,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v4
         with:
-          name: DeadlyNewYear-full-15-rooms
+          name: DeadlyNewYear-full-17-rooms
           path: full-recording
       - run: python scripts/cut-playtest-trailer.py
       - uses: actions/upload-artifact@v4
@@ -165,7 +172,7 @@ jobs:
           path: release
       - uses: actions/download-artifact@v4
         with:
-          name: DeadlyNewYear-full-15-rooms
+          name: DeadlyNewYear-full-17-rooms
           path: full-release
       - run: cp full-release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4
       - name: Проверка полноты утверждённой озвучки

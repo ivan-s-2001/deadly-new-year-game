@@ -151,3 +151,20 @@
  content:"";position:absolute;top:-2vh;left:50%;width:clamp(7px,.7vw,12px);aspect-ratio:1;transform:translate(-50%,-15%);z-index:2;
  background:radial-gradient(circle,#ddb77f 12%,#6f4a27 31%,#2c1b10 43%,transparent 49%);pointer-events:none;
 }
+
+/* Character introduction: a closer lens on the original physical rail, not
+   a second chooser or duplicated avatars. Hard cuts are intentional. */
+.tv .opening-prologue[data-intro-shot^="g"] .opening-cast{
+ grid-template-columns:repeat(var(--opening-visible),minmax(0,1fr));
+ width:min(88%,1060px);gap:clamp(16px,4vw,85px);
+ --opening-doll:clamp(100px,min(37vh,25vw,calc(min(84vw,1060px)/var(--opening-visible)*1.333 - 35px)),386px);
+}
+.tv .opening-prologue[data-intro-shot="g0"] .opening-guest:not([data-opening-group="g0"]),
+.tv .opening-prologue[data-intro-shot="g1"] .opening-guest:not([data-opening-group="g1"]),
+.tv .opening-prologue[data-intro-shot="g2"] .opening-guest:not([data-opening-group="g2"]){display:none}
+.tv .opening-prologue[data-intro-shot^="g"] .opening-guest{animation:none}
+.tv .opening-prologue[data-intro-shot^="g"] .opening-name{font:800 clamp(16px,min(2.2vw,3.3vh),35px)/1.08 Golos,var(--font);max-width:22ch}
+.tv .opening-prologue[data-intro-shot^="g"] .opening-heat{font:800 clamp(12px,min(1.7vw,2.1vh),25px)/1 Golos,var(--font);}
+.tv .opening-prologue[data-intro-shot^="g"] .opening-cast::before{left:1%;right:1%;}
+.tv .opening-prologue[data-intro-shot^="g"] .opening-cast::after{left:calc(1% - 5px);right:calc(1% - 5px);}
+@media(max-height:700px){.tv .opening-prologue[data-intro-shot^="g"] .opening-cast{--opening-doll:clamp(100px,min(34vh,24vw,calc(min(84vw,1060px)/var(--opening-visible)*1.333 - 30px)),260px)}}

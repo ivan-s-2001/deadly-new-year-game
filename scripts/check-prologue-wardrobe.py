@@ -35,6 +35,11 @@ def run(n,pw):
    time.sleep(.15)
   for motion in ('no-preference','reduce'):
    tv=browser.new_context(viewport={'width':800,'height':600},reduced_motion=motion,bypass_csp=True).new_page();tv.goto(base+'/tv');tv.wait_for_selector('.opening-puppet')
+   if motion=='no-preference':
+    for i in range((n+2)//3):
+     tv.locator(f'.opening-prologue[data-intro-shot=g{i}]').wait_for(timeout=15000)
+     assert tv.locator('.opening-guest:visible').count()==min(3,n-i*3)
+   tv.locator('.opening-prologue[data-intro-shot=all]').wait_for(timeout=15000)
    if motion=='no-preference':tv.wait_for_function(f"()=>document.querySelectorAll('.opening-cast .puppet-ready').length==={n}")
    for width,height in ((800,600),(1920,1080)):
     tv.set_viewport_size({'width':width,'height':height});tv.wait_for_timeout(3000)

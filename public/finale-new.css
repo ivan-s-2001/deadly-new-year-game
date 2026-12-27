@@ -453,3 +453,41 @@ body:has(.tv:is([data-phase^="final"],[data-phase^="tie"])) #cinema-world .world
  width:calc(var(--credit-img-h)*.75);height:var(--credit-img-h);min-height:0;max-height:var(--credit-img-h);max-width:100%;aspect-ratio:3/4;object-fit:contain
 }
 @media(max-height:700px){.tv .finale-cast-credits{--credit-img-h:24px}}
+
+/* The race can be won by a frozen guest. Keep the final score sheet's
+   original heat history, but stage a real one-way liberation of the winner.
+   The independently painted ice front/back share the existing actor aperture:
+   intact → cracked → melting → free. Server elapsed time also handles reload. */
+.winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one,
+.winner-doll-stage[data-escaped-frozen="true"] .winner-pose-two{
+ animation-duration:4s; /* 35% = 1.4s, the end of the three thaw cels */
+}
+.winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-front{
+ animation:winnerIceFront 1.4s steps(1,end) var(--credits-offset,0ms) both;
+}
+.winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-back{
+ animation:winnerIceBack 1.4s steps(1,end) var(--credits-offset,0ms) both;
+}
+@keyframes winnerIceFront{
+ 0%,32%{opacity:1;background-image:url('/art/puppet-ice-front.webp')}
+ 33%,65%{opacity:1;background-image:url('/art/puppet-ice-crack.webp')}
+ 66%,99%{opacity:.82;background-image:url('/art/puppet-ice-thaw.webp')}
+ 100%{opacity:0;background-image:url('/art/puppet-ice-thaw.webp')}
+}
+@keyframes winnerIceBack{
+ 0%,32%{opacity:1}
+ 33%,65%{opacity:.8}
+ 66%,99%{opacity:.38}
+ 100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-front,
+ .winner-doll-stage[data-escaped-frozen="true"] .winner-pose-one .puppet-ice-back{animation:none!important}
+}
+
+/* The reason the last ordinary round ends belongs to the existing gate shot,
+   rather than a new server-timed interstitial or a scoreboard overlay. */
+.cutscene .finale-entry-stage .finale-reason-caption{width:24%;right:5%;gap:clamp(4px,.9vh,10px)}
+.cutscene .finale-reason-line,.cutscene .finale-reason-after{margin:0;text-wrap:pretty;line-height:1.13;text-shadow:0 2px 6px #000;}
+.cutscene .finale-reason-line{font:800 clamp(16px,min(2.2vw,3.8vh),38px)/1.13 Golos,var(--font);color:#f7d8a1;}
+.cutscene .finale-reason-after{font:650 clamp(13px,min(1.7vw,2.7vh),27px)/1.18 Golos,var(--font);color:#e0d9ce;}

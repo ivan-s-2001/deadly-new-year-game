@@ -1,4 +1,5 @@
-import {maxAuctionBid} from '../public/auction-rules.js';
+import {garlandMask,PORT} from './garland-room.mjs';
+import {wordPuzzle} from '../public/word-ui.js';
 // Server-only synthetic players. No network requests, real-time timers or
 // knowledge of anyone else's submitted answer. Game remains the authority.
 import {seeded, shuffle} from './game.mjs';
@@ -20,21 +21,42 @@ const integer = (rng,min,max) => min+Math.floor(rng()*(max-min+1));
 const norm = v=>String(v??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
 const clamp = (x,min,max) => Math.min(max,Math.max(min,x));
 const think = (rng,ms) => (Math.min(5600,Math.max(300,ms*.68)) - Math.min(780,ms*.20))*rng() + Math.min(780,ms*.20);
-// A bot occasionally knows the answer, not always. Wrong-answer outcomes
-// explicitly choose a distractor so the intended accuracy is not inflated.
-function quizChoice(rng,options,correct,skill){
-  const wrong=options.filter(x=>x!==correct);
-  return rng()<skill||!wrong.length ? correct : pick(rng,wrong);
+// A live test bot has only its phone snapshot and the public TV broadcast.
+// It may reason from visible labels/letters, but there is no answer oracle.
+function guessEstimate(rng,tie){return integer(rng,tie.min,tie.max);}
+const WINTER_WORDS=['ёлка','снег','снеговик','хлопушка','свеча','подарок','гирлянда','варежка','мандарин','конфета','календарь','куранты','фонарь','метель','ключ','салют','оливье','мороз','колокол','снежинка','звезда','шар','снегурочка','дедмороз','самовар','зима','ночь','чайник'];
+function wordAnswer(rng,prompt,skill){
+  const {letters}=wordPuzzle(prompt);const pool=letters.map(x=>norm(x));
+  const matches=WINTER_WORDS.filter(word=>{const left=[...pool];for(const x of norm(word)){const i=left.indexOf(x);if(i<0)return false;left.splice(i,1);}return left.length<=1;});
+  return matches.length&&rng()<skill+.1?pick(rng,matches):pool.length?shuffle(rng,pool).join(''):pick(rng,WINTER_WORDS);
 }
-function estimate(rng,d,skill){
-  if(rng()<.24)return integer(rng,d.min,d.max);
-  const span=Math.max(1,d.max-d.min);
-  const spread=span*(.12+.30*(1-skill));
-  // Never rely on exact knowledge; made-up noisy estimates remain in range.
-  let value=clamp(Math.round(d.target+(rng()-.5)*2*spread),d.min,d.max);
-  if(value===d.target&&d.max>d.min)value=value<d.max?value+1:value-1;
-  return value;
+export function kitchenVisibleAnswer(rng,c,skill){
+  // The actual rule and two printed tags are public. Model errors per item.
+  const accuracy=.70+.28*skill;
+  return c.items.filter(item=>{const matches=c.rules.map(x=>item.tags.includes(x));const good=c.mode==='either'?matches.some(Boolean):c.mode==='one'?matches.filter(Boolean).length===1:matches.every(Boolean);return rng()<accuracy?good:!good;}).map(x=>x.id);
 }
+export function solveVisibleGarland(c,rng=Math.random){
+  // Search a simple reciprocal route through the *public* wire types. Set
+  // just the tiles the found path needs; unused tiles retain their pose.
+  const {rows,cols,source,goal,tiles}=c,dirs=[[-1,0,PORT.N,PORT.S],[0,1,PORT.E,PORT.W],[1,0,PORT.S,PORT.N],[0,-1,PORT.W,PORT.E]];
+  const rotations=tiles.map(t=>t.rotation),used=new Set();
+  const choose=(tile,incoming,outgoing)=>shuffle(rng,[0,1,2,3]).find(r=>{const mask=garlandMask(tile,r);return (mask&incoming)!==0&&(mask&outgoing)!==0;});
+  function search(i,incoming){used.add(i);if(i===goal){const r=choose(tiles[i],incoming,PORT.E);if(r!==undefined){rotations[i]=r;return true;}used.delete(i);return false;}
+   for(const [dr,dc,p,q] of shuffle(rng,dirs)){const row=Math.floor(i/cols)+dr,col=i%cols+dc,j=row*cols+col;if(row<0||row>=rows||col<0||col>=cols||used.has(j))continue;const r=choose(tiles[i],incoming,p);if(r===undefined)continue;if(search(j,q)){rotations[i]=r;return true;}}
+   used.delete(i);return false;
+  }
+  return search(source,PORT.W)?rotations:null;
+}
+function garlandAnswer(rng,c,skill){const solved=solveVisibleGarland(c,rng);if(!solved)return c.tiles.map(t=>t.rotation);if(rng()<skill+.13)return solved;const rough=solved.slice();for(let j=0;j<integer(rng,2,5);j++){const i=integer(rng,0,rough.length-1);rough[i]=(rough[i]+integer(rng,1,3))%4;}return rough;}
+export function radioVisibleAnswer(rng,signal,seen,skill){
+ const candidates=signal.choices.filter(x=>x!==signal.target);let targetStep=[...seen.entries()].find(([,x])=>x===signal.target)?.[0];
+ let before=Number.isInteger(targetStep)?seen.get(targetStep-1):undefined,after=Number.isInteger(targetStep)?seen.get(targetStep+1):undefined;
+ if(rng()>skill+.15)before=undefined;if(rng()>skill+.15)after=undefined;
+ if(!before||!candidates.includes(before))before=pick(rng,candidates.filter(x=>x!==after));
+ if(!after||after===before||!candidates.includes(after))after=pick(rng,candidates.filter(x=>x!==before));
+ return [before,after];
+}
+function snowballAnswer(rng,c,skill){const bank=pick(rng,c.banks).id;if(c.role==='throw')return {type:'throw',bank};if(c.role==='hide')return {type:'hide',bank,cover:rng()<.45+skill*.45};return undefined;}
 
 // Every cell and every receipt price is visible on the public challenge.
 // No secret path or totals are needed.
@@ -88,6 +110,10 @@ export class TestBots {
   #serial=0;
   #memoryKey=null;
   #dialMemory=new Map();
+  #memoryPreview=new Map();
+  #radioSeen=new Map();
+  #inventoryMemory=new Map();
+  #inventorySeen=new Set();
   #bots=new Map();
   constructor(game,{seed='test-bots'}={}){
     this.#game=game;
@@ -128,7 +154,7 @@ export class TestBots {
     const index=g.players.findIndex(p=>p.id===playerId&&p.bot===true);
     if(index<0)throw error('Этот бот уже удалён или не существует.',404);
     g.players.splice(index,1);
-    this.#bots.delete(playerId);this.#pending.delete(playerId);this.#dialMemory.delete(playerId);
+    this.#bots.delete(playerId);this.#pending.delete(playerId);this.#dialMemory.delete(playerId);this.#memoryPreview.delete(playerId);
     g.bump();
     return {removed:true,playerId};
   }
@@ -147,48 +173,55 @@ export class TestBots {
     }
     const memoryKey=g.run+':'+g.index;
     if(memoryKey!==this.#memoryKey||g.phase==='lobby'||g.phase==='complete'){
-      this.#memoryKey=memoryKey;this.#dialMemory.clear();
+      this.#memoryKey=memoryKey;this.#dialMemory.clear();this.#memoryPreview.clear();this.#radioSeen.clear();this.#inventoryMemory.clear();this.#inventorySeen.clear();
     }
-    if(g.phase==='preview'&&g.currentChallenge?.room.id==='dial'&&now<g.deadline){
-      // A single observation of the exact public TV preview. Transitions
-      // between preview and challenge do not clear this memory.
-      const state=g.publicState();
-      if(state.phase==='preview'&&state.challenge?.room?.id==='dial'){
-        const visible=state.challenge.preview;
-        if(Array.isArray(visible)&&visible.every(x=>typeof x==='string'&&/^[0-9]$/.test(x))){
-          for(const [id] of this.#bots)if(!this.#dialMemory.has(id))this.#dialMemory.set(id,visible.join(''));
-        }
+    const tv=g.publicState();
+    if(g.turn!==this.#turn){this.#turn=g.turn;this.#pending.clear();}
+    const visible=tv.challenge;
+    if(tv.phase==='preview'&&now<tv.deadline){
+      if(visible?.room?.id==='dial'&&Array.isArray(visible.preview)&&visible.preview.every(x=>typeof x==='string'&&/^[0-9]$/.test(x))){
+        for(const [id] of this.#bots)if(!this.#dialMemory.has(id))this.#dialMemory.set(id,visible.preview.join(''));
+      }else if(visible?.room?.id==='memory'&&Array.isArray(visible.preview)){
+        for(const [id] of this.#bots)if(!this.#memoryPreview.has(id))this.#memoryPreview.set(id,[...visible.preview]);
+      }else if(visible?.room?.id==='estimate'&&visible.batch&&!this.#inventorySeen.has(visible.batch.index)){
+        const {batch}=visible;this.#inventorySeen.add(batch.index);
+        for(const [id,b] of this.#bots){const rng=seeded(this.#seed+':inventory:'+g.run+':'+g.index+':'+batch.index+':'+b.serial);const counted=batch.items.reduce((n,x)=>n+(x.name===visible.targetItem.name?(rng()<.66+b.skill*.35?1:0):(rng()<.04?1:0)),0);this.#inventoryMemory.set(id,(this.#inventoryMemory.get(id)??0)+counted);}
       }
       return 0;
+    }
+    if(tv.phase==='challenge'&&visible?.room?.id==='signal'){
+      const s=visible.signal;if(s?.active&&Number.isInteger(s.step)&&typeof s.current==='string')this.#radioSeen.set(s.step,s.current);
     }
     if(!ACTION.has(g.phase)||g.deadline===null||now>=g.deadline)return 0;
     const turn=g.turn;
     let count=0;
     for(const [id,b] of this.#bots){
       if(g.turn!==turn)break;
-      const p=g.who(b.token);
-      if(g.answers.has(id)||g.phase==='tieQuestion'&&!g.tieLeaders.includes(id))continue;
+      const state=g.publicState(b.token);
+      if(state.turn!==turn)break;
+      if(state.me?.submitted||state.phase==='tieQuestion'&&!state.me?.canTie)continue;
       // Waiting on the actual TV audio, including any late extension from TV.
-      if(g.readUntil!==null&&now<g.readUntil){this.#pending.delete(id);continue;}
+      if(state.readUntil!==null&&now<state.readUntil){this.#pending.delete(id);continue;}
       let plan=this.#pending.get(id);
       if(!plan){
         const rng=seeded(this.#seed+':'+g.run+':'+turn+':'+b.serial);
-        const signal=g.phase==='challenge'&&g.currentChallenge?.room.id==='signal';
-        plan={turn,rng,due:now+think(rng,g.deadline-now),wantsSignal:signal&&rng()<b.skill+.10,signalStep:null};
+        plan={turn,rng,due:now+think(rng,g.deadline-now),radioReady:false,signalStep:null};
         this.#pending.set(id,plan);
       }
-      if(g.phase==='challenge'&&g.currentChallenge?.room.id==='signal'){
-        const s=g.signalNow();
-        if(!s?.active||s.step<1)continue;
-        if(plan.signalStep!==s.step){
-          plan.signalStep=s.step;
-          // Actual reaction to a visible symbol, not foresight of its order.
-          const match=s.current===s.target;
-          plan.due=match===plan.wantsSignal?now+integer(plan.rng,240,850):Infinity;
+      if(state.phase==='challenge'&&state.challenge?.room.id==='signal'){
+        const s=state.challenge.signal;
+        if(typeof s?.ready==='boolean'){
+          // Pair is submitted only AFTER all symbols have actually aired.
+          if(!s.ready)continue;
+          if(!plan.radioReady){plan.radioReady=true;plan.due=now+integer(plan.rng,350,1200);}
+        }else{
+          // Compatibility with a legacy one-tap room, observed not predicted.
+          if(!s?.active||s.current!==s.target)continue;
+          if(plan.signalStep!==s.step){plan.signalStep=s.step;plan.due=now+integer(plan.rng,240,850);}
         }
       }
       if(now<plan.due)continue;
-      const value=this.#choose(p,b,plan.rng);
+      const value=this.#choose(state,id,b,plan.rng);
       if(value===undefined)continue;
       // Game.answer rechecks phase + turn and validates every move.
       try {g.answer(b.token,{turn,value});count++;}
@@ -198,46 +231,28 @@ export class TestBots {
     if(g.turn!==turn){this.#turn=g.turn;this.#pending.clear();}
     return count;
   }
-  #choose(p,b,rng){
-    const g=this.#game;
-    const skill=b.skill;
-    if(g.phase==='question'||g.phase==='finalQuestion'){
-      const q=g.phase==='question'?g.quizPlan[g.index]:g.finalPlan[g.finalIndex];
-      return quizChoice(rng,q.options.map(x=>x.id),q.correct,skill);
-    }
-    if(g.phase==='tieQuestion')return estimate(rng,g.tieData,skill);
-    const {room,data:d}=g.currentChallenge;
-    if(g.phase==='bluffVote'){
-      const options=d.votes.filter(x=>!d.authorship.get(x.id)?.includes(p.id)).map(x=>x.id);
-      if(options.length)return quizChoice(rng,options,d.trueVote,skill*.85);
-      return;
-    }
-    switch(room.id){
-      case 'memory':return quizChoice(rng,d.choices,d.correct,skill+.1);
-      case 'logic':case 'sequence':return quizChoice(rng,d.choices.map(x=>x.id),d.correct,skill);
-      case 'boxes':return rng()<.27 ? [...d.choices].sort((a,b)=>b.value-a.value)[0].id : pick(rng,d.choices).id;
+  #choose(state,id,b,rng){
+    const skill=b.skill,c=state.challenge;
+    if(state.phase==='question'||state.phase==='finalQuestion')return pick(rng,state.question.options).id;
+    if(state.phase==='tieQuestion')return guessEstimate(rng,state.tie);
+    if(state.phase==='bluffVote')return pick(rng,c.choices.filter(x=>x.id!==c.own))?.id;
+    switch(c.room.id){
+      case 'memory':{const remembered=this.#memoryPreview.get(id),lost=remembered?.filter(x=>!c.remaining.includes(x)).find(x=>c.choices.includes(x));return lost&&rng()<skill+.18?lost:pick(rng,c.choices.filter(x=>x!==lost).length?c.choices.filter(x=>x!==lost):c.choices);}
+      case 'logic':case 'sequence':return pick(rng,c.choices).id;
+      case 'boxes':return rng()<.27?[...c.choices].sort((a,b)=>b.value-a.value)[0].id:pick(rng,c.choices).id;
       case 'risk':return pick(rng,[1,1,2,2,3]);
-      case 'unique':return pick(rng,d.choices);
-      case 'auction':return integer(rng,0,maxAuctionBid(p.score));
-      case 'estimate':return estimate(rng,d,skill);
-      case 'signal':return 'catch';
-      case 'dial':{
-        const visible=g.publicState().challenge;
-        return dialAnswer(rng,visible.digits,this.#dialMemory.get(p.id),skill);
-      }
-      case 'route':return routeAnswer(rng,g.publicState().challenge,skill);
-      case 'receipt':return receiptAnswer(rng,g.publicState().challenge,skill);
-      case 'order':{
-        if(rng()<skill*.68)return [...d.correct];
-        const value=shuffle(rng,d.choices);
-        if(value.every((x,i)=>x===d.correct[i])&&value.length>1)[value[0],value[1]]=[value[1],value[0]];
-        return value;
-      }
-      case 'word':return rng()<skill*.8?pick(rng,d.accept):pick(rng,['снег','хлопушка','свеча','подарок','гирлянда'].filter(x=>!d.accept.some(y=>norm(y)===x)));
-      case 'bluff':{
-        const list=[...(d.decoys??[]),...FALLBACK_BLUFFS].filter(x=>norm(x)!==norm(d.truth)&&x.length<=100);
-        return list[b.serial%list.length]??'Неучтённое распоряжение коменданта';
-      }
+      case 'unique':return pick(rng,c.choices);
+      case 'auction':return integer(rng,0,c.maxBid);
+      case 'estimate':return clamp(this.#inventoryMemory.get(id)??integer(rng,c.min,c.max),c.min,c.max);
+      case 'signal':return typeof c.signal?.ready==='boolean'?radioVisibleAnswer(rng,c.signal,this.#radioSeen,skill):'catch';
+      case 'dial':return dialAnswer(rng,c.digits,this.#dialMemory.get(id),skill);
+      case 'route':return routeAnswer(rng,c,skill);
+      case 'receipt':return receiptAnswer(rng,c,skill);
+      case 'order':return c.kind==='kitchen-sort'?kitchenVisibleAnswer(rng,c,skill):shuffle(rng,c.choices);
+      case 'word':return wordAnswer(rng,c.prompt,skill);
+      case 'bluff':return FALLBACK_BLUFFS[b.serial%FALLBACK_BLUFFS.length]??'Неучтённое распоряжение коменданта';
+      case 'garland':return garlandAnswer(rng,c,skill);
+      case 'snowball':return snowballAnswer(rng,c,skill);
       default:return undefined;
     }
   }

@@ -1,4 +1,4 @@
-"""Eight authored Rybinsk establishing views from actual Game snapshots.
+"""Thirteen authored Rybinsk establishing views from actual Game snapshots.
 Runs all four TV ratios, checks loaded real assets and fallback, saves screenshots.
 """
 import os,json,subprocess,pathlib,socket,urllib.request,time
@@ -16,6 +16,12 @@ try:
  let g=new Game({seed:'street-test'});g.join({name:'Тест'});g.join({name:'Гость'});let s=g.publicState(),seen=new Set(),x=[];
  for(const room of rooms){const location=locationForRoom(room);if(seen.has(location.id))continue;seen.add(location.id);x.push({location,s:{...s,phase:'transition',transition:shotMeta('corridor','challengeIntro',{room}),serverNow:s.phaseStarted+550}})}console.log(JSON.stringify(x));
  """],cwd=root))
+ assert len(samples)==13,(len(samples),[x['location']['id'] for x in samples])
+ # Optional scoped repeat of the two new shots, all four ratios.
+ selection=os.environ.get('LOCATION_QA_IDS','').split(',') if os.environ.get('LOCATION_QA_IDS') else None
+ if selection:
+  samples=[x for x in samples if x['location']['id'] in selection]
+  assert len(samples)==len(selection), selection
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
   page=browser.new_page();current={'sample':samples[0]['s']}
@@ -34,6 +40,11 @@ try:
     r=page.locator('.location-caption').evaluate("""e=>{let a=e.getBoundingClientRect();return {bounds:a.toJSON(),width:innerWidth,height:innerHeight,client:[e.clientWidth,e.clientHeight],scroll:[e.scrollWidth,e.scrollHeight]}}""")
     assert r['bounds']['left']>=-1 and r['bounds']['right']<=width+1 and r['bounds']['top']>=-1 and r['bounds']['bottom']<=height+1 and r['scroll'][0]<=r['client'][0]+2 and r['scroll'][1]<=r['client'][1]+2,(loc['id'],width,height,r)
     assert page.locator('.location-establishing').evaluate("e=>getComputedStyle(e).opacity")== '1'
+    if loc['id'] in ('rink','fair','sailboat','krestovaya','red-square'):
+     glow=page.locator('.seasonal-location-glow')
+     assert glow.count()==1,loc['id']
+     g=glow.evaluate("""async e=>{const base=document.querySelector('.location-establishing-art'),c=document.querySelector('.location-caption'),box=n=>{let r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]},read=async n=>{let s=getComputedStyle(n),src=s.backgroundImage.slice(5,-2),i=new Image();i.src=src;await i.decode();return [i.naturalWidth,i.naturalHeight,s.backgroundSize,s.backgroundPosition]};return {base:await read(base),glow:await read(e),bbox:box(base),gbox:box(e),mix:getComputedStyle(e).mixBlendMode,interaction:getComputedStyle(e).pointerEvents,captionDepth:Number(getComputedStyle(c).zIndex),glowDepth:Number(getComputedStyle(e).zIndex),overflow:getComputedStyle(e.parentElement).overflow}}""")
+     assert g['base']==g['glow'] and g['bbox']==g['gbox'] and g['mix']=='screen' and g['interaction']=='none' and g['captionDepth']>g['glowDepth'] and g['overflow']=='hidden',(loc['id'],width,height,g)
     page.screenshot(path=str(out/f"location-{loc['id']}-{width}x{height}.jpg"),quality=92)
    print(loc['id'],'4 sizes OK',flush=True)
   # Missing artwork: no missing-image icon, only neutral matte with text.

@@ -586,3 +586,5 @@
    subtle local contrast under clue text keeps the actual scenery visible. */
 .tv .room-outcome-shot[data-room="sequence"] .room-outcome-note,.tv .room-outcome-shot[data-room="sequence"] .story-caption,.tv .room-outcome-shot[data-room="sequence"] .advance-hint{position:relative;z-index:3;background:radial-gradient(ellipse at center,#160e09d9 12%,#160e0980 65%,transparent 100%);padding:1px clamp(8px,1.8vw,22px);color:#fff0d6;text-shadow:0 2px 4px #000,0 0 7px #000}
 .tv .room-live-shot[data-room="bluff"] .bluff-prop>.bluff-term.long-term strong{font-size:clamp(23px,min(2.5vw,5.3vh),50px);overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}
+.storm-warning{font:800 clamp(12px,1.8vh,22px)/1.16 Golos,system-ui,sans-serif;color:#63271b;margin:.3em 0}
+.live-storm-warning{display:inline-block;background:#142b36d9;color:#e4f2ff;padding:.25em .6em;border-radius:4px;text-shadow:none}

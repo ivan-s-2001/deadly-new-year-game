@@ -33,13 +33,13 @@ export function speechPlan(s){
   const roles=s.players??[];
   const role=roles.some(p=>p.atRisk&&p.sparks>0)&&roles.some(p=>!p.atRisk&&p.sparks>0)?'banter-safe-room':null;
   // Role briefing only once; later rooms are allowed to breathe.
-  return [story.id,s.challenge?.knownRoom?null:story.follow,s.round===1?role:null].filter(Boolean);
+  return [s.challenge?.stormWarn,story.id,s.challenge?.knownRoom?null:story.follow,s.round===1?role:null].filter(Boolean);
  }
  if(s.phase==='challengeResult'){
   // Reveal and reaction first.  The evidence is a separate beat; do not
   // repeat a generic death line after the actual death reaction.
   const guest=addressedGuest(s,null,reaction);
-  return [guest?.nameVoice,reaction,s.result?.newClue===false?null:story.id].filter(Boolean);
+  return [guest?.nameVoice,['freeze-again','thaw'].includes(story.follow)?story.follow:reaction,s.result?.newClue===false?null:story.id].filter(Boolean);
  }
  if(s.phase==='finalIntro')return [story.id,(s.round??1)<5?'final-revelation':null,story.follow].filter(Boolean);
  if(s.phase==='questionResult'||s.phase==='finalResult'||s.phase==='tieResult'){
