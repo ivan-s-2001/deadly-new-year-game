@@ -1,0 +1,33 @@
+name: 'Озвучка: новые зимние испытания'
+on:
+  push:
+    branches: [qwen-mechanics-dec27]
+    paths: [.github/workflows/qwen-mechanics.yml, narration/story-lines.json, scripts/synthesize-qwen-narrator.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install scipy numpy huggingface_hub librosa soundfile qwen-tts
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: python scripts/synthesize-qwen-narrator.py --ids prologue-rules rule-prologue-adaptive room-estimate rule-estimate clue-estimate room-order rule-order clue-order room-signal rule-signal clue-signal room-snowball rule-snowball clue-snowball room-garland rule-garland clue-garland storm-two storm-three freeze freeze-again thaw --shard ${{ matrix.shard }} --shards 5 --out output/qwen-mechanics-${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-mechanics-${{ matrix.shard }}
+          path: output/qwen-mechanics-${{ matrix.shard }}/
