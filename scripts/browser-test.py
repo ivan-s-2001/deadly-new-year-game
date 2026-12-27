@@ -85,6 +85,10 @@ try:
     if phase=='challengeIntro':
      rid=s['challenge']['room']['id'];seen.append(rid);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
      assert tv.locator('.intro-visual .intro-object').count()>=1
+     if rid=='word':
+      assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundImage.includes('envelope-opening.webp')")
+      tv.wait_for_timeout(1200);tv.screenshot(path=str(out/'11-intro-word-open.jpg'),type='jpeg',quality=92)
+      assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundPositionX==='100%'")
      tv.wait_for_function("() => [...document.querySelectorAll('.intro-object')].every(e=>e.complete&&e.naturalWidth>0)")
      for width,height in [(1920,1200),(1280,720),(800,600)]:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' briefing '+str(width)+'x'+str(height),'11-intro-'+rid+'-'+str(width)+'x'+str(height)+'.png')
@@ -160,6 +164,8 @@ try:
     if rid=='auction':
      cap=state(pt)['challenge']['maxBid']; assert phone.locator('.room-controls-auction button:disabled').count()==5-cap
     if rid=='word':
+     assert tv.locator('.telegram-envelope').evaluate("e=>e.complete&&e.naturalWidth===440")
+     assert tv.locator('.telegram-desk').count()==1
      cases=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {words} from './src/content.mjs';console.log(JSON.stringify(words));"],cwd=root))
      correct=next(x['answer'] for x in cases if x['clue']==c['prompt']).lower()
      pool=phone.locator('[data-letter]');assert pool.count()>=4

@@ -15,3 +15,4 @@ test('all 12 telegrams contain valid scrambled letter sets, not hidden answers',
 test('repeated letters have independent inventory, manual Ё still matches Е',()=>{
  const l=['А','Б','А','Е'];assert.deepEqual([...usedTiles(l,'ааё')],[0,2,3]);assert.deepEqual([...usedTiles(l,'ааа')],[0,2]);assert.equal(usedTiles(l,'').size,0);
 });
+test('telegram board carries the opened prop into the playable scene',()=>{const html=wordBoard('Шифр: АБВГ.');assert.match(html,/prop-word-open\.webp/);assert.match(html,/telegram-desk/);assert.equal((html.match(/class="telegram-tile"/g)||[]).length,4)});

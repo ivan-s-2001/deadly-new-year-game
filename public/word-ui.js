@@ -13,7 +13,7 @@ export function usedTiles(letters,value){
 }
 export function wordBoard(prompt){
  const {letters}=wordPuzzle(prompt);
- return '<div class="telegram-board"><div class="telegram-tiles" aria-label="Буквы шифра">'+letters.map((l,i)=>`<span class="telegram-tile" style="--tilt:${i%3-1}deg;--i:${i}">${esc(l)}</span>`).join('')+'</div><p>Соберите слово на телефоне</p></div>';
+ return `<div class="telegram-board"><div class="telegram-desk" style="--letter-count:${letters.length||1}"><img class="telegram-envelope" src="/art/prop-word-open.webp" alt="Распечатанная телеграмма"><div class="telegram-tiles" aria-label="Буквы шифра">${letters.map((l,i)=>`<span class="telegram-tile" style="--tilt:${i%3-1}deg;--i:${i}">${esc(l)}</span>`).join('')}</div></div><p>Соберите слово на телефоне</p></div>`;
 }
 export function wordController(prompt){
  const {letters}=wordPuzzle(prompt);

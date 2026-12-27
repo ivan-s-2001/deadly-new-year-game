@@ -469,3 +469,16 @@ body.cinema-world::before{display:none}
 .tv .scene-actor .scene-actor-score b{font-size:clamp(17px,3.8vh,38px);line-height:1;font-weight:800}
 .tv .scene-actor .scene-actor-score small{font:700 clamp(9px,min(1.05vw,1.65vh),18px)/1.1 Golos,var(--font);color:#e4d7b6;max-width:100%;text-overflow:ellipsis;overflow:hidden}
 @media(max-height:720px){.tv .scene-actor .scene-actor-score b{font-size:clamp(15px,3.1vh,25px)}}
+/* The seal is broken once, in three aligned stop-motion frames. The opened
+   envelope survives the cut into the puzzle and into the answer reveal. */
+.room-still-life[data-room="word"] .intro-object-0{visibility:hidden}
+.envelope-opening{position:absolute;height:83%;aspect-ratio:440/484;max-width:94%;bottom:11%;left:50%;transform:translateX(-50%);background:url('/art/motion/envelope-opening.webp') 0% center/300% 100% no-repeat;z-index:2;filter:drop-shadow(0 11px 8px #0e090ab0);animation:envelopeBreak 1.65s steps(1,end) both}
+@keyframes envelopeBreak{0%{background-position:0% center}35%{background-position:50% center}70%,100%{background-position:100% center}}
+.telegram-board{width:min(99%,1450px)}
+.telegram-desk{display:grid;grid-template-columns:minmax(90px,.25fr) minmax(0,1fr);align-items:end;gap:clamp(10px,2.4vw,36px);width:100%;padding:0 3% clamp(12px,2.5vh,28px);position:relative;isolation:isolate;min-width:0}
+.telegram-desk::before{content:'';position:absolute;inset:auto 0 0;height:clamp(62px,13vh,155px);background:url('/art/prop-stage-table.webp') center bottom/100% 100% no-repeat;z-index:-1;filter:drop-shadow(0 10px 10px #0f0908b0)}
+.telegram-envelope{height:clamp(105px,26vh,270px);width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 9px 5px #0f0908b0)}
+.telegram-desk .telegram-tiles{display:grid;grid-template-columns:repeat(var(--letter-count),minmax(0,1fr));gap:clamp(4px,.75vw,13px);width:100%;align-items:center;margin-bottom:clamp(4px,1.3vh,16px)}
+.telegram-desk .telegram-tile{width:100%;max-width:116px;font-size:clamp(20px,min(4.5vw,7.5vh),76px)}
+@media(max-width:900px){.telegram-desk{grid-template-columns:minmax(74px,.19fr) minmax(0,1fr);padding-inline:1%;gap:8px}.telegram-desk .telegram-tile{font-size:clamp(18px,4vw,34px)}.telegram-envelope{height:clamp(90px,18vh,140px)}}
+@media(prefers-reduced-motion:reduce){.room-still-life[data-room="word"] .intro-object-0{visibility:visible}.envelope-opening{display:none}}
