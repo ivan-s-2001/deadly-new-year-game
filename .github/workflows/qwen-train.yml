@@ -1,0 +1,33 @@
+name: 'Озвучка: игрушечная станция'
+on:
+  push:
+    branches: [qwen-train-dec27]
+    paths: [.github/workflows/qwen-train.yml, narration/corrected-room-voice-plan.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install scipy numpy huggingface_hub librosa soundfile qwen-tts
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: python scripts/synthesize-qwen-corrected-prompts.py --shard ${{ matrix.shard }} --shards 4 --out output/qwen-train-${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-train-${{ matrix.shard }}
+          path: output/qwen-train-${{ matrix.shard }}/
