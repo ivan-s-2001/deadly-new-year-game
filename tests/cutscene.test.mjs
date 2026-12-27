@@ -30,3 +30,38 @@ test('каждый кинематографический эффект и все
  }
  for(const id of ['dial','route','receipt'])await fs.access(new URL('../public/art/audio/amb-'+ambientFor({phase:'challenge',challenge:{room:{id}}})+'.ogg',import.meta.url));
 });
+import {plateMarkup,plateTime,MOTION_PLATES} from '../public/shot-video.js';
+test('кинопланы синхронизируются с сервером и не закрывают выбор комнаты',async()=>{
+ for(const [kind,plate] of Object.entries(MOTION_PLATES)){
+  await fs.access(new URL('../public/art/motion/'+plate.file,import.meta.url));
+  assert.match(plateMarkup(kind),/muted playsinline/);
+  assert.equal(plateTime(kind,750,3),.75);
+  assert.equal(plateTime(kind,plate.until,3),null);
+ }
+ const s={phase:'transition',phaseStarted:1000,serverNow:1700,transition:{kind:'corridor',seconds:3.8,label:'Подарки',room:{id:'boxes'}}};
+ const html=tvScene(s);
+ assert.ok(html.indexOf('shot-video-corridor')<html.indexOf('shot-destination'));
+ assert.ok(html.indexOf('shot-destination')<html.indexOf('shot-door-leaf'));
+ assert.match(html,/scene-boxes\.webp/);
+ assert.equal(plateMarkup('question'),'');
+});
+import {PRACTICALS,practicalMarkup} from '../public/practical-world.js';
+test('локальные источники света и окна существуют для каждой игровой локации',()=>{
+ for(const scene of ['quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','story-table','story-exterior']){
+  assert.ok(PRACTICALS[scene]?.lights.length,scene);
+  assert.match(practicalMarkup(scene),/practical-lamp/);
+  if(!PRACTICALS[scene].outdoor)assert.match(practicalMarkup(scene),/practical-window/);
+ }
+ assert.equal(practicalMarkup('missing'),'');
+});
+import {puppetFrame} from '../public/puppet-motion.js';
+test('спрайтовые реакции возвращаются в зафиксированную позу и не перескакивают в чужую эмоцию',async()=>{
+ for(let id=1;id<=8;id++){
+  await fs.access(new URL('../public/art/motion/puppet-'+String(id).padStart(2,'0')+'.webp',import.meta.url));
+  for(const [m,row] of [['calm',0],['thinking',1],['answered',2],['happy',3],['sad',4]]){
+   assert.deepEqual(puppetFrame(m,0,id),{row,col:0});
+   assert.equal(puppetFrame(m,500,id).row,row);
+   if(row>=2)assert.deepEqual(puppetFrame(m,99999,id),{row,col:6});
+  }
+ }
+});

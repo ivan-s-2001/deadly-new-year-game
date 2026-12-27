@@ -1,4 +1,5 @@
-import {shotElapsed,shotWorld} from './cutscene.js';
+import {shotElapsed} from './cutscene.js';
+import {plateMarkup} from './shot-video.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pic=(name,cls)=>`<img class="${cls}" src="/art/${esc(name)}.webp" alt="" draggable="false">`;
 const bg=(id,cls='shot-layer')=>pic('scene-'+id,cls);
@@ -7,10 +8,10 @@ export function tvTransition(s){
  const k=t.kind,elapsed=shotElapsed(s),params=`--shot-time:${t.seconds*1000}ms;--shot-offset:-${elapsed}ms`;
  const title=`<div class="shot-caption"><span class="shot-kicker">${k==='arrival'?'31 ДЕКАБРЯ · 23:59':k==='corridor'?'ПАНСИОНАТ «МЕТЕЛЬ»':k==='finale'?'ПОСЛЕДНЯЯ НОЧЬ':'ПАНСИОНАТ «МЕТЕЛЬ»'}</span><strong>${esc(t.label)}</strong></div>`;
  let body='';
- if(k==='arrival')body=bg('story-exterior','shot-layer shot-arrival')+`<div class="shot-arrival-vignette"></div>`+title;
+ if(k==='arrival')body=bg('story-exterior','shot-layer shot-arrival')+plateMarkup(k)+`<div class="shot-arrival-vignette"></div>`+title;
  else if(k==='corridor'){
    const dest=t.room?.id??'quiz';
-   body=bg('corridor','shot-layer shot-corridor')+bg(dest,'shot-layer shot-destination')+
+   body=bg('corridor','shot-layer shot-corridor')+plateMarkup(k)+bg(dest,'shot-layer shot-destination')+
    `<div class="shot-portal-close"><div class="shot-portal">${bg(dest,'shot-door-interior')}${pic('prop-interior-door','shot-door-leaf')}</div></div>`+title;
  }else if(k==='return'){
    body=bg(t.fromRoom??'quiz','shot-layer shot-return-from')+bg('corridor','shot-layer shot-return-to')+

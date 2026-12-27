@@ -262,3 +262,53 @@ body.cinema-world::before{display:none}
 .tv:has(.cast .guest:nth-child(6)) .question-stage.long-question{gap:clamp(4px,.75vh,9px)}
 @media(max-height:780px){.tv:has(.cast .guest:nth-child(6)) .question-stage.long-question .q-header h2{font-size:clamp(17px,min(2.65vw,3.65vh),30px)}.tv:has(.cast .guest:nth-child(6)) .question-stage.long-question .paper-answers .tv-option{min-height:clamp(32px,5.75vh,52px);padding-block:5px}}
 @media(max-height:650px){.tv:has(.cast .guest:nth-child(6)){gap:10px}.tv:has(.cast .guest:nth-child(6)) .question-stage .paper-answers .tv-option{min-height:clamp(29px,5.5vh,47px);padding-block:4px}.tv:has(.cast .guest:nth-child(6)) .question-stage{gap:4px}}
+
+
+/* Generated moving plates never cover the actual destination or timing UI. */
+.shot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;visibility:hidden;opacity:0}
+.shot-video[data-ready="true"]{visibility:visible;opacity:1}
+.shot-video-corridor[data-ready="true"]{animation:plateCorridor var(--shot-time) ease-out var(--shot-offset) both}
+@keyframes plateCorridor{0%,32%{opacity:1}50%{opacity:.55}65%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.shot-video{display:none!important}}
+
+
+/* Real fixed-camera environment: the painted room does not move after arrival.
+   Each lamp is aligned to its original position; snow is confined to windows. */
+.practical-stage{position:absolute;left:50%;top:50%;width:max(100vw,177.683vh);height:max(100vh,56.28vw);transform:translate(-50%,-50%);pointer-events:none;overflow:hidden}
+.practical-lamp{position:absolute;left:var(--x);top:var(--y);width:var(--r);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffe2aa5e 0%,#ffb65124 25%,#ff963f0e 45%,transparent 71%);mix-blend-mode:screen;animation:practicalLamp var(--period) ease-in-out var(--phase) infinite;opacity:.35}
+@keyframes practicalLamp{0%,100%{opacity:.30}13%{opacity:.53}17%{opacity:.22}22%{opacity:.48}60%{opacity:.63}77%{opacity:.37}}
+.practical-window{position:absolute;overflow:hidden;opacity:.28;mask-image:radial-gradient(ellipse,#000 40%,#0007 65%,transparent 90%)}
+.practical-window::before,.practical-window::after{content:"";position:absolute;inset:-40% -50%;background-image:radial-gradient(circle,#e5f3ffb0 0 1px,transparent 1.8px);background-size:39px 47px;animation:windowSnow 9s linear var(--phase) infinite}
+.practical-window::after{background-size:67px 71px;background-image:radial-gradient(circle,#d5ecff86 0 1.4px,transparent 2.4px);animation-duration:14s}
+@keyframes windowSnow{to{transform:translate(39px,47px)}}
+@media(prefers-reduced-motion:reduce){.practical-lamp,.practical-window:before,.practical-window:after{animation:none!important}.practical-window{display:none}}
+
+
+/* No AI camera moves on gameplay screens. Only the original lamp and glass
+   receive the clipped moving overlay; a feathered fade returns to still art. */
+.practical-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:0;mask-image:radial-gradient(ellipse 11% 22% at 27% 38%,#000 40%,#0008 64%,transparent 100%),radial-gradient(ellipse 14% 34% at 96% 24%,#000 40%,#0008 73%,transparent 100%);mask-composite:add}
+.practical-plate[data-ready="true"]{animation:idlePlate 9.4s linear both}
+@keyframes idlePlate{0%{opacity:0}13%,79%{opacity:.9}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.practical-plate{display:none!important}}
+
+
+/* Sprite atlas is drawn at the exact original portrait slot. Its canvas has
+   no independent scale or screen shift, so names and scores cannot jump. */
+.puppet-slot{position:relative;display:block;width:100%;min-width:0}
+.puppet-slot .avatar{display:block}
+.puppet-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;visibility:hidden;filter:drop-shadow(0 7px 5px #0009);pointer-events:none}
+.puppet-slot.puppet-ready .avatar{opacity:0!important;animation:none!important}
+.puppet-slot.puppet-ready .puppet-canvas{visibility:visible}
+.puppet-slot .avatar.offline+.puppet-canvas{opacity:.45}
+.puppet-slot .avatar.frozen+.puppet-canvas{filter:grayscale(.45) hue-rotate(35deg) drop-shadow(0 0 10px #a4d5dd80)}
+.tv .guest[data-freeze="true"] .puppet-slot.puppet-ready .puppet-canvas{animation:puppet-freeze .95s cubic-bezier(.2,.8,.25,1) var(--react-delay,0ms) both}
+.tv .guest[data-thaw="true"] .puppet-slot.puppet-ready .puppet-canvas{animation:puppet-thaw .85s ease-out var(--react-delay,0ms) both}
+@media(prefers-reduced-motion:reduce){.puppet-slot.puppet-ready .avatar{opacity:1!important}.puppet-slot.puppet-ready .puppet-canvas{display:none!important}}
+
+/* Lobby is a theatrical character introduction rather than a tiny status row.
+   Keep the larger dolls here only; question and room layouts retain their
+   established content-safe portrait scale. */
+.tv[data-phase="lobby"] .cast{max-height:34vh;gap:clamp(7px,1.5vw,25px)}
+.tv[data-phase="lobby"] .guest .avatar{height:clamp(70px,19vh,220px)}
+.tv[data-phase="lobby"]:has(.cast .guest:nth-child(6)) .guest .avatar{height:clamp(48px,15vh,168px)}
+@media(max-height:700px){.tv[data-phase="lobby"] .guest .avatar{height:clamp(44px,15vh,114px)}}
