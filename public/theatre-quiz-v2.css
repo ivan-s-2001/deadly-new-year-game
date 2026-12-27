@@ -1,0 +1,451 @@
+/* Corridor theatre, 31 December. Only the question, verdict and score use this
+   stylesheet. No layout card is a decoration: puppets, light, clock and walls
+   are separate layers and the text remains clear from the far end of a room. */
+.tv[data-phase="question"],
+.tv[data-phase="questionResult"]{
+ --quiz-doll:clamp(52px,min(13.2vh,8.5vw),145px);
+ --quiz-roster-height:calc(var(--quiz-doll) + clamp(38px,5.4vh,60px));
+ --quiz-title:#fff0d6;--quiz-accent:#eac67e;
+ --quiz-left:clamp(25px,6.6vw,128px);
+ --quiz-right:clamp(25px,6.6vw,128px);
+ padding:0 var(--quiz-left) clamp(6px,1vh,14px);
+ grid-template-areas:"cast" "stage" "status";
+ grid-template-rows:var(--quiz-roster-height) minmax(0,1fr) max-content;
+ gap:0;isolation:isolate;
+}
+.tv[data-phase="questionResult"]{grid-template-areas:"stage" "status";grid-template-rows:minmax(0,1fr) max-content}
+.tv[data-phase="question"]::before,.tv[data-phase="questionResult"]::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 51% 42%,#06080521 0%,#080e0b21 42%,#02050344 75%,#020503bb 100%);
+}
+.tv[data-phase="question"]>.tv-header,.tv[data-phase="questionResult"]>.tv-header{
+ grid-area:status;position:relative;opacity:.78;align-items:end;justify-content:space-between;gap:12px;
+}
+.tv[data-phase="question"]>.tv-header .tv-title,.tv[data-phase="questionResult"]>.tv-header .tv-title{
+ display:block;color:#b9b09b;font:800 clamp(10px,1vw,17px)/1.1 Golos,var(--font);
+}
+.tv[data-phase="question"]>.tv-header .tv-title small,.tv[data-phase="questionResult"]>.tv-header .tv-title small{display:none}
+.tv[data-phase="question"]>.tv-header .tv-meta,.tv[data-phase="questionResult"]>.tv-header .tv-meta{gap:4px;}
+.tv[data-phase="question"]>.tv-header .tv-meta .room-number,.tv[data-phase="questionResult"]>.tv-header .tv-meta .room-number{display:none}
+.tv[data-phase="question"]>.tv-header .tv-meta button,.tv[data-phase="questionResult"]>.tv-header .tv-meta button{
+ font-size:clamp(9px,.8vw,15px);min-height:23px;padding:4px 6px;background:#0a0e0a40;border:0;border-radius:2px;box-shadow:none;
+}
+.tv[data-phase="question"]>.tv-header .tv-meta button:hover,.tv[data-phase="questionResult"]>.tv-header .tv-meta button:hover{background:#e8c48a;color:#342314}
+.tv[data-phase="question"] .sound-panel,.tv[data-phase="questionResult"] .sound-panel{top:auto;bottom:calc(100% + 10px)}
+
+/* Rope reaches the head even where an avatar sprite contains transparent
+   padding. The sprite always covers the small lower rope section. */
+.tv[data-phase="question"]>.cast.quiz-cast,.tv .quiz-verdict .quiz-cast{
+ width:min(100%,1080px);max-width:100%;
+ height:var(--quiz-roster-height);min-height:var(--quiz-roster-height);
+ max-height:none;display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));
+ margin:0 auto;padding:clamp(8px,2.1vh,22px) 0 8px;align-items:start;gap:clamp(3px,1vw,18px);
+ position:relative;isolation:isolate;
+}
+.tv[data-phase="question"]>.cast.quiz-cast{grid-area:cast}
+.tv[data-phase="question"]>.cast.quiz-cast::before{display:none}
+.tv .quiz-cast .quiz-puppet-role{
+ min-width:0;width:100%;height:auto;position:relative;isolation:isolate;
+}
+.tv .quiz-cast .quiz-puppet-role::before{
+ content:"";position:absolute;top:-3vh;left:50%;height:calc(var(--quiz-doll)*.52 + 3vh);
+ width:clamp(1.2px,.13vw,2.5px);z-index:0;
+ background:linear-gradient(90deg,#6e5233,#baa581 46%,#776040 78%,#493821);
+ box-shadow:1px 0 2px #0008;pointer-events:none;
+}
+.tv[data-phase="question"]>.cast.quiz-cast .guest,.tv .quiz-verdict .quiz-cast .guest{
+ display:grid;justify-items:center;align-content:start;align-items:start;align-self:start;
+ position:relative;z-index:1;min-width:0;width:100%;gap:3px;padding:0;
+ background:none!important;box-shadow:none!important;border:0!important;isolation:isolate;
+ animation:none;
+}
+.tv[data-phase="question"]>.cast.quiz-cast .guest::before{display:none}
+.tv[data-phase="question"]>.cast.quiz-cast .avatar,.tv .quiz-verdict .quiz-cast .avatar{
+ width:100%;height:var(--quiz-doll);max-width:100%;object-fit:contain;object-position:center bottom;
+}
+.tv .quiz-cast .avatar-layered,.tv .quiz-cast .puppet-slot{height:var(--quiz-doll);width:100%;max-width:100%}
+.tv .quiz-cast .puppet-canvas{width:100%;height:100%;object-fit:contain}
+.tv[data-phase="question"]>.cast.quiz-cast .guest-name,.tv .quiz-verdict .quiz-cast .guest-name{
+ display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ border:0;background:none!important;box-shadow:none;color:#f8e4c4;padding:0;
+ font:750 clamp(10px,min(1.22vw,1.9vh),21px)/1.15 Golos,var(--font);text-shadow:0 2px 6px #000;
+}
+.tv[data-phase="question"]>.cast.quiz-cast .guest-name.long,.tv .quiz-verdict .quiz-cast .guest-name.long{font-size:clamp(9px,min(1.05vw,1.75vh),18px);}
+.tv[data-phase="question"]>.cast.quiz-cast .guest-result,.tv .quiz-verdict .quiz-cast .guest-result{
+ position:relative;min-height:1.15em;max-width:100%;display:flex;justify-content:center;align-items:center;
+ color:#f1d2a0;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:700 clamp(9px,min(.89vw,1.5vh),17px)/1.15 Golos,var(--font);
+ text-shadow:0 2px 4px #000;padding:0;
+}
+.tv[data-phase="question"]>.cast.quiz-cast .guest.ready .guest-result{color:#d5eabf}
+.tv .quiz-cast .quiz-actor-delta{font:800 .95em/1 Oswald,Golos,sans-serif;color:#d9eab7}
+.tv .quiz-cast .effect-icons{position:absolute;top:3px;right:4%;display:flex;flex-direction:column;gap:1px;}
+.tv .quiz-cast .effect-token .effect-art{width:clamp(11px,1.5vw,25px);height:clamp(11px,1.5vw,25px)}
+.tv .quiz-cast [data-verdict="ghost"] .guest-result{color:#aacee8}
+.tv .quiz-verdict .quiz-cast [data-verdict] .guest-result{opacity:0;animation:quizRole .3s steps(2,end) var(--role-delay,0ms) both;}
+.tv .quiz-verdict .quiz-cast [data-verdict="risk"] .guest-result{color:#ffb6a4}
+.tv .quiz-verdict .quiz-cast [data-verdict="safe"] .guest-result{color:#cbe3a8}
+.tv .quiz-verdict .quiz-cast [data-verdict]::after{
+ content:"";position:absolute;inset:9% -8% 8%;z-index:-1;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at center,var(--role-light),transparent 71%);
+ animation:quizRole .45s steps(3,end) var(--role-delay,0ms) both;
+}
+.tv .quiz-verdict .quiz-cast [data-verdict="safe"]{--role-light:#a6c46836}
+.tv .quiz-verdict .quiz-cast [data-verdict="risk"]{--role-light:#b232283d}
+.tv .quiz-verdict .quiz-cast [data-verdict="ghost"]{--role-light:#4b9fc64b}
+@keyframes quizRole{from{opacity:0}to{opacity:1}}
+
+/* Read order: central question; a clean cut to left/right; staggered variants.
+   The two text copies never overlap in opacity. The server's readUntil
+   controls the countdown; presentation is not an independent time limit. */
+.tv .theatrical-quiz{
+ grid-area:stage;display:grid;grid-template-rows:minmax(0,1fr);
+ align-content:stretch;align-items:center;justify-items:center;width:100%;min-height:0;
+ animation:none;position:relative;
+}
+.tv .theatrical-quiz .question-stage{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);
+ grid-template-rows:minmax(0,1fr) max-content;align-content:center;align-items:center;
+ gap:clamp(12px,2.3vw,42px);width:min(100%,1440px);max-width:100%;min-height:0;height:100%;
+ padding:clamp(8px,2.8vh,30px) 0 clamp(12px,4.2vh,47px);
+ position:relative;
+}
+.tv .theatrical-quiz .q-header{
+ grid-column:1;grid-row:1;display:grid;justify-items:start;align-content:center;gap:clamp(9px,1.5vh,20px);
+ min-width:0;width:100%;align-items:start;
+ animation:quizQuestionCut .15s steps(1,end) calc(1250ms + var(--quiz-offset,0ms)) both;
+}
+.tv .quiz-kicker{
+ display:block;font:800 clamp(12px,min(1.25vw,2vh),23px)/1.15 Golos,var(--font);
+ letter-spacing:.15em;color:#e3b970;text-shadow:0 2px 5px #000;text-transform:uppercase;
+}
+.tv .theatrical-quiz .q-header h2,.tv .theatrical-quiz .long-question .q-header h2{
+ flex:none;min-width:0;max-width:100%;width:100%;margin:0;
+ color:var(--quiz-title);font:800 clamp(23px,min(3.35vw,5.15vh),60px)/1.12 var(--display);
+ letter-spacing:-.012em;text-align:left;text-wrap:pretty;overflow-wrap:anywhere;
+ text-shadow:0 3px 8px #000,0 1px 2px #000;
+}
+.tv .theatrical-quiz .long-question .q-header h2{font-size:clamp(20px,min(2.85vw,4.6vh),51px)}
+.tv .theatrical-quiz .very-long-question .q-header h2{font-size:clamp(17px,min(2.44vw,3.8vh),44px);line-height:1.17}
+.tv .theatrical-quiz .question-body{
+ grid-column:2;grid-row:1;display:block;min-width:0;width:100%;
+ animation:none;
+}
+.tv .theatrical-quiz .paper-answers{
+ display:flex;flex-direction:column;gap:clamp(9px,2.35vh,27px);width:100%;max-width:none;min-height:0;
+}
+.tv .theatrical-quiz .paper-answers .tv-option{
+ display:grid;grid-template-columns:clamp(32px,4.1vw,72px) minmax(0,1fr);align-items:center;gap:.45em;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--quiz-title);
+ height:auto;min-height:0;padding:0 3px;rotate:none;filter:none;
+ text-shadow:0 3px 8px #000,0 1px 2px #000;
+ animation:quizVariantCut .35s steps(3,end) calc(1460ms + var(--idx,0)*110ms + var(--quiz-offset,0ms)) both;
+}
+.tv .theatrical-quiz .paper-answers .tv-option::before,.tv .theatrical-quiz .paper-answers .tv-option::after{display:none}
+.tv .theatrical-quiz .paper-answers .tv-option .number{
+ color:var(--quiz-accent);background:none!important;box-shadow:none!important;
+ font:800 clamp(35px,min(4.5vw,7.3vh),82px)/.93 Oswald,var(--digits);
+ transform:rotate(-4deg);text-shadow:0 3px 5px #000
+}
+.tv .theatrical-quiz .paper-answers .tv-option .label{
+ font:700 clamp(19px,min(2.65vw,4.15vh),47px)/1.2 Golos,var(--font);min-width:0;
+ overflow-wrap:anywhere;text-wrap:pretty;color:var(--quiz-title);
+}
+.tv .theatrical-quiz .quiz-many-options .paper-answers{gap:clamp(5px,1.25vh,14px)}
+.tv .theatrical-quiz .quiz-many-options .paper-answers .tv-option .number{font-size:clamp(25px,min(3.5vw,5.7vh),64px)}
+.tv .theatrical-quiz .quiz-long-options .paper-answers .tv-option .label{font-size:clamp(16px,min(2.35vw,3.25vh),35px);line-height:1.16}
+.tv .theatrical-quiz .quiz-dense-options .paper-answers .tv-option .label{font-size:clamp(14px,min(1.82vw,2.8vh),30px);line-height:1.12}
+.tv .theatrical-quiz .quiz-establish{
+ position:absolute;display:grid;align-content:center;justify-items:center;gap:clamp(9px,1.5vh,20px);
+ inset:0 6% 14%;z-index:3;pointer-events:none;text-align:center;padding:0;
+ transform:none;animation:quizCenterCut 1.25s steps(1,end) var(--quiz-offset,0ms) both;
+}
+.tv .theatrical-quiz .quiz-establish strong{
+ font:800 clamp(28px,min(4.9vw,7.2vh),88px)/1.12 var(--display);
+ color:var(--quiz-title);text-wrap:balance;overflow-wrap:anywhere;
+ text-shadow:0 4px 10px #000;max-width:min(100%,30ch);
+}
+.tv .theatrical-quiz .very-long-question .quiz-establish strong{font-size:clamp(23px,min(4vw,5.7vh),64px)}
+@keyframes quizCenterCut{0%,99%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes quizQuestionCut{from{opacity:0}to{opacity:1}}
+@keyframes quizVariantCut{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.tv .theatrical-quiz .quiz-floor{
+ grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;
+ align-self:end;width:100%;animation:quizQuestionCut .15s steps(1,end) calc(1500ms + var(--quiz-offset,0ms)) both;
+}
+.tv .quiz-floor .quiz-time{display:flex;align-items:center;justify-self:start;gap:clamp(6px,1vw,18px);}
+.tv .quiz-floor .clock{min-width:0;width:clamp(60px,10vh,115px);max-height:14vh;height:auto;
+ aspect-ratio:.86;font-size:clamp(24px,4vh,48px);flex:none;}
+.tv .quiz-floor .clock .time{font-size:.77em}
+.tv .quiz-floor .quiz-time-text{font:700 clamp(11px,min(1.15vw,1.9vh),20px)/1.2 Golos,var(--font);text-align:left;color:#e8d1b0;text-shadow:0 2px 5px #000}
+.tv .quiz-floor .quiz-time-reading{display:none}
+.tv .quiz-floor .is-reading .quiz-time-playing{display:none}
+.tv .quiz-floor .is-reading .quiz-time-reading{display:inline}
+.tv .quiz-floor .is-reading .clock .time{opacity:.52}
+.tv .theatrical-quiz .quiz-floor .answer-status{
+ grid-row:auto;grid-column:auto;display:flex;justify-self:center;align-self:end;
+ text-align:center;white-space:nowrap;font:750 clamp(11px,min(1.45vw,2.05vh),22px)/1.2 Golos,var(--font);
+ color:#e3ceb0;text-shadow:0 2px 5px #000;animation:none;margin:0;
+}
+.tv .quiz-floor .answer-status span{color:#edce8f;}
+.tv .quiz-subtitle{
+ position:absolute;z-index:5;pointer-events:none;bottom:clamp(3px,1.1vh,14px);left:20%;right:20%;
+ margin:0;color:#e4d1af;font:700 clamp(10px,min(1.2vw,2vh),20px)/1.25 Golos,var(--font);
+ text-align:center;text-shadow:0 2px 6px #000,0 0 6px #000;
+}
+.tv .theatrical-quiz .quiz-subtitle:not(:empty){bottom:clamp(44px,12vh,130px)}
+
+/* Correct answer gets the whole room. The old variants stay for an instant,
+   then physically leave. Each verdict is next to its original guest. */
+.tv .theatrical-verdict.quiz-verdict{
+ grid-area:stage;display:grid;grid-template-rows:var(--quiz-roster-height) minmax(0,1fr) max-content;
+ align-items:start;justify-items:center;align-content:stretch;
+ min-height:0;width:100%;gap:0;animation:none;
+}
+.tv .theatrical-verdict .quiz-verdict-cast{grid-row:1;grid-column:1}
+.tv .quiz-outcome-stage{
+ grid-row:2;grid-column:1;display:grid;align-items:center;justify-items:center;
+ min-height:0;width:100%;height:100%;position:relative;
+}
+.tv .quiz-outcome-stage .quiz-last-options{
+ position:absolute;z-index:1;inset:clamp(8px,2.8vh,30px) 0 clamp(12px,4.2vh,47px);
+ width:min(100%,1440px);margin:auto;
+ display:grid;grid-template-columns:1fr 1.13fr;gap:clamp(12px,2.3vw,42px);align-items:center;
+ pointer-events:none;animation:quizOptionsLeave .45s steps(3,end) var(--quiz-offset,0ms) both;
+}
+.tv .quiz-last-question{font:800 clamp(21px,min(3.35vw,5.15vh),60px)/1.12 var(--display);color:var(--quiz-title);text-align:left;overflow-wrap:anywhere;text-shadow:0 3px 8px #000;}
+.tv .quiz-last-options.long-question .quiz-last-question{font-size:clamp(20px,min(2.85vw,4.6vh),51px)}
+.tv .quiz-last-options.very-long-question .quiz-last-question{font-size:clamp(17px,min(2.44vw,3.8vh),44px)}
+.tv .quiz-last-options .paper-answers{width:100%;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,16px)}
+.tv .quiz-last-options.quiz-many-options .paper-answers{gap:clamp(4px,.75vh,8px)}
+.tv .quiz-last-options .paper-answers .tv-option{
+ display:grid;grid-template-columns:clamp(32px,4.1vw,72px) minmax(0,1fr);background:none!important;border:0!important;box-shadow:none!important;
+ min-height:0;padding:0 3px;gap:.45em;filter:none;animation:none;rotate:none;color:var(--quiz-title)
+}
+.tv .quiz-last-options .paper-answers .tv-option::before,.tv .quiz-last-options .paper-answers .tv-option::after{display:none}
+.tv .quiz-last-options .paper-answers .tv-option .number{font:800 clamp(30px,min(4.5vw,7vh),75px)/.96 Oswald,var(--digits);color:var(--quiz-accent);background:none!important}
+.tv .quiz-last-options .paper-answers .tv-option .label{font:700 clamp(18px,min(2.65vw,4.15vh),47px)/1.2 Golos,var(--font);color:var(--quiz-title)}
+.tv .quiz-last-options.quiz-long-options .paper-answers .tv-option .label{font-size:clamp(15px,min(2.35vw,3.25vh),35px)}
+.tv .quiz-last-options.quiz-dense-options .paper-answers .tv-option .label{font-size:clamp(14px,min(1.82vw,2.8vh),30px)}
+@keyframes quizOptionsLeave{0%{opacity:1}50%{opacity:.62;transform:translateY(-2px)}100%{opacity:0;visibility:hidden;transform:translateY(-12px)}}
+.tv .quiz-verdict .quiz-outcome{
+ width:min(94%,1240px);max-width:100%;max-height:100%;min-height:0;display:grid;align-content:center;justify-items:center;
+ gap:clamp(8px,1.65vh,20px);padding:clamp(12px,2vh,24px) 0;
+ animation:quizAnswerCut .4s steps(3,end) calc(460ms + var(--quiz-offset,0ms)) both;
+}
+.tv .quiz-outcome .quiz-repeat-question{
+ font:700 clamp(15px,min(1.8vw,2.7vh),31px)/1.23 Golos,var(--font);
+ color:#e3cfad;max-width:64ch;text-wrap:pretty;text-shadow:0 2px 5px #000;overflow-wrap:anywhere;
+}
+.tv .quiz-verdict .quiz-outcome .verdict-answer{
+ width:100%;max-width:100%;display:flex;justify-content:center;align-items:center;
+ gap:clamp(9px,2vw,32px);animation:none;min-width:0;
+}
+.tv .quiz-outcome .verdict-letter{
+ flex:none;font:900 clamp(57px,min(7.5vw,12vh),146px)/.9 Oswald,var(--digits);
+ color:var(--quiz-accent);transform:rotate(-6deg);text-shadow:0 4px 7px #000;
+}
+.tv .quiz-verdict .quiz-outcome .verdict-answer h2{
+ min-width:0;max-width:17ch;margin:0;font:850 clamp(34px,min(5.5vw,8.3vh),94px)/1.06 var(--display);
+ color:#fff1d2;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 3px 10px #000;
+}
+.tv .quiz-verdict .quiz-outcome.quiz-long-options .verdict-answer h2{font-size:clamp(26px,min(4vw,6.3vh),68px);max-width:26ch}
+.tv .quiz-outcome .quiz-explanation{
+ max-width:67ch;font:650 clamp(15px,min(1.6vw,2.6vh),29px)/1.25 Golos,var(--font);
+ color:#ebd9b8;text-wrap:pretty;text-shadow:0 2px 6px #000;overflow-wrap:anywhere;
+}
+.tv .quiz-outcome .quiz-summary{
+ font:750 clamp(12px,min(1.42vw,2.25vh),24px)/1.2 Golos,var(--font);
+ color:#f0bb82;text-wrap:balance;text-shadow:0 2px 5px #000;
+}
+.tv .theatrical-verdict .quiz-next-hint{
+ grid-row:3;grid-column:1;justify-self:center;margin-bottom:clamp(4px,1.3vh,16px);
+ color:#d5c1a0;font:700 clamp(10px,min(1.05vw,1.7vh),18px)/1.2 Golos,var(--font);
+ opacity:.85;text-shadow:0 2px 5px #000;
+}
+.tv .theatrical-verdict .quiz-subtitle{bottom:clamp(22px,6vh,66px);}
+@keyframes quizAnswerCut{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* Full-width wooden score theatre. One common rail and stable guest slots;
+   numbers count to the actual total, and the old/new heights share a scale.
+   Names, totals and the independent warmth status have separate lines. */
+.cutscene .score-theatre{background:#120c09;animation:scoreSceneClean var(--shot-time) linear var(--shot-offset) both;}
+.cutscene .score-theatre.score-before-final{animation:scoreFinalClean var(--shot-time) linear var(--shot-offset) both;}
+.cutscene .score-theatre::before{background:radial-gradient(ellipse at center,#1d0d0500 25%,#170b0950 70%,#060302b0 100%)}
+.cutscene .score-heading{
+ top:5.7%;left:0;right:0;font:850 clamp(26px,3.35vw,66px)/1.08 var(--display);letter-spacing:.11em;
+ text-transform:uppercase;color:#eab46f;text-shadow:0 3px 6px #180800;
+}
+.cutscene .score-dolls{
+ inset:18% 9% 9%;display:grid;grid-template-columns:repeat(var(--score-players),minmax(0,1fr));gap:clamp(3px,1.1vw,22px);
+ align-items:start;position:absolute;isolation:isolate;
+}
+.cutscene .score-dolls::before{
+ content:"";position:absolute;top:0;left:-2%;right:-2%;height:clamp(4px,.8vh,9px);background:linear-gradient(#96714c,#3a1c12 62%,#211008 90%);box-shadow:0 2px 2px #000a;z-index:1;
+}
+.cutscene .score-puppet.guest{
+ z-index:0;align-items:center;align-self:start;min-width:0;width:100%;display:flex;gap:clamp(3px,.55vh,8px);
+ top:var(--score-top);animation:scoreTravel 1.2s steps(3,end) calc(640ms + var(--score-i)*50ms + var(--shot-offset,0ms)) both;
+}
+.cutscene .score-puppet .score-string{
+ bottom:calc(100% - var(--score-rope-end,5vh));left:50%;width:clamp(1px,.12vw,2.6px);height:80vh;z-index:-1;
+ background:linear-gradient(90deg,#765335,#bc9668 50%,#45311e);box-shadow:1px 1px 3px #150705;
+}
+.cutscene .score-puppet .score-number{z-index:1;position:relative;display:grid;justify-items:center;align-items:center;gap:3px;white-space:nowrap;
+ font:800 clamp(23px,min(3vw,4.9vh),55px)/1 Oswald,var(--digits);color:#fff1cf;text-shadow:0 2px 7px #080301,0 0 4px #080301;
+}
+.cutscene .score-puppet .score-number .score-amount{display:block;color:#fff4d8}
+.cutscene .score-puppet .score-number small{
+ min-height:1em;font:750 clamp(10px,min(1.25vw,1.8vh),19px)/1 Golos,var(--font);
+ color:#cde2af;text-shadow:0 2px 4px #000;
+}
+.cutscene .score-puppet .score-number small.negative{color:#ffb6a4}
+.cutscene .score-puppet .avatar{
+ height:clamp(52px,min(18.5vh,10.5vw),210px);width:100%;object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(3px 7px 4px #120802);
+}
+.cutscene .score-puppet .avatar.frozen{filter:grayscale(.45) hue-rotate(35deg) drop-shadow(0 0 9px #a4d5dd80)}
+.cutscene .score-puppet .avatar-layered,.cutscene .score-puppet .puppet-slot{width:100%;height:clamp(52px,min(18.5vh,10.5vw),210px)}
+.cutscene .score-puppet .score-guest-name{
+ max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f2dcb9;
+ font:750 clamp(10px,min(1.3vw,1.95vh),22px)/1.2 Golos,var(--font);text-shadow:0 2px 5px #140600;
+}
+.cutscene .score-puppet .score-heat{color:#f2ba74;font:700 clamp(10px,min(1.03vw,1.7vh),19px)/1.1 Golos,var(--font);text-shadow:0 2px 4px #000;}
+.cutscene .score-puppet .score-heat.frozen{color:#a9cddd}
+.cutscene .score-footnote{
+ position:absolute;left:8%;right:8%;bottom:4%;margin:0;text-align:center;color:#e9ceb0;
+ font:750 clamp(12px,min(1.3vw,2vh),22px)/1.15 Golos,var(--font);text-shadow:0 2px 5px #140600;
+}
+@keyframes scoreSceneClean{0%{opacity:0}7%,96%{opacity:1}100%{opacity:0}}
+@keyframes scoreFinalClean{0%{opacity:0}4%,47%{opacity:1}51%,100%{opacity:0;visibility:hidden}}
+@keyframes scoreTravel{from{top:var(--score-old)}to{top:var(--score-top)}}
+
+/* The next room's quiz is a shot, not a generic pop-up about itself. */
+.cutscene[data-shot="question"] .quiz-round-number{
+ position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.6em;
+ color:#efd199;text-shadow:0 4px 12px #000;animation:quizRoundSlate var(--shot-time) steps(3,end) var(--shot-offset) both;
+}
+.cutscene[data-shot="question"] .quiz-round-number span{
+ font:850 clamp(20px,min(2.3vw,4.1vh),42px)/1.1 Golos,var(--font);text-transform:uppercase;letter-spacing:.16em;
+}
+.cutscene[data-shot="question"] .quiz-round-number strong{
+ font:900 clamp(95px,min(15vw,30vh),270px)/.93 Oswald,var(--digits);letter-spacing:.03em;transform:rotate(-4deg);
+}
+.cutscene[data-shot="question"] .quiz-round-number b{font:850 clamp(33px,min(5vw,8vh),92px)/1.1 var(--display)}
+@keyframes quizRoundSlate{0%{opacity:0;transform:scale(.94)}16%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@media(max-width:900px){
+ .tv[data-phase="question"],.tv[data-phase="questionResult"]{--quiz-doll:clamp(45px,11.3vh,82px);--quiz-roster-height:calc(var(--quiz-doll) + 52px);--quiz-left:clamp(14px,4.4vw,40px);--quiz-right:var(--quiz-left)}
+ .tv[data-phase="question"]>.tv-header .tv-title,.tv[data-phase="questionResult"]>.tv-header .tv-title{display:none}
+ .tv[data-phase="question"]>.tv-header,.tv[data-phase="questionResult"]>.tv-header{justify-content:flex-end}
+ .tv .theatrical-quiz .question-stage{gap:clamp(9px,2vw,18px)}
+ .tv .quiz-outcome-stage .quiz-last-options{gap:clamp(9px,2vw,18px)}
+ .cutscene .score-dolls{inset-inline:6%}
+}
+@media(max-height:700px){
+ .tv .theatrical-quiz .question-stage{padding:9px 0 20px;gap:14px}
+ .tv .theatrical-quiz .paper-answers{gap:9px;}
+ .tv .theatrical-quiz .quiz-many-options .paper-answers{gap:5px}
+ .tv .theatrical-quiz .quiz-floor .clock{width:clamp(45px,8.7vh,65px);max-height:10vh}
+ .tv .quiz-outcome-stage .quiz-last-options{inset:9px 0 20px;gap:14px}
+ .tv .quiz-verdict .quiz-outcome{gap:8px;padding:8px 0}
+ .tv .quiz-outcome .quiz-repeat-question,.tv .quiz-outcome .quiz-explanation{font-size:clamp(12px,2.5vh,18px)}
+ .cutscene .score-dolls{inset-block:17% 8%}
+}
+@media(prefers-reduced-motion:reduce){
+ .tv .theatrical-quiz .quiz-establish,.tv .quiz-outcome-stage .quiz-last-options{display:none}
+ .tv .theatrical-quiz .q-header,.tv .theatrical-quiz .paper-answers .tv-option,.tv .theatrical-quiz .quiz-floor,
+ .tv .quiz-verdict .quiz-outcome,.tv .quiz-verdict .quiz-cast [data-verdict] .guest-result,
+ .tv .quiz-verdict .quiz-cast [data-verdict]::after,.cutscene .score-puppet.guest,.cutscene .quiz-round-number{animation:none;opacity:1;transform:none}
+ .cutscene .score-theatre{animation:none;opacity:1}
+ /* Finale uses a hard state cut, never a permanently blocking overlay. */
+ .cutscene .score-theatre.score-before-final{animation:none;opacity:1}
+ .cutscene .score-theatre.score-before-final[data-score-cut="done"]{display:none}
+}
+.cutscene .score-dolls .score-slot{position:relative;width:100%;height:100%;min-width:0;align-self:stretch}
+.cutscene .score-dolls .score-slot .score-puppet.guest{position:absolute;inset-inline:0;top:var(--score-top)}
+.cutscene .score-dolls .score-rope{
+ position:absolute;z-index:-1;left:50%;top:0;width:clamp(1.2px,.13vw,2.4px);
+ height:calc(var(--score-top) + clamp(6vh,9vw,14vh));transform:translateX(-50%);
+ background:linear-gradient(90deg,#7e5d3d,#c6a579 50%,#49321c);
+ box-shadow:1px 0 2px #170805;animation:scoreRopeTravel 1.2s steps(3,end) calc(640ms + var(--score-i)*50ms + var(--shot-offset,0ms)) both;
+}
+@keyframes scoreRopeTravel{
+ from{height:calc(var(--score-old) + clamp(6vh,9vw,14vh))}
+ to{height:calc(var(--score-top) + clamp(6vh,9vw,14vh))}
+}
+.cutscene .score-puppet .score-guest-name.long{font-size:.87em}
+@media(prefers-reduced-motion:reduce){.cutscene .score-dolls .score-rope{animation:none}}
+/* Avoid the older generic cast's align-content:end and paper pseudo-label.
+   The beam stays above the heads; the question never competes with a name. */
+.tv[data-phase="question"],.tv[data-phase="questionResult"]{
+ --quiz-doll:clamp(47px,min(12.5vh,8vw),132px);
+ --quiz-roster-height:calc(var(--quiz-doll) + 6vh + clamp(38px,4.75vh,52px));
+}
+.tv[data-phase="question"]>.cast.quiz-cast,.tv .quiz-verdict .quiz-cast{
+ align-content:start;padding:6vh 0 5px;
+}
+.tv .quiz-cast .quiz-puppet-role::before{top:-3vh;height:calc(var(--quiz-doll)*.5 + 3vh);}
+.tv .quiz-cast .guest-name::before{display:none!important}
+.tv[data-phase="question"]>.cast.quiz-cast .guest-name,.tv .quiz-verdict .quiz-cast .guest-name{
+ width:100%;text-wrap:balance;white-space:normal;overflow-wrap:anywhere;line-height:1.04;
+ min-height:1.04em;overflow:visible;
+}
+@media(max-width:900px){
+ .tv[data-phase="question"],.tv[data-phase="questionResult"]{
+ --quiz-doll:clamp(46px,11.3vh,76px);--quiz-roster-height:calc(var(--quiz-doll) + 6vh + 38px);
+ }
+}
+/* A question with no sufficient server-controlled read window cannot hide
+   choices: phones may already answer. Keep these questions fully visible. */
+.tv .theatrical-quiz.quiz-immediate .quiz-establish{display:none}
+.tv .theatrical-quiz.quiz-immediate .q-header,.tv .theatrical-quiz.quiz-immediate .paper-answers .tv-option,.tv .theatrical-quiz.quiz-immediate .quiz-floor{animation:none;opacity:1;transform:none}
+/* Old long-question rules reserved a paper placard's height and extra padding.
+   Remove them only in this stage. Six long textual answers need more width. */
+.tv .theatrical-quiz .question-stage.long-question .paper-answers .tv-option{
+ min-height:0;padding:0 3px;
+}
+.tv .theatrical-quiz .question-stage.quiz-dense-options{
+ width:100%;grid-template-columns:minmax(0,.84fr) minmax(0,1.3fr);gap:clamp(10px,1.6vw,28px);
+}
+.tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers{gap:clamp(5px,.9vh,10px)}
+.tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers .tv-option{grid-template-columns:clamp(24px,3vw,54px) minmax(0,1fr);gap:.25em}
+.tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers .tv-option .number{font-size:clamp(22px,min(2.8vw,4.8vh),52px)}
+.tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers .tv-option .label{font-size:clamp(12px,min(1.5vw,2.4vh),26px);line-height:1.13}
+.tv .theatrical-quiz .question-stage.quiz-dense-options .q-header h2{font-size:clamp(15px,min(2.16vw,3.55vh),40px);line-height:1.13}
+.cutscene .score-puppet .score-guest-name{
+ width:100%;text-wrap:balance;white-space:normal;overflow-wrap:anywhere;line-height:1.04;overflow:visible;
+}
+/* A 24-character name may occupy three lines at eight guests. Give the
+   verdict roster room and avoid forcing long role+points into one line. */
+.tv[data-phase="questionResult"]{--quiz-roster-height:calc(var(--quiz-doll) + 6vh + clamp(53px,6.45vh,77px));}
+.tv .quiz-cast .quiz-puppet-role .guest-result{white-space:normal;flex-wrap:wrap;overflow:visible;text-wrap:balance;}
+.tv .quiz-verdict .quiz-outcome.quiz-dense-options{gap:clamp(6px,1.15vh,13px);padding:clamp(6px,1.2vh,13px) 0}
+.tv .quiz-verdict .quiz-outcome.quiz-dense-options .verdict-answer h2{font-size:clamp(21px,min(3.1vw,4.6vh),51px);max-width:31ch;}
+.tv .quiz-verdict .quiz-outcome.quiz-dense-options .quiz-repeat-question{font-size:clamp(14px,min(1.65vw,2.4vh),26px)}
+.tv .quiz-verdict .quiz-outcome.quiz-dense-options .quiz-explanation{font-size:clamp(13px,min(1.5vw,2.25vh),24px)}
+/* Production puppets have calibrated head anchors in the common 360×480
+   canvas. Keep the rope in their own coordinate space, including live cels.
+   The older plain-image fallback above still works for uploaded avatars. */
+.tv .quiz-cast .avatar-layered[data-pin-x],
+.cutscene .score-puppet .avatar-layered[data-pin-x]{
+ position:relative;isolation:isolate;width:auto;aspect-ratio:3/4;max-width:100%;
+}
+.tv .quiz-cast .avatar-layered[data-pin-x]>.puppet-slot,
+.tv .quiz-cast .avatar-layered[data-pin-x] img.avatar,
+.cutscene .score-puppet .avatar-layered[data-pin-x]>.puppet-slot,
+.cutscene .score-puppet .avatar-layered[data-pin-x] img.avatar{width:100%;height:100%}
+.tv .quiz-cast .quiz-puppet-role:has(.avatar-layered[data-pin-x])::before{display:none}
+.tv .quiz-cast .avatar-layered[data-pin-x]::before,
+.cutscene .score-puppet .avatar-layered[data-pin-x]::before{
+ content:"";position:absolute;z-index:-1;left:var(--puppet-head-x,50%);top:-6vh;
+ height:calc(6vh + var(--puppet-head-y,30%));width:clamp(1.2px,.13vw,2.4px);
+ background:linear-gradient(90deg,#7e5d3d,#c6a579 50%,#49321c);
+ transform:translateX(-50%);box-shadow:1px 0 2px #170805;pointer-events:none;
+}
+.cutscene .score-puppet .avatar-layered[data-pin-x]::before{
+ top:-14vh;height:calc(14vh + var(--puppet-head-y,30%));
+}
+@media(max-width:900px){
+ .tv .theatrical-quiz .question-stage.quiz-dense-options .paper-answers .tv-option .label{font-size:clamp(12px,1.8vw,16px)}
+ .tv .theatrical-quiz .question-stage.quiz-dense-options .q-header h2{font-size:clamp(15px,2.1vw,19px)}
+}

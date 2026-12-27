@@ -1,0 +1,4 @@
+@font-face{font-family:PTSansNarrow;src:url('/art/pt-sans-narrow-regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:PTSansNarrow;src:url('/art/pt-sans-narrow-bold.woff2') format('woff2');font-style:normal;font-weight:700 900;font-display:swap}
+.clock.has-art{background-image:url('/art/prop-pocket-watch-new.webp')}
+.tv .clock.has-art .time{top:60%}

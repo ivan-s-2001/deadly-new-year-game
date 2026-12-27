@@ -14,9 +14,9 @@ export function routeBoard(c,{phone=false,path=[]}={}){
 }
 const receiptList=(items,phone=false)=>`<div class="receipt-list ${phone?'touch-receipt':''}">${items.map(x=>phone?`<button type="button" class="receipt-item" data-receipt-item="${e(x.id)}" aria-pressed="false"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong><i aria-hidden="true"></i></button>`:`<div class="receipt-item"><span>${e(x.label)}</span><strong>${Number(x.value)} ₽</strong></div>`).join('')}</div>`;
 export function extraTV(c,phase){
- if(c.kind==='dial')return `<div class="dial-board">${pic('prop-dial','dial-prop')}<div class="dial-paper"><small>${phase==='preview'?'КОД ВЫХОДА':'ЛИНИЯ ОБОРВАНА'}</small>${digits(phase==='preview'?c.preview:pad(c.digits))}</div></div>`;
+ if(c.kind==='dial')return `<div class="dial-board">${pic('prop-room-dial','dial-prop')}<div class="dial-paper"><small>${phase==='preview'?'КОД ВЫХОДА':'ЛИНИЯ ОБОРВАНА'}</small>${digits(phase==='preview'?c.preview:pad(c.digits))}</div></div>`;
  if(c.kind==='route')return `<div class="route-tv">${routeBoard(c)}<aside class="route-key"><b>До ${Number(c.maxSteps)} шагов</b><span>× — сугроб</span><span>Вход → выход</span></aside></div>`;
- if(c.kind==='receipt')return `<div class="receipt-tv">${pic('prop-receipt','receipt-prop')}<div class="receipt-paper"><strong>РОВНО ${Number(c.target)} ₽</strong>${receiptList(c.items)}</div></div>`;
+ if(c.kind==='receipt')return `<div class="receipt-tv">${pic('prop-room-register','receipt-prop')}<div class="receipt-paper"><strong>РОВНО ${Number(c.target)} ₽</strong>${receiptList(c.items)}</div></div>`;
  return null;
 }
 export function extraPhone(c){
@@ -42,7 +42,7 @@ export function updateReceipt(c,selection,root=document){
  const send=root.querySelector('#receipt-send');if(send)send.disabled=!selection.length;
 }
 export function extraReveal(s,r){const m=r.meta??{};
- if(m.room==='dial')return `<div class="dial-result">${pic('prop-dial','dial-prop')}<div class="dial-paper"><small>КОД БЫЛ</small>${digits([...String(r.correct??'')])}</div></div>`;
+ if(m.room==='dial')return `<div class="dial-result">${pic('prop-room-dial','dial-prop')}<div class="dial-paper"><small>КОД БЫЛ</small>${digits([...String(r.correct??'')])}</div></div>`;
  if(m.room==='route'){
    const shown=(m.routes??[]).find(x=>x.good)??(m.routes??[]).find(x=>x.path?.length);
    const name=s.players.find(p=>p.id===shown?.id)?.name;
@@ -50,7 +50,7 @@ export function extraReveal(s,r){const m=r.meta??{};
  }
  if(m.room==='receipt'){
    const shown=(m.receipts??[]).find(x=>x.good)??(m.receipts??[]).find(x=>x.items?.length),selected=(m.items??[]).filter(x=>shown?.items?.includes(x.id));
-   return `<div class="receipt-result">${pic('prop-receipt','receipt-prop')}<div class="receipt-paper reveal-receipt"><strong>ЦЕЛЬ: ${Number(m.target)} ₽</strong>${receiptList(selected)}<b class="receipt-stamp ${shown?.good?'good':'bad'}">${shown?.good?'СОШЛОСЬ':'НЕ СОШЛОСЬ'}</b></div></div>`;
+   return `<div class="receipt-result">${pic('prop-room-register','receipt-prop')}<div class="receipt-paper reveal-receipt"><strong>ЦЕЛЬ: ${Number(m.target)} ₽</strong>${receiptList(selected)}<b class="receipt-stamp ${shown?.good?'good':'bad'}">${shown?.good?'СОШЛОСЬ':'НЕ СОШЛОСЬ'}</b></div></div>`;
  }
  return null;
 }

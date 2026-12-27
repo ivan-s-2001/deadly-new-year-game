@@ -38,7 +38,7 @@ def check(page,phase,file=None):
  metrics=page.evaluate('''() => {let e=document.querySelector('.tv');let st=document.querySelector('.stage');let cast=document.querySelector('.cast');let de=document.documentElement;return {x:de.scrollWidth,client:de.clientWidth,stage:st?st.getBoundingClientRect().toJSON():null,cast:cast&&getComputedStyle(cast).display!=='none'?cast.getBoundingClientRect().toJSON():null,stageScroll:st?st.scrollHeight:0,stageClient:st?st.clientHeight:0,body:de.scrollHeight,height:de.clientHeight};}''')
  assert metrics['x']<=metrics['client']+1,(phase,metrics)
  if page.locator('.question-stage .q-header h2').count():
-  overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return a.bottom-b.top}")
+  overlap=page.evaluate("() => {const a=document.querySelector('.question-stage .q-header h2').getBoundingClientRect(),b=document.querySelector('.question-stage .question-body').getBoundingClientRect();return Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1?Math.min(a.right,b.right)-Math.max(a.left,b.left):0}")
   assert overlap<=1,(phase,'question text overlaps options',overlap)
 
  if page.locator('.route-board').count():
@@ -51,7 +51,7 @@ def check(page,phase,file=None):
   assert metrics['stageScroll']<=metrics['stageClient']+3,(phase,'stage overflow',metrics)
   assert metrics['stage']['bottom']<=metrics['height']+2,(phase,'stage bottom',metrics)
  if metrics['stage'] and metrics['cast']:
-  assert metrics['stage']['bottom']<=metrics['cast']['top']+2,(phase,metrics)
+  assert metrics['stage']['bottom']<=metrics['cast']['top']+2 or metrics['cast']['bottom']<=metrics['stage']['top']+2 or metrics['stage']['right']<=metrics['cast']['left']+2 or metrics['cast']['right']<=metrics['stage']['left']+2,(phase,metrics)
   assert metrics['cast']['bottom']<=metrics['height']+2,(phase,'cast overflow',metrics)
  return metrics
 try:
@@ -126,8 +126,12 @@ try:
        assert tv.locator('.scene-actors[data-choice="'+str(e['answer'] or '')+'"] [data-player="'+e['id']+'"]').count()==1
       tv.wait_for_timeout(1600)
       assert tv.locator('.gift-contents').count()==3
-      geometry=tv.locator('.gift-layer').evaluate_all('''ls=>ls.map(l=>{const c=l.querySelector('.gift-contents'), b=l.querySelector('.gift-lid'), z=l.querySelector('.gift-closed');return {gap:b.getBoundingClientRect().left-c.getBoundingClientRect().right,content:getComputedStyle(c).opacity,closed:getComputedStyle(z).visibility}})''')
-      assert all(x['gap']>=-1 and float(x['content'])>.99 and x['closed']=='hidden' for x in geometry),geometry
+      # The lid and base share a transparent registration canvas; a DOM
+      # bounding box overlaps the coin even when no painted pixel does.
+      # Render both registered sprites with computed transforms and assert
+      # that their visible alpha masks don't occlude one another.
+      geometry=tv.locator('.gift-layer').evaluate_all((root/'scripts/gift-alpha-geometry.js').read_text())
+      assert all(x['coinPixels']>10 and x['overlap']==0 and float(x['content'])>.99 and x['closed']=='hidden' for x in geometry),geometry
       tv.screenshot(path=str(out/'13-result-boxes-open.png'))
      for width,height in [(1920,1200),(1280,720)]:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' '+phase+' '+str(width)+'x'+str(height),'13-result-'+rid+'-'+str(width)+'x'+str(height)+'.png')

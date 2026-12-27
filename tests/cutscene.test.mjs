@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../src/game.mjs';
 import {TestBots} from '../src/test-bots.mjs';
-import {SHOTS} from '../public/cutscene.js';
+import {SHOTS,shotElapsed,shotMeta} from '../public/cutscene.js';
+import {rooms} from '../src/content.mjs';
+import {locationForRoom} from '../public/locations.js';
 import {tvScene,phoneScene,hostControls} from '../public/app.js';
 import {ambientFor,cueFor} from '../public/stage-audio.js';
 import fs from 'node:fs/promises';
@@ -30,27 +32,43 @@ test('каждый кинематографический эффект и все
  }
  for(const id of ['dial','route','receipt'])await fs.access(new URL('../public/art/audio/amb-'+ambientFor({phase:'challenge',challenge:{room:{id}}})+'.ogg',import.meta.url));
 });
-import {plateMarkup,plateTime,MOTION_PLATES} from '../public/shot-video.js';
 test('кинопланы синхронизируются с сервером и не закрывают выбор комнаты',async()=>{
- for(const [kind,plate] of Object.entries(MOTION_PLATES)){
-  await fs.access(new URL('../public/art/motion/'+plate.file,import.meta.url));
-  assert.match(plateMarkup(kind),/muted playsinline/);
-  assert.equal(plateTime(kind,750,3),.75);
-  assert.equal(plateTime(kind,plate.until,3),null);
- }
- const s={phase:'transition',phaseStarted:1000,serverNow:1700,transition:{kind:'corridor',seconds:3.8,label:'Подарки',room:{id:'boxes'}}};
+ const arrival={phase:'transition',phaseStarted:1000,serverNow:1700,transition:shotMeta('arrival','questionIntro')};
+ const arrivalHtml=tvScene(arrival);
+ for(const key of ['arrival-new','arrival-dark','arrival-snow','arrival-credit','arrival-title'])assert.ok(arrivalHtml.includes(key),key);
+ assert.match(arrivalHtml,/scene-story-exterior-new\.webp/);
+ assert.match(arrivalHtml,/title-new\.webp/);
+ assert.match(arrivalHtml,/--shot-time:4200ms;--shot-offset:-700ms/);
+ assert.doesNotMatch(arrivalHtml,/<video|shot-video-arrival/);
+ const s={phase:'transition',phaseStarted:1000,serverNow:1700,transition:shotMeta('corridor','challengeIntro',{room:{id:'boxes',name:'Подарки'}})};
  const html=tvScene(s);
- assert.ok(html.indexOf('shot-video-corridor')<html.indexOf('shot-destination'));
- assert.ok(html.indexOf('shot-destination')<html.indexOf('shot-door-leaf'));
+ for(const key of ['location-establishing','hall-door-set','hall-door-world','hall-aperture','hall-door-0','hall-door-1','hall-door-2','hall-destination-plate'])assert.ok(html.includes(key),key);
+ assert.ok(html.indexOf('location-establishing')<html.indexOf('hall-door-set'));
+ assert.ok(html.indexOf('hall-door-set')<html.indexOf('hall-destination-plate'));
+ assert.match(html,/clip-path="url\(#hall-aperture\)"/);
+ assert.equal((html.match(/matrix3d\(/g)||[]).length,3);
  assert.match(html,/scene-boxes\.webp/);
- assert.equal(plateMarkup('question'),'');
+ assert.match(html,/scene-location-arcades\.webp/);
+ assert.match(html,/--shot-time:3800ms;--shot-offset:-700ms/);
+ assert.doesNotMatch(html,/shot-video-corridor|<video|shot-portal-close/);
+ assert.equal(shotElapsed({...s,serverNow:999999}),3800);
+ for(const id of ['scene-story-exterior-new','title-new','scene-corridor-new','prop-corridor-leaf-new',...new Set(rooms.map(r=>locationForRoom(r)?.asset))])await fs.access(new URL('../public/art/'+id+'.webp',import.meta.url));
+});
+test('15 испытаний имеют 8 реальных опорных мест; незнакомая комната сохраняет обычный вход',()=>{
+ const ids=rooms.map(r=>locationForRoom(r)?.id);
+ assert.equal(ids.length,15);assert.ok(ids.every(Boolean));assert.equal(new Set(ids).size,8);
+ assert.equal(locationForRoom('boxes').id,'arcades');assert.equal(locationForRoom('dial').id,'station');
+ assert.equal(locationForRoom('route').id,'volga');assert.equal(locationForRoom('toString'),null);
+ const s={phase:'transition',phaseStarted:1000,serverNow:1700,transition:shotMeta('corridor','challengeIntro',{room:{id:'quiz',name:'Вопрос'}})};
+ const html=tvScene(s);assert.doesNotMatch(html,/location-establishing/);assert.match(html,/hall-door-world/);
 });
 import {PRACTICALS,practicalMarkup} from '../public/practical-world.js';
-test('локальные источники света и окна существуют для каждой игровой локации',()=>{
- for(const scene of ['quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','final-race','story-table','story-exterior']){
+test('локальные источники света совпадают с физическими окнами каждой игровой локации',()=>{
+ for(const scene of ['quiz-new','lobby-new','quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','final-race','story-table','story-exterior']){
   assert.ok(PRACTICALS[scene]?.lights.length,scene);
   assert.match(practicalMarkup(scene),/practical-lamp/);
-  if(!PRACTICALS[scene].outdoor)assert.match(practicalMarkup(scene),/practical-window/);
+  const expectedWindows=PRACTICALS[scene].outdoor?1:(PRACTICALS[scene].windows??[]).length;
+  assert.equal((practicalMarkup(scene).match(/class="practical-window/g)||[]).length,expectedWindows,scene);
  }
  assert.equal(practicalMarkup('missing'),'');
 });

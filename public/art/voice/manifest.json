@@ -763,9 +763,9 @@
       "speaker": "original-qwen-concierge",
       "profile": "director-v2-natural",
       "file": "rule-final-race.ogg",
-      "seconds": 9.9,
-      "sha256": "5a85cd9e801c05c46ef87fff223d2c9a166dfd2cdbb9ec051ce0b1e58019f1ba",
-      "text_sha256": "c6a3632f0d1904c60de2443c8837ce5cc61bf5f108efd34d8f76eb575432624f"
+      "seconds": 11.5,
+      "sha256": "f1e0ab04aae42e1cdfe6b7b52f02c493b9fb6cc32a18eb17446d8a1ea4693fba",
+      "text_sha256": "95ed798932c33c9ddbd9cfbc3d5c28664c87cbc89dcfa855dd85d92c8882e019"
     },
     {
       "id": "banter-all-safe",

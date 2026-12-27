@@ -1,0 +1,455 @@
+/* Финал — единое физическое место. Подложка только у функционального письма.
+   The same stage geometry survives intro, question, result, and tie-break. */
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]){
+  grid-template-rows:auto minmax(0,1fr);grid-template-areas:"status" "stage";
+  padding:clamp(7px,1.3vh,17px) clamp(10px,2.1vw,38px) clamp(8px,1.4vh,18px);
+  gap:clamp(3px,.5vh,8px);
+}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) > .cast{display:none!important}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) > .tv-header{
+  grid-area:status;min-width:0;gap:6px;opacity:.82;
+}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) .tv-title{
+  font-size:clamp(12px,1.3vw,19px);text-shadow:0 1px 5px #000;
+}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) .tv-title small{display:none}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) .tv-meta .room-number{background:none;padding:0 .4em}
+.tv:is([data-phase^="final"],[data-phase^="tie"],[data-phase="complete"]) .tv-meta button{font-size:clamp(9px,1vw,15px);min-height:24px;padding:.3em .55em}
+body:has(.tv:is([data-phase^="final"],[data-phase^="tie"])) #cinema-world .world-layer{
+  background-size:auto 135%;background-position:center bottom;
+}
+.tv .finale-stage,.tv .finale-credits-stage{
+  grid-area:stage;display:grid;align-content:stretch;justify-items:stretch;width:100%;height:100%;gap:0;min-height:0;min-width:0;
+}
+.tv .finale-stage-content{
+  display:grid;grid-template-columns:minmax(0,69fr) minmax(0,31fr);align-items:stretch;
+  gap:clamp(6px,1.35vw,25px);width:100%;height:100%;min-width:0;min-height:0;
+}
+.tv .shared-race,.tv .road-race.shared-race,.tv .final-race .shared-race{
+  width:100%;height:100%;display:block;position:relative;min-width:0;min-height:0;
+  overflow:visible;isolation:isolate;--race-label-width:clamp(62px,7vw,138px);
+}
+.tv .shared-race .road-field{
+  display:block;position:relative;isolation:isolate;min-width:0;width:100%;height:100%;
+  padding:0;gap:0;overflow:visible;
+}
+.tv .shared-race .road-field::before{display:none}
+.race-storm{
+  position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,rgba(8,24,29,.28),transparent 40%,rgba(243,172,78,.10));
+  animation:finalStormTint 5.2s steps(2,end) infinite;
+}
+.race-land-label{
+  position:absolute;left:1.6%;top:6%;text-align:left;display:flex;flex-direction:column;gap:3px;
+  color:#f6e8cb;text-shadow:0 2px 6px #000;
+}
+.race-land-label small{font-size:clamp(11px,1.1vw,20px);font-weight:750;letter-spacing:.23em;color:#d9b477}
+.race-land-label span{font:800 clamp(19px,2.4vw,47px)/1.02 var(--display)}
+.tv .shared-race .road-finish{
+  position:absolute;left:85%;right:0;top:auto;bottom:15%;display:grid;justify-items:center;gap:2px;z-index:2;
+  min-width:0;filter:none;
+}
+.final-gate-frames{position:relative;width:100%;aspect-ratio:1.09;isolation:isolate}
+.final-gate-frames .gate-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 6px 6px #09131994)}
+.final-gate-frames .gate-half,.final-gate-frames .gate-open{opacity:0}
+.final-gate-frames .gate-shut{opacity:1}
+.gate-lantern-spill{
+ position:absolute;inset:20% -7% -9%;z-index:-1;background:radial-gradient(ellipse at 50% 75%,#eac56c66,transparent 65%);
+ opacity:.65;animation:finalGateLight 4.7s steps(2,end) infinite;
+}
+.tv .shared-race .road-finish>span{
+  font:750 clamp(12px,1.35vw,24px)/1.1 var(--display);color:#f7d999;text-shadow:0 2px 4px #101917;white-space:nowrap;
+}
+.race-stones{position:absolute;inset:0;z-index:1;pointer-events:none}
+.race-stone{
+  position:absolute;left:var(--stone-x);bottom:1.5%;transform:translateX(-50%) rotate(-7deg);width:clamp(8px,1vw,17px);height:clamp(5px,.8vh,10px);
+  background:rgba(38,51,55,.7);border:1px solid #e6deca5e;box-shadow:0 1px 2px #09161b75;border-radius:26%;display:grid;place-items:center;
+  font:800 clamp(9px,.8vw,15px)/1 Oswald,var(--font);color:#f4e3bf;opacity:.82;
+}
+.race-stone-numbered{width:clamp(19px,2vw,34px);height:clamp(16px,2.1vh,28px);transform:translateX(-50%) rotate(-2deg)}
+.race-stone-end{border:2px solid #e8ba70;color:#f8e9b9;box-shadow:0 0 6px #dca35a88}
+.tv .shared-race .road-lane,.tv .road-race.shared-race.race-many .road-lane{
+  position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;min-width:0;pointer-events:none;
+  z-index:calc(4 + var(--slot-index));
+}
+.tv .shared-race .road-marker,.tv .road-race.shared-race.race-many .road-marker{
+  position:absolute;top:var(--lane-y);left:var(--to);width:var(--race-label-width);
+  height:min(calc(var(--slot-gap) - 2px),clamp(64px,14vh,165px));min-height:0;min-width:0;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:end;align-items:end;justify-items:center;
+  gap:1px;transform:translate(-50%,-100%);isolation:isolate;z-index:2;
+}
+.tv .shared-race .road-marker.race-moving{
+  animation:finalRaceStep 1.14s steps(1,end) calc(300ms + var(--race-offset,0ms)) both;
+}
+.race-body{
+  position:relative;display:grid;place-items:end center;height:100%;width:100%;min-height:0;isolation:isolate;
+}
+.tv .shared-race .road-marker-shadow{
+  position:absolute;bottom:2%;left:28%;right:27%;height:15%;border-radius:50%;
+  background:#132a35b3;filter:blur(3px);z-index:0;
+}
+.race-pose{position:absolute;inset:0;display:grid;place-items:end center;min-height:0;min-width:0;pointer-events:none}
+.tv .shared-race .race-pose .race-avatar,
+.tv .shared-race .race-pose .avatar-layered{
+  width:auto;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain;object-position:center bottom;
+}
+.tv .shared-race .race-pose .avatar-layered{width:100%;display:grid;place-items:end center}
+.tv .shared-race .race-pose .avatar-layered .race-avatar{width:100%;height:100%;max-height:100%}
+.tv .shared-race .race-pose .race-avatar{
+  filter:drop-shadow(0 3px 3px #101a20b5);transform-origin:center 96%;
+}
+.tv .shared-race .road-marker[data-frozen="true"] .race-pose{
+  opacity:.86;filter:saturate(.6) hue-rotate(11deg) drop-shadow(0 0 3px #8bd1e7a6);
+}
+.race-frost-halo{
+ position:absolute;inset:3% 12% 2%;z-index:-1;background:radial-gradient(ellipse,#68cdd76b,transparent 67%);opacity:.7;
+ animation:finalGhostTint 2.8s steps(2,end) infinite;
+}
+.race-pose-before{animation:finalPoseOut .47s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-pose-after{opacity:1;animation:finalPoseIn .47s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-moving .race-pose-after{animation:finalPoseIn .88s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-moving .race-pose-before{animation:finalPoseOut .88s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-moving .race-body{animation:finalBodyHop 1.14s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-pose-current{animation:finalIdlePose 3.2s steps(2,end) calc(var(--slot-index)*-223ms) infinite}
+.race-label{
+  display:flex;align-items:center;justify-content:center;gap:clamp(2px,.3vw,5px);height:auto;line-height:1.05;max-width:100%;min-width:0;
+  color:#ffebc5;text-shadow:0 1px 2px #060e15,0 -1px 2px #060e15,-1px 0 2px #060e15,1px 0 2px #060e15;
+}
+.tv .shared-race .road-name{
+  min-width:0;max-width:100%;font-size:clamp(10px,1.05vw,19px);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#fff1cf;text-shadow:0 1px 2px #060e15,0 -1px 2px #060e15,-1px 0 2px #060e15,1px 0 2px #060e15;
+}
+.tv .shared-race .road-distance{
+  font:800 clamp(10px,1.02vw,18px)/1.05 Oswald,var(--font);color:#ffe0a2;text-shadow:0 1px 2px #060e15,0 -1px 2px #060e15;white-space:nowrap;
+}
+.race-ready{
+  display:block;width:0;height:0;opacity:0;border-radius:50%;background:#a6e8b3;box-shadow:0 0 5px #82d9ad;
+  flex:0 0 auto;transition:none;
+}
+.road-marker[data-answered="true"] .race-ready{width:6px;height:6px;opacity:1}
+.race-gain{
+  position:absolute;top:5%;right:8%;color:#e3f2a6;text-shadow:0 2px 4px #06120d,1px 0 #06120d,-1px 0 #06120d;
+  font:900 clamp(14px,1.6vw,28px)/1 Oswald,var(--font);z-index:5;opacity:0;
+  animation:finalPlus 1.35s steps(3,end) calc(700ms + var(--race-offset,0ms)) both;
+}
+.tv .shared-race .road-footprint{
+  position:absolute;left:var(--step-x);top:calc(var(--lane-y) - 2%);width:clamp(6px,1.4vw,24px);height:clamp(6px,1.1vh,15px);
+  transform:translateX(-50%) rotate(-9deg);opacity:.46;filter:saturate(.65);animation:none;z-index:0;
+}
+.tv .shared-race .road-footprint.race-print-new{
+ animation:finalPrint .20s steps(1,end) calc(var(--step-delay,0ms) + var(--race-offset,0ms)) both;
+}
+@keyframes finalRaceStep{0%,15%{left:var(--from)}36%,58%{left:var(--mid)}78%,100%{left:var(--to)}}
+@keyframes finalBodyHop{0%,25%,100%{transform:none}36%,42%{transform:translateY(-8%) rotate(-3deg)}58%{transform:none}78%,85%{transform:translateY(-8%) rotate(2deg)}}
+@keyframes finalPoseIn{0%{opacity:0}100%{opacity:1}}
+@keyframes finalPoseOut{0%{opacity:1}100%{opacity:0}}
+@keyframes finalPrint{0%{opacity:0}100%{opacity:.62}}
+@keyframes finalPlus{0%{opacity:0;transform:translateY(3px)}25%,60%{opacity:1;transform:translateY(-5px)}100%{opacity:0;transform:translateY(-13px)}}
+@keyframes finalStormTint{0%,100%{opacity:.7}45%{opacity:1}}
+@keyframes finalGateLight{0%,100%{opacity:.68}50%{opacity:.93}}
+@keyframes finalIdlePose{0%,100%{transform:none}50%{transform:translateY(-1px) rotate(1deg)}}
+@keyframes finalGhostTint{0%,100%{opacity:.65}50%{opacity:1}}
+
+/* One paper telegram, not a row of answer cards. The gate world is independent. */
+.finale-paper,.finale-credits-paper{
+  position:relative;align-self:center;justify-self:stretch;width:100%;min-width:0;max-height:100%;isolation:isolate;color:#392d21;text-align:left;
+  filter:drop-shadow(0 10px 14px #0008);
+}
+.finale-paper-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+.finale-paper-content{
+  width:100%;display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  gap:clamp(7px,1.6vh,19px);padding:clamp(22px,4.6vh,56px) clamp(15px,2.3vw,44px) clamp(20px,4vh,48px);
+  min-width:0;max-height:100%;overflow-wrap:break-word;
+}
+.finale-paper-head{
+  border-bottom:1px solid #82653d73;padding-bottom:clamp(4px,.9vh,10px);display:flex;flex-direction:column;gap:2px;
+  color:#6d5035;text-align:left;
+}
+.finale-paper-head span{font-size:clamp(9px,1.08vw,17px);letter-spacing:.15em;font-weight:850}
+.finale-paper-head strong{font:800 clamp(15px,1.55vw,28px)/1 var(--display);color:#63382b}
+.tv .finale-paper h1{
+  color:#3e2e20;font:850 clamp(25px,min(3.2vw,5.3vh),57px)/.98 var(--display);text-shadow:none;text-wrap:pretty;max-width:none;
+}
+.tv .finale-paper h2.finale-question{
+  color:#3a291d;font:800 clamp(17px,min(2.15vw,3.8vh),38px)/1.15 var(--display);text-shadow:none;text-wrap:pretty;max-width:none;
+}
+.tv .finale-paper h2.finale-long-question{font-size:clamp(16px,min(1.85vw,3.25vh),33px)}
+.finale-paper .story-caption,.finale-paper .finale-rule,.finale-note,.finale-answer-prompt{
+  font-size:clamp(12px,min(1.25vw,2.5vh),24px);font-weight:650;line-height:1.23;color:#554032;text-align:left;text-shadow:none;max-width:none;margin:0;
+}
+.finale-rule b{color:#7b3226}
+.finale-paper .advance-hint,.finale-credits-paper .advance-hint{
+ font-size:clamp(10px,1vw,17px);line-height:1.18;color:#70583b;font-weight:650;margin-top:3px;text-align:left;
+}
+.finale-options{display:grid;grid-template-columns:1fr;padding:0;margin:0;gap:clamp(5px,1.15vh,14px);list-style:none}
+.finale-options li{
+ display:grid;grid-template-columns:clamp(17px,2.2vw,43px) minmax(0,1fr);align-items:baseline;gap:clamp(5px,.7vw,12px);min-width:0;
+ font:750 clamp(14px,min(1.6vw,3vh),30px)/1.15 Golos,var(--font);color:#392d21;
+}
+.finale-options li>b{font:850 clamp(18px,2.15vw,38px)/1 Oswald,var(--font);color:#9e4b34;text-align:center;transform:rotate(-4deg)}
+.finale-paper-foot{
+ display:flex;justify-content:space-between;align-items:center;gap:clamp(4px,1vw,12px);padding-top:clamp(4px,.7vh,9px);border-top:1px solid #82653d73;
+}
+.finale-paper .answer-status{color:#644d34;font-size:clamp(10px,1.05vw,19px);font-weight:700;gap:3px;flex-wrap:wrap;justify-content:start;line-height:1.15;text-align:left}
+.finale-paper .answer-status span{color:#973b29}
+.tv .finale-paper .clock{
+ width:clamp(40px,4.8vw,89px);height:auto;aspect-ratio:1;min-width:0;min-height:0;flex:0 0 auto;
+ font-size:clamp(15px,2vw,34px);color:#f4ddaa;background-color:#3e4033;border-color:#805d36;box-shadow:0 2px 6px #6a442c75;
+}
+.tv .finale-paper .clock.has-art{background-color:transparent;border:0;box-shadow:none}
+.tv .finale-paper .clock.has-art .time{font-size:1em}
+.tv .finale-paper .clock.urgent{color:#ffb5a2}
+.tv .finale-paper h2.finale-answer{
+ font:850 clamp(24px,min(3.1vw,5.2vh),55px)/1.08 var(--display);color:#37613d;text-shadow:none;max-width:none;overflow-wrap:anywhere;
+ animation:finalInkStamp .47s steps(3,end) calc(150ms + var(--race-offset,0ms)) both;
+}
+.finale-move-summary{display:flex;align-items:center;gap:8px;color:#60462d}
+.finale-move-summary b{font:850 clamp(30px,4vw,64px)/1 Oswald,var(--font);color:#8f432d}
+.finale-move-summary span{font-size:clamp(10px,1.1vw,20px);font-weight:700;line-height:1.15}
+.tie-names,.tie-values{display:grid;gap:clamp(4px,.9vh,12px);list-style:none;padding:0;margin:0;color:#5b432f;font-size:clamp(12px,1.4vw,24px);font-weight:700}
+.tie-values li{display:flex;gap:8px;justify-content:space-between;min-width:0}
+.tie-values li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tie-values li>b{color:#8c402c;white-space:nowrap}
+@keyframes finalInkStamp{0%{opacity:0;transform:translateY(-3px) rotate(-1deg)}100%{opacity:1;transform:none}}
+
+/* A deliberate cut to the winning doll and the last guestbook page. */
+.tv .finale-credits-layout{
+ display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);gap:clamp(10px,2.3vw,40px);width:100%;height:100%;min-height:0;
+ align-items:stretch;
+}
+.winner-closeup{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;justify-items:center;min-height:0;min-width:0;text-align:center;
+  padding:clamp(8px,2vh,28px) 0 clamp(6px,3vh,36px);
+}
+.winner-title{
+ position:relative;z-index:2;color:#fff0ca;text-shadow:0 3px 7px #000,0 0 20px #0008;
+}
+.winner-title small{font-size:clamp(11px,1.3vw,23px);font-weight:800;letter-spacing:.19em;color:#f9d99a}
+.tv .winner-title h1{font:850 clamp(33px,min(6vw,8.5vh),104px)/.99 var(--display);color:#ffefd0;text-shadow:0 3px 9px #1f120b;max-width:none}
+.winner-doll-stage{position:relative;width:100%;height:100%;min-height:0;isolation:isolate}
+.winner-shadow{position:absolute;bottom:6%;left:26%;right:26%;height:5%;background:#160c10a0;border-radius:50%;filter:blur(7px)}
+.winner-pose{
+ position:absolute;inset:0;display:grid;place-items:end center;min-height:0;min-width:0;
+}
+.winner-pose .final-winner-avatar,.winner-pose .avatar-layered{
+ width:auto;height:min(100%,52vh);max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 15px #1e1514a0);
+}
+.winner-pose .avatar-layered{width:100%;place-items:end center;display:grid}
+.winner-pose .avatar-layered .final-winner-avatar{height:100%;width:100%;filter:none}
+.winner-pose-one{animation:winnerPoseOne 3.2s steps(1,end) both}
+.winner-pose-two{animation:winnerPoseTwo 3.2s steps(1,end) both}
+.winner-pose-one,.winner-pose-two{animation-delay:var(--credits-offset,0ms)}
+.winner-pose-two .final-winner-avatar{animation:finalIdlePose 4.4s steps(2,end) infinite}
+.winner-name{display:grid;gap:3px;color:#fff1c8;text-shadow:0 2px 6px #1a0e0e,0 0 20px #000;text-align:center;min-width:0;max-width:100%}
+.winner-name>span{font-size:clamp(14px,1.5vw,25px);font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#f4cf89}
+.winner-name>strong{font:850 clamp(27px,min(4.5vw,7.2vh),78px)/1 var(--display);max-width:100%;overflow-wrap:anywhere}
+.winner-name>small{font-size:clamp(12px,1.4vw,25px);font-weight:800}
+.finale-credits-text{display:flex;flex-direction:column;gap:clamp(5px,1.05vh,13px);padding:clamp(25px,4.2vh,50px) clamp(17px,2.5vw,48px);min-width:0}
+.tv .finale-credits-text h2{color:#513023;font:850 clamp(25px,min(3.1vw,4.8vh),55px)/1 var(--display);text-shadow:none;max-width:none}
+.credits-kicker{color:#735437;font-size:clamp(10px,1.12vw,20px);font-weight:750;line-height:1.18;border-bottom:1px solid #a68a6255;padding-bottom:clamp(3px,.6vh,8px)}
+.finale-cast-credits{display:grid;gap:clamp(1px,.35vh,5px);margin:0;padding:0;list-style:none}
+.finale-cast-credits li{
+ display:grid;grid-template-columns:clamp(21px,2.1vw,40px) clamp(30px,4vh,48px) minmax(0,1fr) auto;align-items:center;gap:clamp(3px,.5vw,9px);min-width:0;
+ padding-bottom:1px;border-bottom:1px solid #96774735;animation:finalCreditIn .45s steps(2,end) calc(850ms + var(--credit-i)*130ms + var(--credits-offset,0ms)) both;
+}
+.credit-rank{color:#86543b;font:850 clamp(16px,1.9vw,34px)/1 Oswald,var(--font)}
+.credit-avatar{height:clamp(26px,4.65vh,52px);width:100%;object-fit:contain;object-position:bottom center}
+.finale-cast-credits li .avatar-layered{height:clamp(26px,4.65vh,52px);width:100%}
+.finale-cast-credits li .avatar-layered .credit-avatar{height:100%;width:100%}
+.credit-name{font-weight:800;color:#4b3324;font-size:clamp(11px,1.35vw,24px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.credit-score{color:#715132;font:700 clamp(10px,1vw,19px)/1.1 Golos,var(--font);white-space:nowrap}
+.credit-winner .credit-rank,.credit-winner .credit-name{color:#7d3b24}
+.finale-credits-text .story-caption{
+ font-size:clamp(11px,min(1.25vw,2.2vh),22px);font-weight:650;line-height:1.2;color:#5c4331;text-shadow:none;max-width:none;
+}
+@keyframes winnerPoseOne{0%,34%{opacity:1}35%,100%{opacity:0}}
+@keyframes winnerPoseTwo{0%,34%{opacity:0}35%,100%{opacity:1}}
+@keyframes finalCreditIn{0%{opacity:0;transform:translateX(5px)}100%{opacity:1;transform:none}}
+
+/* Transitions retain the courtyard blocking. The gate physically opens in
+   three authored sprite states, with separate warm light and weather. */
+.cutscene .finale-entry-stage,.cutscene .finale-pursuit-stage,.cutscene .finale-verdict-stage{
+ position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#152727 url('/art/scene-final-race.webp') center bottom/auto 135% no-repeat;
+}
+.cutscene .finale-entry-stage .race-shot,.cutscene .finale-pursuit-stage .race-shot{
+ position:absolute;left:3%;right:24%;top:11%;bottom:5%;width:auto;height:auto;
+}
+.cutscene .finale-entry-stage .shot-caption,.cutscene .finale-pursuit-stage .shot-caption{
+ position:absolute;left:auto;right:5%;top:35%;bottom:auto;width:23%;text-align:left;transform:none;z-index:20;
+ font-size:clamp(18px,2.4vw,43px);animation:none;
+}
+.cutscene .finale-entry-stage .shot-caption strong,.cutscene .finale-pursuit-stage .shot-caption strong{
+ font:850 clamp(26px,min(4.3vw,6.6vh),72px)/1 var(--display);color:#ffe1a5;
+}
+.finale-entry-stage{animation:finalEntryReveal var(--shot-time) steps(3,end) var(--shot-offset) both}
+.finale-entry-stage .entry-clock{
+ position:absolute;right:8%;top:16%;width:clamp(58px,9vw,150px);aspect-ratio:.86;z-index:12;display:grid;place-items:center;
+}
+.entry-clock img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.entry-clock b{position:relative;margin-top:24%;font:850 clamp(16px,2.1vw,35px)/1 Oswald,var(--font);color:#653818}
+.finale-pursuit-stage .race-storm{animation:pursuitStorm .95s steps(3,end) var(--shot-offset) both}
+.finale-verdict-stage::before{
+ content:'';position:absolute;inset:0;background:#0817189c;z-index:-1;
+}
+.final-verdict-gate{
+ position:absolute;left:50%;top:54%;width:min(48vw,70vh);aspect-ratio:1.09;transform:translate(-50%,-50%);z-index:5;
+}
+.final-verdict-gate .gate-frame{filter:drop-shadow(0 14px 9px #0e171c)}
+.final-verdict-gate .gate-shut{animation:gateShutState var(--shot-time) steps(1,end) var(--shot-offset) both}
+.final-verdict-gate .gate-half{animation:gateHalfState var(--shot-time) steps(1,end) var(--shot-offset) both}
+.final-verdict-gate .gate-open{animation:gateOpenState var(--shot-time) steps(1,end) var(--shot-offset) both}
+.final-verdict-gate .gate-lantern-spill{animation:gateSpill var(--shot-time) steps(3,end) var(--shot-offset) both}
+.finale-verdict-stage .shot-caption{
+ position:absolute;top:auto;bottom:5%;left:0;right:0;width:auto;text-align:center;transform:none;z-index:10;
+ animation:none;
+}
+.finale-verdict-stage .shot-caption strong{font:850 clamp(26px,4.6vw,78px)/1 var(--display);color:#ffe8b9}
+.verdict-city-reveal{
+ position:absolute;inset:0;z-index:-1;background:url('/art/scene-final-open.webp') center/cover no-repeat;opacity:0;
+ animation:gateCityReveal var(--shot-time) steps(2,end) var(--shot-offset) both;
+}
+@keyframes finalEntryReveal{0%,35%{opacity:0}47%,100%{opacity:1}}
+@keyframes pursuitStorm{0%{opacity:1}100%{opacity:.45}}
+@keyframes gateShutState{0%,32%{opacity:1}33%,100%{opacity:0}}
+@keyframes gateHalfState{0%,32%{opacity:0}33%,63%{opacity:1}64%,100%{opacity:0}}
+@keyframes gateOpenState{0%,63%{opacity:0}64%,100%{opacity:1}}
+@keyframes gateSpill{0%,27%{opacity:.2;transform:scale(.75)}64%,100%{opacity:1;transform:scale(1.25)}}
+@keyframes gateCityReveal{0%,68%{opacity:0}100%{opacity:1}}
+
+@media(max-width:1050px){
+ .tv .finale-stage-content{grid-template-columns:minmax(0,66fr) minmax(0,34fr);gap:6px}
+ .tv .shared-race,.tv .shared-race.race-many{--race-label-width:clamp(59px,7.6vw,83px)}
+ .finale-paper-content{padding-inline:clamp(12px,1.8vw,20px);padding-block:clamp(15px,3.2vh,30px);gap:clamp(5px,1.1vh,11px)}
+ .finale-paper-head span{letter-spacing:.12em}
+ .finale-options{gap:clamp(5px,1vh,10px)}
+ .tv .finale-paper h2.finale-question{font-size:clamp(16px,2.2vw,23px)}
+ .tv .finale-paper h2.finale-long-question{font-size:clamp(15px,2vw,21px)}
+ .tv .finale-paper .clock{width:clamp(35px,5.5vw,60px)}
+ .tv .finale-credits-layout{grid-template-columns:minmax(0,50fr) minmax(0,50fr);gap:8px}
+ .finale-credits-text{padding:clamp(15px,3vh,32px) clamp(12px,2vw,22px)}
+ .credit-score{font-size:clamp(9px,1.2vw,13px)}
+}
+@media(max-height:700px){
+ .tv .finale-stage-content{gap:6px}
+ .finale-paper-content{gap:6px;padding-block:18px}
+ .finale-credits-text{gap:5px;padding-block:18px}
+ .finale-cast-credits{gap:1px}
+ .credit-avatar,.finale-cast-credits li .avatar-layered{height:clamp(25px,4.4vh,38px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .race-storm,.gate-lantern-spill,.race-frost-halo,.race-pose-current,.race-moving .race-body,.race-gain,.finale-cast-credits li,.winner-pose-two .final-winner-avatar{animation:none!important}
+ .tv .shared-race .road-marker.race-moving{animation:none!important;left:var(--to)!important}
+ .race-pose-before,.winner-pose-one{animation:none!important;opacity:0!important}
+ .race-pose-after,.winner-pose-two,.finale-cast-credits li{animation:none!important;opacity:1!important;transform:none!important}
+ .tv .shared-race .road-footprint.race-print-new{animation:none!important;opacity:.62!important}
+ .finale-entry-stage{animation:none!important;opacity:1!important}
+ .final-verdict-gate .gate-shut,.final-verdict-gate .gate-half{animation:none!important;opacity:0!important}
+ .final-verdict-gate .gate-open,.verdict-city-reveal{animation:none!important;opacity:1!important}
+ .final-verdict-gate .gate-lantern-spill{animation:none!important;opacity:1!important}
+}
+
+/* Extra room for editor-authored maximum text/6 choices: preserve the
+   physical field but make the functional telegram wider. */
+.tv .finale-dense .finale-stage-content{grid-template-columns:minmax(0,60fr) minmax(0,40fr)}
+.tv .finale-dense .finale-paper-content{gap:clamp(4px,.9vh,11px);padding-block:clamp(15px,3.2vh,28px)}
+.tv .finale-dense .finale-paper h2.finale-question{font-size:clamp(14px,min(1.7vw,2.85vh),30px);line-height:1.13}
+.tv .finale-dense .finale-options{gap:clamp(3px,.7vh,8px)}
+.tv .finale-dense .finale-options li{font-size:clamp(12px,min(1.28vw,2.4vh),24px);line-height:1.1}
+.tv .finale-dense .finale-options li>b{font-size:clamp(16px,1.8vw,32px)}
+.tv .finale-dense .finale-note,.tv .finale-dense .finale-answer-prompt{font-size:clamp(12px,min(1.12vw,2.1vh),22px);line-height:1.17}
+.tv .finale-dense .finale-paper h2.finale-answer{font-size:clamp(18px,min(2.4vw,4.2vh),44px)}
+.tv .shared-race .race-storm{background:radial-gradient(ellipse at 18% 68%,#08182037,transparent 58%);mask-image:radial-gradient(ellipse,#000 45%,transparent 100%)}
+.tv .shared-race .road-name{font-size:clamp(10px,.95vw,18px)}
+.tv .shared-race .road-footprint{width:clamp(10px,1.7vw,32px);height:clamp(7px,1.5vh,20px);opacity:.64}
+.tv .shared-race .race-print-new{animation-name:finalPrintVisible}
+@keyframes finalPrintVisible{0%{opacity:0}100%{opacity:.68}}
+.tv .shared-race .road-finish{left:82%;right:0;bottom:15%}
+.cutscene .finale-entry-stage .race-shot,.cutscene .finale-pursuit-stage .race-shot{
+ left:clamp(10px,2.1vw,38px);right:32%;top:calc(clamp(7px,1.3vh,17px) + 24px + clamp(3px,.5vh,8px));bottom:clamp(8px,1.4vh,18px)
+}
+@media(max-width:1050px){
+ .tv .finale-dense .finale-stage-content{grid-template-columns:minmax(0,57fr) minmax(0,43fr)}
+ .cutscene .finale-entry-stage .race-shot,.cutscene .finale-pursuit-stage .race-shot{right:35%}
+}
+/* The revised matte has the skyline in its own top quarter; don't crop
+   its recognizable bell tower and old Christmas star lights away. */
+body:has(.tv:is([data-phase^="final"],[data-phase^="tie"])) #cinema-world .world-layer{background-size:cover;background-position:center}
+.cutscene .finale-entry-stage,.cutscene .finale-pursuit-stage,.cutscene .finale-verdict-stage{background-size:cover;background-position:center}
+.tv .shared-race,.tv .shared-race.race-many{--race-label-width:clamp(77px,8.4vw,160px)}
+.race-label{width:max-content;max-width:100%}
+.tv .shared-race .road-name{flex:1 1 auto}
+.race-land-label{top:12%;text-shadow:0 2px 6px #000}
+@media(max-width:1050px){.tv .shared-race,.tv .shared-race.race-many{--race-label-width:clamp(71px,9vw,100px)}}
+.tv .finale-stage-content,.tv .finale-credits-layout{grid-template-rows:minmax(0,1fr)}
+.tv .finale-dense .finale-paper h2.finale-question{font-size:clamp(14px,min(1.3vw,2.4vh),26px)}
+.tv .finale-dense .finale-options li{font-size:clamp(12px,min(1.2vw,2.1vh),22px)}
+.tv .finale-dense .finale-paper-content{padding-inline:clamp(13px,1.8vw,33px)}
+/* Each move is blocked in three authored mood silhouettes, not a smooth
+   sliding avatar: neutral at start, ready/step at midpoint, reaction at rest. */
+.race-moving .race-pose-before{animation:finalPoseMovingBefore 1.14s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-moving .race-pose-step{animation:finalPoseMovingStep 1.14s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+.race-moving .race-pose-after{animation:finalPoseMovingAfter 1.14s steps(1,end) calc(300ms + var(--race-offset,0ms)) both}
+@keyframes finalPoseMovingBefore{0%,35%{opacity:1}36%,100%{opacity:0}}
+@keyframes finalPoseMovingStep{0%,35%{opacity:0}36%,77%{opacity:1}78%,100%{opacity:0}}
+@keyframes finalPoseMovingAfter{0%,77%{opacity:0}78%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.race-moving .race-pose-before,.race-moving .race-pose-step{animation:none!important;opacity:0!important}.race-moving .race-pose-after{animation:none!important;opacity:1!important}}
+/* Explicit hero aperture: the winning silhouette can never cover the name. */
+.tv .finale-credits-stage{grid-template-rows:minmax(0,1fr)}
+.tv .winner-closeup{height:100%;overflow:hidden;grid-template-rows:auto minmax(0,1fr) auto}
+.winner-doll-stage{overflow:hidden}
+.winner-pose{display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.winner-pose .final-winner-avatar,.winner-pose .avatar-layered{
+ width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom
+}
+.winner-name{position:relative;z-index:5}
+.winner-title{z-index:5}
+@media(max-height:700px){
+ .tv .winner-closeup{padding-block:5px 10px}
+ .finale-credits-text{padding-block:12px;gap:4px}
+ .finale-cast-credits li{padding-bottom:0}
+ .credit-avatar,.finale-cast-credits li .avatar-layered{height:24px}
+ .tv .winner-scene .story-caption{font-size:11px;line-height:1.12}
+ .finale-credits-text .advance-hint{font-size:10px}
+}
+.race-gust{position:absolute;left:8%;top:51%;width:61%;height:13%;z-index:0;pointer-events:none;opacity:.27}
+.race-gust img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;animation:finalGust 5.4s steps(1,end) infinite}
+.race-gust img:nth-child(2){animation-delay:-1.8s}
+.race-gust img:nth-child(3){animation-delay:-3.6s}
+@keyframes finalGust{0%,32%{opacity:1}33%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.race-gust img{animation:none!important;opacity:0}.race-gust img:first-child{opacity:1}}
+/* More vertical playing floor at 4:3 and eight players. Keep the scene title
+   above all actor apertures; paper's first line clears the illustrated pin. */
+.race-land-label{top:3.6%}
+.finale-paper-head{padding-inline-start:14px}
+/* Wardrobe is one exact 3:4 scene aperture, not independent nested images.
+   All body and wearable layers share the same fitted coordinate system.
+   This also constrains generated PNGs and canvases inside the race slot. */
+.race-pose,.winner-pose{container-type:size}
+.tv .shared-race .race-pose>.avatar-layered,
+.tv .shared-race .race-pose>img.race-avatar,
+.tv .winner-pose>.avatar-layered,
+.tv .winner-pose>img.final-winner-avatar{
+ position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100cqw,75cqh);height:min(100cqh,133.33333cqw);
+ min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:3/4;display:block;object-fit:contain;object-position:center bottom
+}
+.tv .shared-race .race-pose>.avatar-layered,
+.tv .winner-pose>.avatar-layered{isolation:isolate}
+.tv .shared-race .race-pose .avatar-layered>.puppet-slot,
+.tv .winner-pose .avatar-layered>.puppet-slot,
+.tv .finale-cast-credits .avatar-layered>.puppet-slot,
+.tv .shared-race .race-pose .avatar-layered img[data-avatar],
+.tv .winner-pose .avatar-layered img[data-avatar],
+.tv .finale-cast-credits .avatar-layered img[data-avatar]{
+ position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;display:block;object-fit:contain;object-position:center bottom
+}
+.tv .shared-race .race-pose .avatar-layered .wearable-overlay,
+.tv .winner-pose .avatar-layered .wearable-overlay,
+.tv .finale-cast-credits .avatar-layered .wearable-overlay{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
+.tv .finale-cast-credits{--credit-img-h:clamp(23px,4.2vh,46px)}
+.tv .finale-cast-credits li{grid-template-rows:minmax(0,var(--credit-img-h));min-height:var(--credit-img-h)}
+.tv .finale-cast-credits li>.avatar-layered,
+.tv .finale-cast-credits li>img.credit-avatar{
+ position:relative;justify-self:center;align-self:center;display:block;
+ width:calc(var(--credit-img-h)*.75);height:var(--credit-img-h);min-height:0;max-height:var(--credit-img-h);max-width:100%;aspect-ratio:3/4;object-fit:contain
+}
+@media(max-height:700px){.tv .finale-cast-credits{--credit-img-h:24px}}

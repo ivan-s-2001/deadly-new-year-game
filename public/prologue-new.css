@@ -1,0 +1,141 @@
+/* Opening direction: one establishing shot, one actual introduction of the
+   guests and their rules, then the corridor. No fixed extra server delay. */
+.tv[data-phase="questionIntro"]{
+ grid-template-areas:"stage" "status";grid-template-rows:minmax(0,1fr) max-content;gap:0;
+ padding:0 clamp(16px,5vw,90px) clamp(6px,1vh,14px);position:relative;
+}
+.tv[data-phase="questionIntro"]>.cast{display:none}
+.tv[data-phase="questionIntro"]>.tv-header{
+ grid-area:status;position:relative;opacity:.76;align-items:end;justify-content:space-between;gap:8px;
+}
+.tv[data-phase="questionIntro"]>.tv-header .tv-title{font:800 clamp(10px,1vw,17px)/1.1 Golos,var(--font);color:#bfac90;}
+.tv[data-phase="questionIntro"]>.tv-header .tv-title small,.tv[data-phase="questionIntro"]>.tv-header .room-number{display:none}
+.tv[data-phase="questionIntro"]>.tv-header .tv-meta button{
+ font-size:clamp(9px,.8vw,15px);min-height:23px;padding:4px 6px;background:#0a0e0a40;border:0;border-radius:2px;box-shadow:none;
+}
+.tv[data-phase="questionIntro"]>.tv-header .sound-panel{top:auto;bottom:calc(100% + 10px)}
+.tv .stage.opening-prologue{
+ grid-area:stage;display:grid;min-height:0;height:100%;width:min(100%,1500px);margin:auto;
+ grid-template-rows:clamp(85px,21vh,224px) minmax(0,1fr) auto max-content;align-content:stretch;justify-items:center;align-items:center;
+ gap:clamp(5px,1.3vh,16px);padding:clamp(6px,1.5vh,16px) 0 2vh;animation:none;
+ color:#f2dec0;--opening-doll:clamp(62px,min(20vh,10vw),225px);
+}
+.tv .opening-prologue .opening-heading{display:grid;justify-items:center;gap:clamp(6px,1.2vh,14px);align-self:center;text-shadow:0 3px 8px #000;}
+.tv .opening-prologue .opening-heading span,.tv .chapter-text span,.tv .brief-text span{font:850 clamp(12px,min(1.7vw,2.4vh),26px)/1.2 Golos,var(--font);letter-spacing:.18em;color:#e5bc7b}
+.tv .opening-prologue .opening-heading h1{font:850 clamp(31px,min(5.3vw,8vh),96px)/1.06 var(--display);color:#f4dfb6;text-wrap:balance;}
+.tv .opening-cast{position:relative;display:grid;grid-template-columns:repeat(var(--opening-players),minmax(0,1fr));gap:clamp(5px,1.1vw,22px);width:min(100%,1380px);max-width:100%;align-items:start;justify-items:center;}
+.tv .opening-cast .opening-guest{
+ position:relative;min-width:0;width:100%;height:auto;align-self:start;display:grid;justify-items:center;gap:clamp(3px,.7vh,9px);isolation:isolate;
+ background:none;box-shadow:none;border:0;animation:openingGuest .6s steps(3,end) calc(var(--opening-i)*65ms + var(--opening-offset)) both;
+}
+.tv .opening-cast .opening-guest::before{display:none}
+.tv .opening-cast .opening-puppet{
+ display:grid;place-items:center;position:relative;z-index:0;height:var(--opening-doll);width:100%;isolation:isolate;
+}
+.tv .opening-cast .opening-puppet::after{
+ content:"";position:absolute;z-index:-1;bottom:-2%;left:10%;right:10%;height:13%;background:radial-gradient(ellipse,#170c08bf,transparent 70%);pointer-events:none;
+}
+.tv .opening-cast .opening-puppet .avatar{height:var(--opening-doll);width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 6px 6px #160c08b3)}
+.tv .opening-cast .avatar-layered,.tv .opening-cast .puppet-slot{height:var(--opening-doll);width:100%;max-width:100%}
+.tv .opening-cast .avatar-layered[data-pin-x]{aspect-ratio:3/4;width:auto}
+.tv .opening-cast .avatar-layered[data-pin-x] .puppet-slot,.tv .opening-cast .avatar-layered[data-pin-x] .avatar{width:100%;height:100%;}
+.tv .opening-name{display:block;width:100%;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-wrap:balance;font:750 clamp(10px,min(1.38vw,2vh),23px)/1.12 Golos,var(--font);color:#ffe8c7;text-shadow:0 2px 6px #000}
+.tv .opening-heat{font:800 clamp(11px,min(1.25vw,1.9vh),22px)/1.15 Golos,var(--font);color:#f1bf70;text-shadow:0 2px 6px #000;}
+.tv .opening-bottom{width:min(96%,1060px);display:grid;justify-items:center;min-height:clamp(108px,18vh,210px);align-items:center;text-shadow:0 2px 7px #000;text-align:center;padding:clamp(8px,1.5vh,18px) clamp(6px,1.1vw,20px);}
+.tv .opening-bottom .opening-story,.tv .opening-bottom .opening-rules{grid-area:1/1;display:grid;gap:clamp(4px,.9vh,11px);justify-items:center;width:100%;}
+.tv .opening-bottom .opening-story{visibility:hidden}
+.tv .opening-prologue[data-beat="story"] .opening-story{visibility:visible}
+.tv .opening-prologue[data-beat="story"] .opening-rules{visibility:hidden}
+.tv .opening-bottom .opening-story span{font:850 clamp(11px,min(1.1vw,1.9vh),20px)/1.2 Golos,var(--font);letter-spacing:.1em;color:#eab97a;}
+.tv .opening-bottom strong{font:850 clamp(24px,min(3.55vw,5.6vh),63px)/1.08 var(--display);color:#f9e1b7;text-wrap:balance;}
+.tv .opening-bottom p{font:700 clamp(14px,min(1.52vw,2.5vh),28px)/1.24 Golos,var(--font);color:#e9ceb0;text-wrap:pretty;max-width:62ch;}
+.tv .opening-prologue .opening-hint,.tv .opening-brief .opening-hint{margin:0;color:#ebd0af;opacity:.8;text-shadow:0 2px 5px #000;font:700 clamp(10px,min(1.05vw,1.65vh),18px)/1.15 Golos,var(--font)}
+@keyframes openingGuest{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* Story changes are distinct prop tableaux; ordinary questions do not repeat
+   cast, rules, a fake door map or a second countdown. */
+.tv .stage.opening-brief{
+ grid-area:stage;min-height:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr) max-content;
+ align-items:center;justify-items:center;align-content:stretch;width:min(100%,1380px);margin:auto;
+ animation:none;padding:4vh 0 2vh;gap:clamp(6px,1.5vh,20px);
+}
+.tv .opening-brief .brief-text{
+ display:grid;justify-items:center;align-items:center;gap:clamp(14px,2.8vh,30px);text-shadow:0 3px 9px #000;
+ max-width:min(100%,55ch);animation:openingBrief .35s steps(3,end) var(--opening-offset) both;
+}
+.tv .opening-brief .brief-text strong{font:900 clamp(65px,min(13vw,26vh),270px)/.93 Oswald,var(--digits);letter-spacing:.025em;transform:rotate(-4deg);color:#f0d19a;}
+.tv .opening-brief .brief-text p{font:750 clamp(19px,min(2.4vw,4.2vh),44px)/1.17 Golos,var(--font);color:#f1dcb9;text-wrap:balance;max-width:34ch;}
+.tv .opening-brief.chapter-brief{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);}
+.tv .chapter-brief .chapter-object{grid-column:1;grid-row:1;width:100%;height:100%;display:grid;place-items:center;min-height:0;}
+.tv .chapter-brief .chapter-prop{width:min(100%,430px);height:min(60vh,44vw);max-width:100%;object-fit:contain;filter:drop-shadow(6px 12px 12px #000);transform:rotate(-8deg);animation:chapterProp .6s steps(3,end) var(--opening-offset) both;}
+.tv .chapter-brief .chapter-text{display:grid;justify-items:start;gap:clamp(8px,2vh,20px);text-align:left;text-shadow:0 3px 9px #000;min-width:0;}
+.tv .chapter-brief .chapter-text h1{font:850 clamp(44px,min(7.5vw,13.3vh),145px)/1.01 var(--display);color:#f3d9aa;text-wrap:balance;}
+.tv .chapter-brief .chapter-text p{font:700 clamp(17px,min(2.1vw,3.8vh),41px)/1.17 Golos,var(--font);color:#efdbb8;text-wrap:pretty;max-width:28ch;}
+.tv .chapter-brief .opening-hint{grid-column:1/-1;grid-row:2}
+.tv .opening-hidden-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;}
+@keyframes openingBrief{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes chapterProp{from{opacity:.5;transform:translate(-12px,12px) rotate(-13deg)}to{opacity:1;transform:rotate(-8deg)}}
+
+/* Arrival: the art is built for a title in the empty sky to the left. The
+   2D snow is a separate three-pose layer, not a camera fly-through. */
+.cutscene[data-shot="arrival"] .arrival-new{object-position:68% center;animation:arrivalHold var(--shot-time) steps(3,end) var(--shot-offset) both;}
+.cutscene .arrival-dark{position:absolute;inset:0;background:linear-gradient(90deg,#020a0b45 0%,transparent 72%),linear-gradient(0deg,#06090865,transparent 36%);}
+.cutscene .arrival-snow{position:absolute;inset:0;pointer-events:none;}
+.cutscene .arrival-snow i{
+ position:absolute;left:var(--snow-x);top:var(--snow-y);width:clamp(1.5px,.23vw,4px);aspect-ratio:1;border-radius:50%;background:#c0d0d0;opacity:.4;
+ animation:arrivalFlake 1.8s steps(3,end) calc(-.13s*var(--snow-i) + var(--shot-offset)) infinite;
+}
+.cutscene .arrival-credit{
+ position:absolute;inset:12% 44% 17% 5%;display:grid;align-content:center;justify-items:center;gap:clamp(9px,2vh,20px);text-align:center;z-index:4;
+ animation:arrivalCredit var(--shot-time) steps(3,end) var(--shot-offset) both;
+}
+.cutscene .arrival-credit span,.cutscene .arrival-credit b{font:850 clamp(10px,min(1.55vw,2.4vh),26px)/1.17 Golos,var(--font);letter-spacing:.1em;color:#f1d3a6;text-shadow:0 2px 7px #000;}
+.cutscene .arrival-title{width:100%;height:auto;filter:drop-shadow(4px 8px 13px #000c);}
+.cutscene .arrival-credit b{font-size:clamp(12px,min(1.35vw,1.9vh),22px);letter-spacing:.05em}
+@keyframes arrivalHold{0%{filter:brightness(.7)}25%,100%{filter:brightness(1)}}
+@keyframes arrivalCredit{0%,12%{opacity:0;transform:translateY(8px)}26%,100%{opacity:1;transform:none}}
+@keyframes arrivalFlake{0%{transform:translate(0,-16px);opacity:.2}100%{transform:translate(-24px,60px);opacity:.55}}
+.cutscene[data-shot="question"] .opening-question-corridor{animation:openingCorridor var(--shot-time) steps(3,end) var(--shot-offset) both;}
+.cutscene .opening-question-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 25%,#03070345 81%);animation:openingCorridorLight var(--shot-time) steps(3,end) var(--shot-offset) both;}
+@keyframes openingCorridor{0%{transform:scale(1.018);filter:brightness(.81)}45%,100%{transform:none;filter:none}}
+@keyframes openingCorridorLight{0%{opacity:1}100%{opacity:0}}
+@media(max-width:900px){
+ .tv[data-phase="questionIntro"]>.tv-header .tv-title{display:none}.tv[data-phase="questionIntro"]>.tv-header{justify-content:flex-end}
+ .tv .stage.opening-prologue{--opening-doll:clamp(50px,min(16vh,10.5vw),88px);grid-template-rows:clamp(70px,17vh,108px) minmax(0,1fr) auto max-content}
+ .tv .opening-cast .opening-name{font-size:clamp(10px,1.3vw,15px)}
+ .cutscene .arrival-credit{inset-inline:5% 38%;}
+}
+@media(max-height:700px){
+ .tv .stage.opening-prologue{gap:7px;--opening-doll:clamp(52px,min(19vh,10.2vw),118px);padding-bottom:10px;}
+ .tv .opening-bottom{min-height:100px;padding:5px 8px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .tv .opening-cast .opening-guest,.tv .opening-brief .brief-text,.tv .chapter-brief .chapter-prop,.cutscene .arrival-new,.cutscene .arrival-credit,.cutscene .arrival-snow i,.cutscene .opening-question-corridor,.cutscene .opening-question-light{animation:none;opacity:1;}
+ .cutscene .opening-question-light{opacity:0;}
+}
+.tv .opening-muted-story{font:800 clamp(10px,min(1.15vw,1.8vh),20px)/1.15 Golos,var(--font);letter-spacing:.025em;color:#e0bb83;}
+.tv .opening-prologue[data-beat="rules"] .opening-muted-story{visibility:hidden}
+/* A physical common rail, with each suspension disappearing at the puppet's
+   calibrated temple. The cover picture remains a scenery, not a standee. */
+.tv .opening-cast::before{
+ content:"";position:absolute;left:1%;right:1%;top:-2vh;height:clamp(3px,.64vh,8px);
+ background:linear-gradient(#8c6b45,#3c1f11 64%,#271009);
+ box-shadow:0 2px 3px #160a05;pointer-events:none;
+}
+.tv .opening-cast .opening-puppet::before{
+ content:"";position:absolute;left:50%;top:-2vh;height:calc(2vh + var(--opening-doll)*.4);
+ width:clamp(1.2px,.13vw,2.4px);background:linear-gradient(90deg,#6e5233,#baa581 46%,#776040 78%,#493821);
+ z-index:-1;pointer-events:none;
+}
+.tv .opening-cast .opening-puppet:has(.avatar-layered[data-pin-x])::before{display:none}
+.tv .opening-cast .avatar-layered[data-pin-x]{position:relative;isolation:isolate;}
+.tv .opening-cast .avatar-layered[data-pin-x]::before{
+ content:"";position:absolute;z-index:-1;left:var(--puppet-head-x,50%);top:-2vh;
+ height:calc(2vh + var(--puppet-head-y,30%));width:clamp(1.2px,.13vw,2.4px);
+ background:linear-gradient(90deg,#7e5d3d,#c6a579 50%,#49321c);transform:translateX(-50%);pointer-events:none;
+}
+/* Five guests get a larger portrait scale; eight still fit the physical
+   common rail without squeezing the 3:4 production sprite horizontally. */
+.tv .opening-cast{
+ --opening-doll:clamp(56px,min(24vh,14vw,calc(min(88vw,1380px)/var(--opening-players)*1.333 - 16px)),252px);
+}

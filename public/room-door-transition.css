@@ -1,0 +1,67 @@
+/* A fixed hall matte, aperture, perspective door planes and destination plate.
+   No camera zoom and no generated motion clip in room entry. */
+.cutscene .hall-door-set,.cutscene .hall-door-world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cutscene .hall-door-set{animation:hallSetVisibility var(--shot-time) steps(1,end) var(--shot-offset) both}
+.hall-door-pose{opacity:0;animation-duration:var(--shot-time);animation-timing-function:steps(1,end);animation-delay:var(--shot-offset);animation-fill-mode:both}
+.hall-door-0{animation-name:hallDoorShut}
+.hall-door-1{animation-name:hallDoorHalf}
+.hall-door-2{animation-name:hallDoorOpen}
+.hall-room-depth{opacity:.42;animation:hallRoomDepth var(--shot-time) steps(2,end) var(--shot-offset) both}
+.hall-lamp-flare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 36%,#ffc5671a,transparent 11%);animation:hallLampPlay 2.8s steps(2,end) var(--shot-offset) infinite}
+.hall-destination-plate,.hall-ready-plate,.hall-blackout-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hall-destination-plate{opacity:0;animation:hallEnterRoom var(--shot-time) steps(2,end) var(--shot-offset) both}
+.hall-transition-title .shot-caption{left:6%;right:43%;bottom:12%;animation:hallTitle var(--shot-time) steps(2,end) var(--shot-offset) both;gap:8px;justify-items:start;text-align:left}
+.hall-transition-title .shot-caption strong{font-size:clamp(28px,min(5.2vw,8vh),88px);max-width:16ch}
+.hall-ready-caption .shot-caption{animation:hallReadyTitle var(--shot-time) steps(2,end) var(--shot-offset) both}
+.hall-blackout-screen{position:absolute;inset:0;background:#020504;animation:hallMemoryBlackout var(--shot-time) steps(1,end) var(--shot-offset) both}
+@keyframes hallDoorShut{0%,34%{opacity:1}35%,100%{opacity:0}}
+@keyframes hallDoorHalf{0%,34%{opacity:0}35%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes hallDoorOpen{0%,55%{opacity:0}56%,100%{opacity:1}}
+@keyframes hallRoomDepth{0%,34%{opacity:.68}35%,55%{opacity:.42}56%,100%{opacity:.18}}
+@keyframes hallSetVisibility{0%,81%{opacity:1}82%,100%{opacity:0}}
+@keyframes hallEnterRoom{0%,74%{opacity:0}75%,81%{opacity:.45}82%,100%{opacity:1}}
+@keyframes hallTitle{0%,12%{opacity:0}13%,69%{opacity:1}70%,100%{opacity:0}}
+@keyframes hallLampPlay{0%,50%{opacity:.2}51%,100%{opacity:.75}}
+@keyframes hallReadyTitle{0%,65%{opacity:1}66%,100%{opacity:0}}
+@keyframes hallMemoryBlackout{0%,15%{opacity:0}16%,45%{opacity:1}46%,60%{opacity:.45}61%,100%{opacity:0}}
+@media(max-width:1000px){.hall-transition-title .shot-caption{left:5%;right:36%;bottom:11%}}
+@media(prefers-reduced-motion:reduce){
+ .hall-door-set,.hall-door-pose,.hall-lamp-flare,.hall-destination-plate,.hall-transition-title .shot-caption,.hall-ready-caption .shot-caption,.hall-blackout-screen{animation:none!important}
+ .hall-door-set,.hall-transition-title .shot-caption,.hall-ready-caption .shot-caption,.hall-blackout-screen{opacity:0!important}
+ .hall-destination-plate{opacity:1!important}
+}
+.hall-door-html{position:relative;width:1672px;height:941px;overflow:visible}
+.hall-door-html img{position:absolute;left:0;top:0;width:450px;height:1058px;max-width:none;max-height:none;transform-origin:0 0;object-fit:fill;display:block}
+/* Location establishing shot occupies the first ~1.2s of the same server
+   corridor clock. A hard cut is intentional: separate real city and fiction. */
+.hall-location-sequence,.location-establishing,.location-establishing-art{position:absolute;inset:0}
+.location-establishing{
+ background:radial-gradient(ellipse at 60% 28%,#36454b,#0d1822 70%);z-index:3;overflow:hidden;
+ animation:locationSet var(--shot-time) steps(1,end) var(--shot-offset) both
+}
+.location-establishing-art{
+ background-image:var(--location-art);background-size:cover;background-position:center;
+}
+.location-establishing::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#070f16c9)}
+.location-snow{position:absolute;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(circle at 8% 12%,#f3eddd 0 1px,transparent 1.8px),radial-gradient(circle at 21% 40%,#f3eddd 0 1px,transparent 2px),radial-gradient(circle at 39% 20%,#f3eddd 0 1px,transparent 1.5px),radial-gradient(circle at 65% 30%,#f3eddd 0 1.1px,transparent 2px),radial-gradient(circle at 82% 55%,#f3eddd 0 1px,transparent 2px),radial-gradient(circle at 93% 22%,#f3eddd 0 1px,transparent 2px);animation:locationSnow 2.4s steps(2,end) var(--shot-offset) infinite}
+.location-caption{position:absolute;z-index:1;left:6.5%;right:6.5%;bottom:8%;display:grid;gap:6px;color:#ffefcf;text-shadow:0 2px 6px #000b;text-align:left}
+.location-caption small{font:800 clamp(12px,1.3vw,24px)/1.12 Golos,var(--font);letter-spacing:.18em;color:#e3c18b}
+.location-caption strong{font:800 clamp(32px,min(5vw,7.8vh),88px)/1.05 var(--display);text-wrap:balance;max-width:22ch}
+.has-location .hall-door-0{animation-name:locatedDoorShut}
+.has-location .hall-door-1{animation-name:locatedDoorHalf}
+.has-location .hall-door-2{animation-name:locatedDoorOpen}
+.has-location .hall-room-depth{animation-name:locatedDepth}
+.has-location .hall-transition-title .shot-caption{animation-name:locatedTitle}
+@keyframes locationSet{0%,32%{opacity:1}33%,100%{opacity:0}}
+@keyframes locationSnow{0%{transform:none;opacity:.3}50%{transform:translate(5px,8px);opacity:.45}100%{transform:translate(10px,16px);opacity:.3}}
+@keyframes locatedDoorShut{0%,46%{opacity:1}47%,100%{opacity:0}}
+@keyframes locatedDoorHalf{0%,46%{opacity:0}47%,62%{opacity:1}63%,100%{opacity:0}}
+@keyframes locatedDoorOpen{0%,62%{opacity:0}63%,100%{opacity:1}}
+@keyframes locatedDepth{0%,46%{opacity:.68}47%,62%{opacity:.42}63%,100%{opacity:.18}}
+@keyframes locatedTitle{0%,35%{opacity:0}36%,69%{opacity:1}70%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .location-establishing,.location-snow{animation:none!important;opacity:0!important}
+}
+/* Cyrillic display font has a few pixels of descending ink outside its line
+   box at large sizes. Keep that ink within the caption aperture. */
+.location-caption{padding-bottom:4px}

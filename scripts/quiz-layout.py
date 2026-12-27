@@ -17,7 +17,7 @@ try:
    page.set_viewport_size({'width':width,'height':height})
    for i,sample in enumerate(samples):
     current['sample']=sample;page.goto(base+'/tv',wait_until='domcontentloaded');page.wait_for_selector('.question-stage');page.evaluate('document.fonts.ready')
-    data=page.evaluate("""() => {let st=document.querySelector('.stage'),c=document.querySelector('.cast'),h=document.querySelector('.q-header h2'),b=document.querySelector('.question-body'); return {overflow:st.scrollHeight-st.clientHeight,castOverlap:st.getBoundingClientRect().bottom-c.getBoundingClientRect().top,textOverlap:h.getBoundingClientRect().bottom-b.getBoundingClientRect().top}}""")
+    data=page.evaluate("""() => {let st=document.querySelector('.stage'),c=document.querySelector('.cast'),h=document.querySelector('.q-header h2'),b=document.querySelector('.question-body'); return {overflow:st.scrollHeight-st.clientHeight,castOverlap:Math.min(st.getBoundingClientRect().bottom,c.getBoundingClientRect().bottom)-Math.max(st.getBoundingClientRect().top,c.getBoundingClientRect().top),textOverlap:Math.min(h.getBoundingClientRect().bottom,b.getBoundingClientRect().bottom)-Math.max(h.getBoundingClientRect().top,b.getBoundingClientRect().top)>1?Math.min(h.getBoundingClientRect().right,b.getBoundingClientRect().right)-Math.max(h.getBoundingClientRect().left,b.getBoundingClientRect().left):0}}""")
     assert data['overflow']<=3 and data['castOverlap']<=2 and data['textOverlap']<=1,(width,height,i,sample['question']['text'],data)
    print(f'{len(samples)} questions: {width}x{height} OK',flush=True)
   browser.close()
