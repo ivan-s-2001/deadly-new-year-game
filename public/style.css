@@ -342,3 +342,7 @@ body.cinema-world::before{display:none}
 @keyframes gavelStrike{0%,30%{background-position:0% center}31%,53%{background-position:50% center}54%,100%{background-position:100% center}}
 @media(prefers-reduced-motion:reduce){.gavel-strike{animation:none;background-position:100% center}}
 @media(max-width:850px){.gavel-strike{max-width:23vw}}
+.tv .auction-reveal{flex-wrap:nowrap;max-width:100%;gap:clamp(7px,1.3vw,26px)}
+.tv .auction-reveal .gavel-strike{height:100%;max-width:24vw}
+.tv .auction-reveal .auction-coins{max-width:22vw}
+.tv .auction-reveal > span:not(.gavel-strike){max-width:32ch;text-wrap:balance}

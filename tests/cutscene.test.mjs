@@ -89,3 +89,6 @@ import {doorArt} from '../public/game-ui.js';
 test('все три двери имеют открытый и закрытый спрайт',async()=>{for(let i=0;i<6;i++)for(const open of [false,true]) await fs.access(new URL('../public/art/'+doorArt(i,open)+'.webp',import.meta.url));});
 
 test('молоток аукциона имеет отдельный трёхкадровый атлас',async()=>{await fs.access(new URL('../public/art/motion/gavel-strike.webp',import.meta.url));});
+
+import {fitStage} from '../public/stage-fit.js';
+test('длинный экран вписывается в выделенную сцену, не сокращая обычный',()=>{let stage={clientHeight:696},box={style:{},offsetHeight:716,scrollHeight:716,closest:()=>stage},doc={querySelector:()=>box};fitStage(doc);assert.ok(Number(box.style.zoom)<1);assert.ok(716*Number(box.style.zoom)<=676.01);box.offsetHeight=box.scrollHeight=400;fitStage(doc);assert.equal(box.style.zoom,'1');});

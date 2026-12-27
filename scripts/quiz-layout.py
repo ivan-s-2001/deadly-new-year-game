@@ -8,7 +8,7 @@ try:
  for _ in range(50):
   try:urllib.request.urlopen(base+'/api/state').close();break
   except Exception:time.sleep(.1)
- samples=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""import {Game} from './src/game.mjs';import {quizBank} from './src/content.mjs';let cases=[];const g=new Game({seed:'full-cast-layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.setPhase('question',35);for(const q of quizBank){g.quizPlan[g.index]=g.shuffledQuestion(q);cases.push(g.publicState())}console.log(JSON.stringify(cases));"""],cwd=root))
+ samples=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""import {Game} from './src/game.mjs';import {quizBank} from './src/content.mjs';let cases=[];const g=new Game({seed:'full-cast-layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.setPhase('question',35);for(const q of quizBank){g.quizPlan[g.index]=g.shuffledQuestion(q);cases.push(g.publicState())}const short=new Game({seed:'five-layout'});const five=Array.from({length:5},(_,i)=>short.join({name:'Игрок '+(i+1)}));short.start(five[0].token);short.setPhase('question',35);for(const q of quizBank.filter(q=>q.text.includes('В столовой три лампы'))){short.quizPlan[short.index]=short.shuffledQuestion(q);cases.push(short.publicState())}console.log(JSON.stringify(cases));"""],cwd=root))
  with sync_playwright() as pw:
   browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':1920,'height':1080})
