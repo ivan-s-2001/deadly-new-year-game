@@ -5,7 +5,7 @@ import {midRoundBanter,addressedGuest} from './banter.js';
 import {speechPlan,revealLead,BEAT_PAUSE} from './director.js';
 import {LINES} from './story-lines.js';
 import {SHOTS} from './cutscene.js';
-import {hasRoomMaterial,roomMaterialEvent} from './room-foley.js';
+import {hasRoomMaterial,roomMaterialEvent,keyLockMaterialEvents} from './room-foley.js';
 const ROOM_RESULT=new Set(['boxes','memory','risk','word','order','bluff','logic','signal','auction','unique','estimate','sequence']);
 const roomAudio=id=>({dial:'signal',route:'unique',receipt:'auction',snowball:'memory',garland:'logic'}[id]??id);
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
@@ -47,7 +47,7 @@ export class StageAudio{
  later(turn,fn,ms){if(ms<=0){fn();return;}this.phaseTimers.push(this.schedule(()=>{if(this.activeState?.turn===turn)fn();},ms));}
  dramatic(name){if(!this.sfxOn||this.voiceSpeaking)return;try{const a=this.makeAudio('/art/audio/sfx-horror-'+name+'.ogg');a.volume=this.sfxVolume*(name.startsWith('scream')?.90:.66);this.currentDramatic=a;Promise.resolve(a.play()).catch(()=>{});}catch{}}
  material(event){if(!event||!this.sfxOn||this.voiceSpeaking)return false;try{this.currentMaterial?.pause();const a=this.makeAudio('/art/audio/sfx-room-'+event.name+'.ogg');this.materialGain=event.gain;a.volume=this.sfxVolume*event.gain;this.currentMaterial=a;Promise.resolve(a.play()).catch(()=>{});return true;}catch{return false;}}
- queueMaterial(prev,next){const event=roomMaterialEvent(prev,next);if(!event||this.materialKeys.has(event.key))return;this.materialKeys.add(event.key);const queued=this.now(),turn=next.turn;if(!this.sfxOn)return;this.later(turn,()=>{if(this.now()-queued<=event.delay+event.window)this.material(event);},event.delay);}
+ queueMaterial(prev,next){for(const event of [roomMaterialEvent(prev,next),...keyLockMaterialEvents(prev,next)]){if(!event||this.materialKeys.has(event.key))continue;this.materialKeys.add(event.key);const queued=this.now(),turn=next.turn;if(!this.sfxOn)continue;this.later(turn,()=>{if(this.now()-queued<=event.delay+event.window)this.material(event);},event.delay);}}
  update(prev,next){this.activeState=next;this.setScene(ambientFor(next));const cue=cueFor(prev,next);if(!prev||prev.turn!==next.turn){
   this.cancelPhaseAudio();this.banterTurn=null;
   const drama=this.sfxOn?dramaticFor(prev,next):null;

@@ -16,13 +16,13 @@ export const ROOM_STAGING={
  logic:['left','room-lock','room-key'],
  unique:['right','door-red','door-blue','door-green'],
  estimate:['left','room-book','coin'],
- sequence:['right','room-clock','room-book'],
+ sequence:['right','train-steam','train-clock'],
  route:['left','final-gate'],
  snowball:['left','snowbank-drift','snowbank-fir'],
  garland:['left','room-garland'],
 };
 import {escapeText as esc} from './game-ui.js';
-export const introAsset=p=>p.startsWith('ornament-')||p.startsWith('snowbank-')?p:'prop-'+p;
+export const introAsset=p=>p.startsWith('ornament-')||p.startsWith('snowbank-')||p.startsWith('train-')?p:'prop-'+p;
 export function roomIntro(s,art,caption,nextHint){
  const c=s.challenge,room=c.room,[side,...props]=ROOM_STAGING[room.id]??['left',room.prop];
  const tabletop= !['route','unique'].includes(room.id);

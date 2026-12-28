@@ -110,5 +110,29 @@
     "license": "CC0-1.0",
     "source": "original synthetic non-musical foley",
     "sha256": "6bb9517fe2e9ab6846efa73b0bff8a6fefba80fa9929cdacdf570307685d2976"
+  },
+  {
+    "file": "sfx-room-train-stop.ogg",
+    "seconds": 0.29,
+    "description": "Clockwork toy display releases its brass latch against a wooden stop",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "3b0607681cfe515648d6fa5e6145118c14d0c30f9bb0d30fadee9864f2d057dd"
+  },
+  {
+    "file": "sfx-room-keylock-turn.ogg",
+    "seconds": 0.19,
+    "description": "Brass lock pin slides home and the tongue clicks",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "ac67d302d8f75f3ffdc42f6ecede56dc135f4687cc109e1c1c87402aab78ae2f"
+  },
+  {
+    "file": "sfx-room-keylock-jam.ogg",
+    "seconds": 0.18,
+    "description": "Brass tooth catches against the lock plate",
+    "license": "CC0-1.0",
+    "source": "original synthetic non-musical foley",
+    "sha256": "4caa521266fe1c680a03c6011d6d0adbabd51a623952794180dca5ec460e9b21"
   }
 ]

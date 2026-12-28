@@ -6,7 +6,8 @@ const val=x=>typeof x==='object'?x.id:x;
 const label=x=>typeof x==='object'?x.label:x;
 export const doorArt=(i,open=false)=>'prop-door-'+['red','green','blue'][i%3]+(open?'-open':'');
 export function paperOptions(items,correct=null,kind='quiz'){
- return `<div class="answers paper-answers ${items.length>6?'many':''} ${kind==='bluff'?'bluff-answers':''}" style="--count:${items.length}">${items.map((x,i)=>{
+ const lengths=items.map(x=>String(label(x)??'').length);const bluffDensity=kind==='bluff'?(items.length<=4&&Math.max(0,...lengths)<=115&&lengths.reduce((a,b)=>a+b,0)<=440?'bluff-sparse':items.length<=6&&lengths.reduce((a,b)=>a+b,0)<=540?'bluff-medium':'bluff-dense'):'';
+ return `<div class="answers paper-answers ${items.length>6?'many':''} ${kind==='bluff'?'bluff-answers':''} ${bluffDensity}" style="--count:${items.length}">${items.map((x,i)=>{
  const text=label(x),revealed=correct!==null,ok=revealed&&text===correct;
  return `<div class="tv-option ${ok?'correct':revealed?'dim':''}" style="--idx:${i};--tilt:${[-.6,.45,-.35,.55][i%4]}deg"><span class="number">${letters[i]??i+1}</span><span class="label">${escapeText(text)}</span>${revealed?`<img class="verdict-stamp ${ok?'yes':'no'}" src="/art/ui-${ok?'check':'cross'}.webp" alt="${ok?'Верно':'Неверно'}">`:''}</div>`;}).join('')}</div>`;
 }

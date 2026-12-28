@@ -1,3 +1,5 @@
+import {createKeyLock,KEYLOCK_VARIANTS} from '../src/keylock-room.mjs';
+import {TRAIN_DISPATCH_VARIANTS,createTrainDispatch} from '../src/train-dispatch-room.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -21,13 +23,15 @@ const roomPlan=JSON.parse(await readFile(new URL('../narration/room-voice-plan.j
 const more=JSON.parse(await readFile(new URL('../narration/new-room-voice-plan.json',import.meta.url)));
 const radio=JSON.parse(await readFile(new URL('../narration/radio-voice-plan.json',import.meta.url)));
 const active=JSON.parse(await readFile(new URL('../narration/mechanics-active-voice-plan.json',import.meta.url)));
-const roomExpected=new Map([...roomPlan.lines,...more.lines,...radio.lines,...active.lines].map(c=>[c.id,c.text]));
+const local=JSON.parse(await readFile(new URL('../narration/rybinsk-winter-voice-plan.json',import.meta.url)));
+for(const c of local.lines)assert.equal(c.id,voiceId(c.canonicalText),'Stale local question voice ID');
+const roomExpected=new Map([...roomPlan.lines,...more.lines,...radio.lines,...active.lines,...local.lines].map(c=>[c.id,c.text]));
 const prompts=[...orders.map(x=>x.prompt),...words.map(x=>x.clue),...bluffs.map(x=>'Что означает «'+x.term+'» в архиве пансионата? Придумайте убедительную ложную версию.'),...logic.map(x=>x.text),...sequences.map(x=>x.text),...estimates.map(x=>x.prompt),...DYNAMIC_VARIANTS.signal.map(v=>makeConfiguredChallenge('signal',v,()=>.5,[]).prompt)];
 for(const text of prompts)assert.equal(roomExpected.get(voiceId(text)),text,'Stale room prompt: '+text);
-const actualActive=[...INVENTORY_VARIANTS.map(v=>createInventoryChallenge(v,()=>.4).prompt),...KITCHEN_SORT_VARIANTS.map(v=>createKitchenSort(v,()=>.4).prompt),...RADIO_SYMBOLS.map(target=>{const t=RADIO_SYMBOLS.filter(x=>x!==target);return radioQuestion({target,signals:[t[0],target,...t.slice(1)]})}),createSnowballChallenge(SNOWBALL_VARIANTS[0],()=>.4,[{id:'one',sparks:1,atRisk:true},{id:'two',sparks:2,atRisk:false}]).prompt,createGarlandChallenge(GARLAND_VARIANTS[0],()=>.4).prompt];
+const actualActive=[createKeyLock(KEYLOCK_VARIANTS[0],()=>.4).prompt,createTrainDispatch(TRAIN_DISPATCH_VARIANTS[0]).prompt,...INVENTORY_VARIANTS.map(v=>createInventoryChallenge(v,()=>.4).prompt),...KITCHEN_SORT_VARIANTS.map(v=>createKitchenSort(v,()=>.4).prompt),...RADIO_SYMBOLS.map(target=>{const t=RADIO_SYMBOLS.filter(x=>x!==target);return radioQuestion({target,signals:[t[0],target,...t.slice(1)]})}),createSnowballChallenge(SNOWBALL_VARIANTS[0],()=>.4,[{id:'one',sparks:1,atRisk:true},{id:'two',sparks:2,atRisk:false}]).prompt,createGarlandChallenge(GARLAND_VARIANTS[0],()=>.4).prompt];
 assert.deepEqual(new Set(active.lines.map(c=>c.id)),new Set(actualActive.map(voiceId)),'Missing spoken dynamic prompt');
 for(const text of actualActive)assert.equal(roomExpected.get(voiceId(text)),text,'Stale active prompt: '+text);
-const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines,...radio.lines,...active.lines].map(c=>c.id));
+const expected=new Set([...plan.lines,...roomPlan.lines,...more.lines,...radio.lines,...active.lines,...local.lines].map(c=>c.id));
 for(const q of [...quizBank,...finals])assert.ok(expected.has(voiceId(q.text)),'No recorded question: '+q.text);
 await check('voice',new Set(Object.keys(LINES)),true);
 await check('question-voice',expected);

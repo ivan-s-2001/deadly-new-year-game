@@ -37,7 +37,14 @@ jobs:
       - run: REACTION_THAW_ONLY=1 python scripts/reaction-rejoin-qa.py
       - run: python scripts/theatre-voice-qa.py
       - run: QUIZ_SILENT=1 python scripts/theatre-voice-qa.py
+      - run: QA_LOCAL=1 python scripts/theatre-voice-qa.py
       - run: python scripts/mechanics-voice-qa.py
+      - run: python scripts/inventory-outcome-qa.py
+      - run: python scripts/room-grounding-qa.py
+      - run: python scripts/rybinsk-quiz-qa.py
+      - run: python scripts/train-live-qa.py
+      - run: python scripts/keylock-layout.py
+      - run: KEYLOCK_LIVE_PLAYERS=8 KEYLOCK_LIVE_ONLY=1 python scripts/keylock-layout.py
       - run: python scripts/location-layout.py
       - run: python scripts/road-layout.py
       - run: python scripts/finale-reason-qa.py

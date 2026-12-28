@@ -5,7 +5,7 @@ import numpy as np
 from scipy.signal import butter,sosfilt
 from scipy.io.wavfile import write
 from pathlib import Path
-import tempfile,subprocess,json,hashlib
+import tempfile,subprocess,json,hashlib,argparse
 RATE=44100
 rng=np.random.default_rng(411979)
 ROOT=Path(__file__).resolve().parents[1]/'public/art/audio'
@@ -36,7 +36,7 @@ def writefx(name,description,sec,events,peak=.48):
     x=x/max(1e-8,np.max(np.abs(x)))*peak
     with tempfile.TemporaryDirectory() as td:
         wav=Path(td)/'s.wav';write(wav,RATE,np.int16(x*32767));dest=ROOT/f'sfx-room-{name}.ogg'
-        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-c:a','libvorbis','-q:a','4',str(dest)],check=True)
+        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-c:a','libvorbis','-q:a','4','-fflags','+bitexact',str(dest)],check=True)
     return {'file':dest.name,'seconds':sec,'description':description,'license':'CC0-1.0','source':'original synthetic non-musical foley','sha256':hashlib.sha256(dest.read_bytes()).hexdigest()}
 spec=[
  ('inventory-pass','Sliding wooden tray, soft stop; identical for every batch',.49,[(0,.8,scrape(.37,140,2100)),(.29,.50,knock(.20,[115,231,350],.65))],.34),
@@ -53,5 +53,17 @@ spec=[
  ('route-steps','Two compact steps on crusted snow',.60,[(0,.85,burst(.24)),(.31,.70,burst(.26))],.41),
  ('receipt-print','Paper dragged through mechanical slot, stamp',.67,[(0,.55,scrape(.39,1000,6800)),(.05,.46,relay()),(.31,.67,knock(.29,[105,244,361],.7))],.45),
  ('winner-thaw','Brittle ice cracks, three fractures and small falling chips',.94,[(0,.68,crack(.22)),(.21,.91,crack(.30)),(.43,.47,crack(.22)),(.57,.30,knock(.28,[402,1060,1970],.8,16)),(.69,.17,crack(.19))],.46),
+ ('keylock-turn','Brass lock pin slides home and the tongue clicks',.19,[(0,.62,scrape(.105,450,4200)),(.079,.91,knock(.11,[190,705,1650],.72,31))],.42),
+ ('keylock-jam','Brass tooth catches against the lock plate',.18,[(0,.38,scrape(.068,650,4300)),(.047,.86,knock(.13,[258,832,2236],.65,38))],.37),
+ ('train-stop','Clockwork toy display releases its brass latch against a wooden stop',.29,[(0,.62,knock(.20,[223,788,1763],.60,30)),(.073,.30,scrape(.12,680,3600)),(.131,.88,knock(.15,[114,267,493],.78,34))],.43),
 ]
-(ROOT/'room-foley-manifest.json').write_text(json.dumps([writefx(*s) for s in spec],ensure_ascii=False,indent=2)+'\n')
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--only',choices=[s[0] for s in spec],help='Regenerate just one cue; preserve all other manifest entries.')
+args=parser.parse_args()
+manifest=ROOT/'room-foley-manifest.json'
+if args.only:
+    rows=json.loads(manifest.read_text())
+    row=writefx(*next(s for s in spec if s[0]==args.only))
+    rows=[x for x in rows if x['file']!=row['file']]+[row]
+else:rows=[writefx(*s) for s in spec]
+manifest.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')

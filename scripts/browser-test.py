@@ -55,6 +55,21 @@ def solve_garland(c):
  rot=visit(c['source'],8,{c['source']},{})
  assert rot is not None,c
  return [rot.get(i,t['rotation']) for i,t in enumerate(c['tiles'])]
+def solve_keylock(c):
+ def walk(i,path):
+  if i==4:return path
+  for k in c['keys']:
+   if k['id'] not in path and all(k['shape'][f]==v for f,v in c['locks'][i]['rules']):
+    out=walk(i+1,path+[k['id']])
+    if out:return out
+  return None
+ result=walk(0,[]);assert result;return result
+def solve_train(c):
+ from itertools import product
+ for starts in product(*(range(c['slots']-t['length']+1) for t in c['trains'])):
+  spans=[set(range(s,s+t['length'])) for s,t in zip(starts,c['trains'])]
+  if all(t['arrival'][0]<=s+t['length']<=t['arrival'][1] for s,t in zip(starts,c['trains'])) and not any(spans[i]&spans[j] for i in range(3) for j in range(i+1,3)):return list(starts)
+ raise AssertionError('No valid toy timetable')
 def check(page,phase,file=None):
  page.wait_for_function("() => document.body.innerText.length>10")
  page.wait_for_timeout(800)
@@ -114,16 +129,22 @@ try:
      rid=s['challenge']['room']['id'];seen.append(rid);print('Room',len(seen),rid,flush=True);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
      if rid=='snowball':
       assert tv.locator('.snowball-intro .snowbank').count()==len(s['challenge']['banks']) and tv.locator('.snowball-actor').count()==5
+     elif rid=='logic':
+      tv.wait_for_selector('.keylock-stage[data-phase="challengeIntro"]')
+      assert tv.locator('.keylock-slot').count()==4 and tv.locator('.keylock-tray-key').count()==5 and tv.locator('.keylock-actor').count()==5
+      assert tv.locator('.keylock-heading p').inner_text().strip()
      else:assert tv.locator('.intro-visual .intro-object').count()>=1
      if rid=='word':
       assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundImage.includes('envelope-opening.webp')")
       tv.wait_for_timeout(1200);tv.screenshot(path=str(out/'11-intro-word-open.jpg'),type='jpeg',quality=92)
       assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundPositionX==='100%'")
-     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object,.snowball-stage img')].every(e=>e.complete&&e.naturalWidth>0)")
+     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object,.snowball-stage img,.keylock-stage img')].every(e=>e.complete&&e.naturalWidth>0)")
      for width,height in [(1920,1200),(1280,720),(800,600)]:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' briefing '+str(width)+'x'+str(height),'11-intro-'+rid+'-'+str(width)+'x'+str(height)+'.png')
       if rid=='snowball':
        geometry=tv.locator('.snowball-stage').evaluate("e=>{const h=e.querySelector('.snowball-heading').getBoundingClientRect(),f=e.querySelector('.snowball-field').getBoundingClientRect(),a=e.querySelector('.snowball-actors').getBoundingClientRect();return {separated:h.bottom<=f.top+2&&f.bottom<=a.top+2,fit:e.scrollWidth<=e.clientWidth+2,title:h.height,rule:f.height}}")
+      elif rid=='logic':
+       geometry=tv.locator('.keylock-stage').evaluate("e=>{const h=e.querySelector('.keylock-heading').getBoundingClientRect(),b=e.querySelector('.keylock-cabinet').getBoundingClientRect(),a=e.querySelector('.keylock-actors').getBoundingClientRect(),t=e.querySelector('h2').getBoundingClientRect(),p=e.querySelector('.keylock-heading p').getBoundingClientRect();return {separated:h.bottom<=b.top+2&&b.bottom<=a.top+2,fit:e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+3&&p.height>12,title:t.height,rule:b.height}}")
       else:geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
       assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
      tv.set_viewport_size({'width':1920,'height':1080})
@@ -139,8 +160,11 @@ try:
      if rid=='auction':
       assert tv.locator('.gavel-strike').count()==1
       assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
-     if rid in ['word','signal','order','dial','garland','estimate']:
+     if rid in ['word','signal','order','dial','garland','estimate','logic','sequence']:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
+     if rid=='logic':
+      assert tv.locator('.keylock-slot').count()==4 and tv.locator('.keylock-tray-key').count()==5
+      assert s['result']['meta']['witness']['matched']==4
      if rid=='route':
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
       assert tv.locator('.route-line polyline').count()==1
@@ -265,6 +289,17 @@ try:
       phone.locator('[data-symbol="'+char+'"]:not(:disabled)').first.click()
      assert phone.locator('#word-input').input_value()==correct
      phone.locator('#word-send').click();phone.wait_for_selector('.waiting')
+    if rid=='logic':
+     for j,key in enumerate(solve_keylock(c)):
+      phone.locator(f'[data-keylock-key="{key}"]').click();phone.locator(f'[data-keylock-lock="{j}"]').click()
+     phone.locator('#keylock-send').click();phone.wait_for_selector('.waiting')
+    if rid=='sequence':
+     sel=solve_train(c);phone.wait_for_selector('.train-controller')
+     phone.locator('[data-train-start="0:0"]').click();phone.locator('[data-train-start="1:0"]').click();assert 'Наложение' in phone.locator('#train-plan-status').inner_text()
+     phone.locator('[data-train-clear="0"]').click();phone.locator('[data-train-clear="1"]').click()
+     for j,start in enumerate(sel):phone.locator(f'[data-train-start="{j}:{start}"]').click()
+     assert 'Все три' in phone.locator('#train-plan-status').inner_text()
+     phone.locator('#train-submit').click();phone.wait_for_selector('.waiting')
     if rid=='route':
      path=solve_route(c)
      assert len(path)>2
@@ -292,7 +327,8 @@ try:
      elif rid=='signal':value=radio_answer
      elif rid=='word':value='Снег'
      elif rid=='bluff':value='Праздничная вещь '+str(i)
-     elif rid in ['logic','sequence']:value=c['choices'][0]['id']
+     elif rid=='logic':value=solve_keylock(c)
+     elif rid=='sequence':value=solve_train(c)
      elif rid=='estimate':value=min(c['max'],inventory_count+i)
      elif rid=='dial':value='0'*c['digits']
      elif rid=='garland':value=solve_garland(c)
@@ -316,14 +352,14 @@ try:
   tv.close();host.close();phone.close()
   # Exhaust every authored logic prompt with the real TV renderer, including
   # the longest prompt that a randomized session did not always select.
-  fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {logic,rooms} from './src/content.mjs';
-let cases=[];for(const item of logic){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);const q=g.shuffledQuestion(item);g.currentChallenge={room:rooms.find(r=>r.id==='logic'),data:{...q,prompt:item.text,choices:q.options}};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
+  fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e','''import {Game} from './src/game.mjs';import {KEYLOCK_ROOM,KEYLOCK_VARIANTS,createKeyLock} from './src/keylock-room.mjs';
+let cases=[];for(const item of KEYLOCK_VARIANTS){const g=new Game({seed:'layout'});const guests=Array.from({length:8},(_,i)=>g.join({name:'Длинное имя игрока '+i}));g.start(guests[0].token);g.currentChallenge={room:KEYLOCK_ROOM,data:createKeyLock(item,g.rng)};g.setPhase('challenge',35);cases.push(g.publicState());}console.log(JSON.stringify(cases));'''],cwd=root))
   def fixture_page(sample):
    page=browser.new_page(viewport={'width':1920,'height':1080})
    page.route('**/api/state',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(sample)))
    page.goto(base+'/tv');return page
   for i,sample in enumerate(fixtures):
-   fixture=fixture_page(sample);fixture.wait_for_selector('.room-play[data-room="logic"]')
+   fixture=fixture_page(sample);fixture.wait_for_selector('.keylock-stage[data-room="logic"]')
    for width,height in [(1920,1080),(1920,1200),(1280,720),(800,600)]:
     fixture.set_viewport_size({'width':width,'height':height});check(fixture,f'logic variant {i+1} {width}x{height}',f'20-logic-worst-{width}x{height}.png' if i==0 else None)
    fixture.close()

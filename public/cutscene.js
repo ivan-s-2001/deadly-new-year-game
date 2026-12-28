@@ -15,4 +15,4 @@ export function shotMeta(kind,to,{room=null,fromRoom=null}={}){
  return {kind,to,seconds:x.seconds,label:kind==='corridor'&&room?room.name:x.label,room:room?{id:room.id,name:room.name,prop:room.prop}:null,fromRoom:fromRoom?.id??null};
 }
 export function shotElapsed(s){return Math.max(0,Math.min((s.transition?.seconds??0)*1000,(s.serverNow??s.phaseStarted??0)-(s.phaseStarted??0)));}
-export function shotWorld(s){const t=s.transition;if(!t)return null;return t.kind==='corridor'||t.kind==='ready'||t.kind==='blackout'?t.room?.id??'quiz':SHOTS[t.kind]?.scene??'quiz';}
+export function shotWorld(s){const t=s.transition;if(!t)return null;return t.kind==='corridor'||t.kind==='ready'||t.kind==='blackout'?(t.room?.id==='sequence'?'train-station-hall':t.room?.id??'quiz'):SHOTS[t.kind]?.scene??'quiz';}

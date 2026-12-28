@@ -11,9 +11,10 @@ import {createServer} from './src/server.mjs';
 import {Game} from './src/game.mjs';
 import {loadQuestionVoices} from './src/question-pack.mjs';
 import {quizBank} from './src/content.mjs';
+import {rybinskWinterQuiz} from './src/rybinsk-winter-questions.mjs';
 import path from 'node:path';
 const voices=process.env.QUIZ_SILENT==='1'?new Map():await loadQuestionVoices(path.resolve('public'),'/tmp/none');
-const q=quizBank.find(q=>q.text==='Кто снял «Иронию судьбы»?')??quizBank[0];
+const q=process.env.QA_LOCAL==='1'?rybinskWinterQuiz[0]:(quizBank.find(q=>q.text==='Кто снял «Иронию судьбы»?')??quizBank[0]);
 const g=new Game({questions:[q],questionVoices:voices,cinematicTransitions:false,seconds:{question:6}});
 await createServer({port:Number(process.env.PORT),game:g});
 """
@@ -68,7 +69,7 @@ try:
   ph.locator('.phone-option').first.click()
   for p in players[:-1]:api('/api/answer',{'token':p['token'],'turn':turn,'value':q['question']['options'][0]['id']})
   # Audio's browser callback, not a fake server timestamp, ends reading.
-  for _ in range(100):
+  for _ in range(200):
    if any(e.get('turn')==turn and e.get('event')=='done' for e in events):break
    tv.wait_for_timeout(120)
   else:raise AssertionError(('voice never completed',events,ogg))

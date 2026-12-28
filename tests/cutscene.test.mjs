@@ -68,7 +68,7 @@ test('17 испытаний имеют 13 реальных опорных мес
 });
 import {PRACTICALS,practicalMarkup} from '../public/practical-world.js';
 test('локальные источники света совпадают с физическими окнами каждой игровой локации',()=>{
- for(const scene of ['quiz-new','lobby-new','quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','final-race','story-table','story-exterior']){
+ for(const scene of ['train-station-hall','quiz-new','lobby-new','quiz','boxes','memory','risk','order','word','bluff','logic','signal','auction','unique','estimate','sequence','dial','route','receipt','lobby','corridor','final','final-open','final-race','story-table','story-exterior']){
   assert.ok(PRACTICALS[scene]?.lights.length,scene);
   assert.match(practicalMarkup(scene),/practical-lamp/);
   const expectedWindows=PRACTICALS[scene].outdoor?1:(PRACTICALS[scene].windows??[]).length;

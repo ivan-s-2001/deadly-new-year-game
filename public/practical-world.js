@@ -35,6 +35,7 @@ export const PRACTICALS={
  risk:{lights:[[50.8,9.5,17]],windows:[]},
  route:{lights:[[17,38,10],[83,38,10]],outdoor:true},
  sequence:{lights:[[50,10,14]],windows:[]},
+ 'train-station-hall':{lights:[[50,9,14],[13,38,7],[87,38,7]],windows:[[0,2,12,60],[88,2,12,60]]},
  signal:{lights:[[51.3,9.1,14]],windows:[[1.5,2,9.3,52]]},
  'story-exterior':{lights:[[50,33,8],[46,57,12],[22,52,7],[76,52,7]],outdoor:true},
  'story-table':{lights:[[22,32,16],[36,50,8],[84,12,8],[94,8,8]],windows:[[88,2,12,52]]},

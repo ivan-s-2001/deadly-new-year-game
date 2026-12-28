@@ -1,3 +1,5 @@
+import {createKeyLock,KEYLOCK_VARIANTS,solveKeyLock,resolveKeyLock} from '../src/keylock-room.mjs';
+import {keyLockTv} from '../public/keylock-ui.js';
 import {rooms} from '../src/content.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,13 +45,13 @@ test('all abstentions are staged as a real separate ensemble, not assigned to a 
  assert.doesNotMatch(render({...base,entries:[{answer:'Синяя'},{answer:null}]}),/data-no-choice/);
 });
 
-test('four outdoor challenges use their verified city plates, all other rooms keep local closeups',async()=>{
- const exterior={route:'location-volga',boxes:'location-arcades',auction:'location-exchange',sequence:'location-station'};
+test('three outdoor challenges and the interior railway exhibit use their verified scene plates',async()=>{
+ const exterior={route:'location-volga',boxes:'location-arcades',auction:'location-exchange',sequence:'train-station-hall'};
  for(const id of Object.keys(ROOM_LAYOUT)){assert.equal(roomBackdrop(id),exterior[id]??id);if(exterior[id])await fs.access(new URL('../public/art/scene-'+exterior[id]+'.webp',import.meta.url));}
  assert.match(physicalClock(art),/clock-hand-minute/);
 });
 test('physical solution is registered to the lock and the actual radio log remains present',()=>{
- const key=roomReveal({},{correct:'4',meta:{room:'logic'}},options);assert.match(key,/key-pivot/);assert.match(key,/lock-action/);assert.match(key,/logic-answer-slip numeric-answer/);
+ const d=createKeyLock(KEYLOCK_VARIANTS[0],()=>.4),players=[{id:'one',name:'Один',sparks:3}],e=resolveKeyLock(d,new Map([['one',solveKeyLock(d)]]),players);const key=keyLockTv({phase:'challengeResult',challenge:d,players,result:{...e,meta:e.meta},serverNow:2000,phaseStarted:0},{...options,avatar:()=>'',clock:()=>'',count:()=>'',nextHint:()=>''});assert.equal((key.match(/data-lock=/g)||[]).length,4);assert.match(key,/keylock-bolt/);assert.match(key,/prop-keylock-lockplate/);
  const signal=roomReveal({},{meta:{room:'signal',target:'Ключ',sequence:['Шар','Ключ']}},options);assert.match(signal,/ЖУРНАЛ ЭФИРА/);assert.match(signal,/class="caught"/);assert.match(signal,/prop-room-radio/);
 });
 test('an identical shared choice has one real ensemble outside the physical object columns',()=>{
