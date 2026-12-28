@@ -129,16 +129,22 @@ try:
      rid=s['challenge']['room']['id'];seen.append(rid);print('Room',len(seen),rid,flush=True);tv.wait_for_selector('[data-phase="challengeIntro"]');check(tv,phase,'11-intro-'+rid+'.png')
      if rid=='snowball':
       assert tv.locator('.snowball-intro .snowbank').count()==len(s['challenge']['banks']) and tv.locator('.snowball-actor').count()==5
+     elif rid=='logic':
+      tv.wait_for_selector('.keylock-stage[data-phase="challengeIntro"]')
+      assert tv.locator('.keylock-slot').count()==4 and tv.locator('.keylock-tray-key').count()==5 and tv.locator('.keylock-actor').count()==5
+      assert tv.locator('.keylock-heading p').inner_text().strip()
      else:assert tv.locator('.intro-visual .intro-object').count()>=1
      if rid=='word':
       assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundImage.includes('envelope-opening.webp')")
       tv.wait_for_timeout(1200);tv.screenshot(path=str(out/'11-intro-word-open.jpg'),type='jpeg',quality=92)
       assert tv.locator('.envelope-opening').evaluate("e=>getComputedStyle(e).backgroundPositionX==='100%'")
-     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object,.snowball-stage img')].every(e=>e.complete&&e.naturalWidth>0)")
+     tv.wait_for_function("() => [...document.querySelectorAll('.intro-object,.snowball-stage img,.keylock-stage img')].every(e=>e.complete&&e.naturalWidth>0)")
      for width,height in [(1920,1200),(1280,720),(800,600)]:
       tv.set_viewport_size({'width':width,'height':height});check(tv,rid+' briefing '+str(width)+'x'+str(height),'11-intro-'+rid+'-'+str(width)+'x'+str(height)+'.png')
       if rid=='snowball':
        geometry=tv.locator('.snowball-stage').evaluate("e=>{const h=e.querySelector('.snowball-heading').getBoundingClientRect(),f=e.querySelector('.snowball-field').getBoundingClientRect(),a=e.querySelector('.snowball-actors').getBoundingClientRect();return {separated:h.bottom<=f.top+2&&f.bottom<=a.top+2,fit:e.scrollWidth<=e.clientWidth+2,title:h.height,rule:f.height}}")
+      elif rid=='logic':
+       geometry=tv.locator('.keylock-stage').evaluate("e=>{const h=e.querySelector('.keylock-heading').getBoundingClientRect(),b=e.querySelector('.keylock-cabinet').getBoundingClientRect(),a=e.querySelector('.keylock-actors').getBoundingClientRect(),t=e.querySelector('h2').getBoundingClientRect(),p=e.querySelector('.keylock-heading p').getBoundingClientRect();return {separated:h.bottom<=b.top+2&&b.bottom<=a.top+2,fit:e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+3&&p.height>12,title:t.height,rule:b.height}}")
       else:geometry=tv.locator('.intro-composition').evaluate("""e=>{const a=e.querySelector('.intro-visual').getBoundingClientRect(),b=e.querySelector('.intro-copy').getBoundingClientRect(),h=e.querySelector('h1').getBoundingClientRect(),p=e.querySelector('.intro-rule-paper').getBoundingClientRect();return {separated:a.right<=b.left+1||b.right<=a.left+1,title:h.height,rule:p.height,fit:e.scrollWidth<=e.clientWidth+2}}""")
       assert geometry['separated'] and geometry['fit'] and geometry['title']>20 and geometry['rule']>25,geometry
      tv.set_viewport_size({'width':1920,'height':1080})
@@ -154,8 +160,11 @@ try:
      if rid=='auction':
       assert tv.locator('.gavel-strike').count()==1
       assert 'gavel-strike.webp' in tv.locator('.gavel-strike').evaluate('e=>getComputedStyle(e).backgroundImage')
-     if rid in ['word','signal','order','dial','garland','estimate']:
+     if rid in ['word','signal','order','dial','garland','estimate','logic','sequence']:
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
+     if rid=='logic':
+      assert tv.locator('.keylock-slot').count()==4 and tv.locator('.keylock-tray-key').count()==5
+      assert s['result']['meta']['witness']['matched']==4
      if rid=='route':
       assert next(e for e in s['result']['entries'] if e['id']==state(pt)['me']['id'])['good']
       assert tv.locator('.route-line polyline').count()==1
