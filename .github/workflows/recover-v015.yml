@@ -1,0 +1,66 @@
+name: Завершение проверенного релиза 0.1.15
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-v015.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: '52227798281'
+      SOURCE_SHA: '2cbf326e9f7e17bcc95db20e46d1903e243e2e15'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm exact tested build and prior AV artifacts
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq .head_sha)" = "$SOURCE_SHA"
+          for i in $(seq 1 80); do
+            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs")
+            echo "$jobs" | jq -r '.jobs[] | [.name,.status,.conclusion] | @tsv'
+            if echo "$jobs" | jq -e '[.jobs[] | select(.name=="test" or .name=="windows" or .name=="playtest" or .name=="playtest-full")] | any(.conclusion=="failure" or .conclusion=="cancelled")' >/dev/null; then exit 1; fi
+            if echo "$jobs" | jq -e '[.jobs[] | select(.name=="test" or .name=="windows" or .name=="playtest" or .name=="playtest-full") | select(.conclusion=="success")] | length==4' >/dev/null; then exit 0; fi
+            sleep 15
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-Windows
+          path: release
+          run-id: 52227798281
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-playtest
+          path: release
+          run-id: 52227798281
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: DeadlyNewYear-full-17-rooms
+          path: full-recording
+          run-id: 52227798281
+          github-token: ${{ github.token }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Rebuild trailer from authentic session with recovered audio anchors
+        run: |
+          set -euo pipefail
+          python scripts/cut-playtest-trailer.py
+          cp DeadlyNewYear-trailer.mp4 release/
+          cp full-recording/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4
+          for video in release/*.mp4; do
+            ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of json "$video"
+          done
+          test -s release/DeadlyNewYear-0.1.15.exe
+          test -s release/SHA256SUMS.txt
+          node scripts/verify-voice-release.mjs
+      - name: Publish the exact already tested 0.1.15 code
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.15 >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+          gh release create v0.1.15 --target "$SOURCE_SHA" --title "Смертельный Новый год 0.1.15" --notes-file CHANGELOG-0.1.15.md release/*.exe release/SHA256SUMS.txt release/DeadlyNewYear-playtest.mp4 release/DeadlyNewYear-all-rooms.mp4 release/DeadlyNewYear-trailer.mp4

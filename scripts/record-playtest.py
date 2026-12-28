@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
             if rec is not None:assert rec.poll() is None,'FFmpeg stopped: see capture.log'
             post('start',ht)
             for _ in range(340):
-                s=state();p=s['phase'];turn=s['turn'];phases.append({'phase':p,'turn':turn,'second':round(time.monotonic()-start,2),'room':(s.get('challenge') or {}).get('room',{}).get('id')})
+                s=state();p=s['phase'];turn=s['turn'];phases.append({'phase':p,'turn':turn,'second':round((time.time()*1000-epoch)/1000,2),'room':(s.get('challenge') or {}).get('room',{}).get('id')})
                 if not DRY or p!="transition":tv.wait_for_selector(f'.tv[data-phase="{p}"]')
                 print(p,phases[-1]['room'] or '',turn,flush=True)
                 if DRY and p=="challengeResult":tv.screenshot(path=str(OUT/(phases[-1]["room"]+"-result.png")))
